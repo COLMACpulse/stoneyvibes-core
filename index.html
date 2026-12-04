@@ -2740,7 +2740,7 @@ input.edibleSlider{
   <div class="shell">
     <header>
       <h1 class="title">LIFTED STATES</h1>
-      <p class="sub">Private, local-only logging. Swipe left/right or tap.</p>
+      <p class="sub">Personal observation · Private records</p>
 
     </header>
 
@@ -2748,7 +2748,7 @@ input.edibleSlider{
       <!-- PAGE 1: STASH -->
       <section class="page" id="pageStash">
         <div class="card specimenPanel">
-          <h2>STASH</h2>
+          <h2>My Stash</h2>
           <p class="muted" style="margin:0;">Your sample library: what you like, what you’ve tried, what you want to remember.</p>
 
           <div class="row topgap">
@@ -2877,7 +2877,7 @@ input.edibleSlider{
       <!-- PAGE 2: SESSIONS -->
       <section class="page" id="pageSessions">
         <div class="card">
-          <h2>SESSION</h2>
+          <h2>New Session</h2>
           <p class="muted" style="margin:0;">Capture what you tried, what it smelled like, and how it landed.</p>
 
           <!-- SESSION (stash + tag) -->
@@ -3671,12 +3671,12 @@ input.edibleSlider{
 
       <section class="page" id="pageAbout">
         <div class="card specimenPanel">
-          <h2>ABOUT</h2>
+          <h2>Settings &amp; Data</h2>
           <ul class="aboutList">
             <li><strong style="color:var(--text);">Lifted States is a private session capture tool.</strong> It helps you observe how different cannabis samples actually land for you — not what the label says, and not what someone else claims.</li>
             <li><strong style="color:var(--text);">It can capture:</strong> the sample, sleep quality, mood before, visual traits, smell notes, terpene presence by perception, voice notes, optional photos, and a simple “run it again?” rating.</li>
             <li><strong style="color:var(--text);">Over time it becomes useful as a personal reference library.</strong> Patterns start to appear: what helps sleep, what sharpens thinking, what feels social, what feels heavy, and what you would rather skip.</li>
-            <li><strong style="color:var(--text);">Everything stays local on this device unless you export it.</strong> Nothing is shared unless you choose to move it.</li>
+            <li><strong style="color:var(--text);">Records are stored on this device. Browser speech recognition may use a remote service.</strong> Audio recording and typed notes do not require live speech recognition.</li>
             <li><strong style="color:var(--text);">Use it however it serves you best:</strong> as a logbook, a smell notebook, a personal cannabis map, or just a memory aid.</li>
           </ul>
 
@@ -3693,7 +3693,7 @@ input.edibleSlider{
           <div class="divider"></div>
 
           <div class="row topgap">
-            <button id="exportBtn" class="btn btnPrimary" type="button">Export JSON</button>
+            <button id="fullBackupBtn" class="btn btnPrimary" type="button">Full backup (with audio)</button><button id="exportBtn" class="btn btnPrimary" type="button">Export JSON</button>
             <label class="btn btnOk" style="display:inline-flex; align-items:center; gap:10px;">
               Import JSON
               <input id="importJsonInput" type="file" accept="application/json,.json" style="display:none;" />
@@ -3704,7 +3704,7 @@ input.edibleSlider{
           <div class="divider"></div>
 
           <div class="notice">
-            Export excludes audio blobs (too big) but keeps your stash data and session metadata. Import restores stash and session metadata from a legacy Lifted States / StoneyVibes JSON export, but not audio files.
+            Standard JSON excludes audio. Full backup includes recorded audio, smell audio and photos. Both formats replace existing records on import.
           </div>
         </div>
       </section>
@@ -6488,6 +6488,10 @@ ${cautionBits.join(" • ")}`
         stashId: String(raw.stashId || ""),
         stashName: String(raw.stashName || ""),
         tag: String(raw.tag || `Imported Session ${fallbackIndex + 1}`),
+        consumptionMode: String(raw.consumptionMode || "FLOWER"),
+        consumptionNote: String(raw.consumptionNote || ""),
+        vapeProfile: String(raw.vapeProfile || ""),
+        vapeHardware: String(raw.vapeHardware || ""),
         sleep: String(raw.sleep || ""),
         mood: Array.isArray(raw.mood) ? raw.mood.map(v => String(v)) : [],
         moodOther: String(raw.moodOther || ""),
@@ -6521,13 +6525,19 @@ ${cautionBits.join(" • ")}`
       };
     }
 
+    function decodeBackupAudio(value){
+      if (!value) return null;
+      if (typeof value.base64 !== "string" || typeof value.type !== "string") throw new Error("Invalid audio backup");
+      const bytes = Uint8Array.from(atob(value.base64), c => c.charCodeAt(0));
+      return new Blob([bytes], {type:value.type});
+    }
     async function replaceFromImportedJson(payload){
       const importedStash = Array.isArray(payload.stash)
         ? payload.stash.map((entry, idx) => normalizeImportedStashEntry(entry, idx))
         : [];
 
       const importedSessions = Array.isArray(payload.sessions)
-        ? payload.sessions.map((entry, idx) => normalizeImportedSessionEntry(entry, idx))
+        ? payload.sessions.map((entry, idx) => ({...normalizeImportedSessionEntry(entry, idx), ...(payload.version === "V2" ? {audioBlob: decodeBackupAudio(entry.audioBackup), smellAudioBlob: decodeBackupAudio(entry.smellAudioBackup), mimeType: entry.audioBackup?.type || "", smellMimeType: entry.smellAudioBackup?.type || ""} : {})}))
         : [];
 
       localStorage.setItem(STASH_KEY, JSON.stringify(normalizeStashSortOrders(sanitizeStashItems(importedStash))));
@@ -6549,7 +6559,7 @@ ${cautionBits.join(" • ")}`
       selectedStashId = "";
       renderStash();
       renderStashLinkDropdown();
-      saveEdibles(payload.edibles);
+      saveEdibles(payload.edibles.map(normalizeImportedEdibleEntry));
       renderEdibleLogs();
       await renderSessions();
       await renderAskPatterns();
@@ -6572,12 +6582,12 @@ ${cautionBits.join(" • ")}`
         return;
       }
 
-      const ok = confirm("Replace stash, sessions and edibles? Existing audio will be lost unless separately backed up.");
+      const ok = confirm("Replace all existing records? Make a full backup first. V1 files do not contain audio.");
       if (!ok) return;
 
       try{
         await replaceFromImportedJson(payload);
-        alert("Import complete. Audio files are not restored from JSON export.");
+        alert(payload.version === "V2" ? "Full backup imported." : "Import complete. V1 does not contain audio.");
       }catch(err){
         console.error(err);
         alert("Import failed.");
@@ -6585,7 +6595,8 @@ ${cautionBits.join(" • ")}`
     }
 
     async function saveSession(){
-      if (!pendingAudioBlob){ alert("Record audio first (or use iPhone Mode)."); return; }
+      if (mediaRecorder && mediaRecorder.state !== "inactive"){ alert("Stop recording before saving."); return; }
+      if (!pendingAudioBlob && !confirm("Save this session without an audio recording?")) return;
 
       const stashId = sessionStashLink.value || "";
       const stashItems = loadStash();
@@ -6635,7 +6646,7 @@ ${cautionBits.join(" • ")}`
         photoDataUrl: photoDataUrl.value || "",
         transcriptMode: readTranscriptMode(),
         transcriptText: (transcriptText?.value || "").trim(),
-        mimeType: pendingAudioBlob.type || "audio/*",
+        mimeType: pendingAudioBlob?.type || "",
         audioBlob: pendingAudioBlob,
         smellMimeType: pendingSmellBlob ? (pendingSmellBlob.type || "audio/*") : "",
         smellAudioBlob: pendingSmellBlob || null
@@ -8201,8 +8212,9 @@ These match scores rank fit for your target. The grams and percentages are the a
     }
 
     function buildBlendPairParts(primary, support, totalGrams, goal){
-      const total = Math.max(0.01, Number(totalGrams || 1));
-      const totalHundredths = Math.max(2, Math.round(total * 100));
+      const requested = Number(totalGrams || 1);
+      const totalHundredths = Math.max(2, Math.round((Number.isFinite(requested) ? requested : 1) * 100));
+      const total = totalHundredths / 100;
       const safePrimary = chemistryWeightedScore(primary, goal, "primary");
       const safeSupport = chemistryWeightedScore(support, goal, "support");
       const combined = safePrimary + safeSupport || 1;
