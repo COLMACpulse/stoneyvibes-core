@@ -1,7 +1,7 @@
 # stoneyvibes-core
-Core logic, language, and experiments for # StoneyVibes
+Core logic, language, and experiments for # Lifted States
 
-**StoneyVibes helps experienced cannabis users feel clear, grounded, and intentional — without shame, paranoia, or bullshit.**
+**Lifted States helps experienced cannabis users feel clear, grounded, and intentional — without shame, paranoia, or bullshit.**
 
 This project is built around one core rule:
 
@@ -11,13 +11,13 @@ This project is built around one core rule:
 
 ## What This Is
 
-StoneyVibes is not:
+Lifted States is not:
 - a strain review app
 - a recommendation engine
 - a social feed
 - a marketplace
 
-StoneyVibes *is*:
+Lifted States *is*:
 - a personal signal-mapping system
 - a tool for awareness, not consumption
 - a way to separate noise from truth

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>StoneyVibes — VOLUME 1</title>
+  <title>LIFTED STATES</title>
   <style>
     :root{
       --bg:#0b0d10;
@@ -2733,22 +2733,15 @@ input.edibleSlider{
 }
 </style>
 
-</head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="lifted.css"></head>
 
 <body>
   <div class="botanicalGhost" aria-hidden="true"></div>
   <div class="shell">
     <header>
-      <h1 class="title">StoneyVibes — VOLUME 1</h1>
+      <h1 class="title">LIFTED STATES</h1>
       <p class="sub">Private, local-only logging. Swipe left/right or tap.</p>
 
-      <div class="nav">
-        <button class="tab active" id="tabStash" type="button">STASH</button>
-        <button class="tab" id="tabSessions" type="button">SESSIONS</button>
-        <button class="tab" id="tabAsk" type="button">ASK</button>
-        <button class="tab" id="tabAbout" type="button">ABOUT</button>
-        <div class="hint">← swipe →</div>
-      </div>
     </header>
 
     <main class="pages" id="pages">
@@ -3680,7 +3673,7 @@ input.edibleSlider{
         <div class="card specimenPanel">
           <h2>ABOUT</h2>
           <ul class="aboutList">
-            <li><strong style="color:var(--text);">StoneyVibes is a private session capture tool.</strong> It helps you observe how different cannabis samples actually land for you — not what the label says, and not what someone else claims.</li>
+            <li><strong style="color:var(--text);">Lifted States is a private session capture tool.</strong> It helps you observe how different cannabis samples actually land for you — not what the label says, and not what someone else claims.</li>
             <li><strong style="color:var(--text);">It can capture:</strong> the sample, sleep quality, mood before, visual traits, smell notes, terpene presence by perception, voice notes, optional photos, and a simple “run it again?” rating.</li>
             <li><strong style="color:var(--text);">Over time it becomes useful as a personal reference library.</strong> Patterns start to appear: what helps sleep, what sharpens thinking, what feels social, what feels heavy, and what you would rather skip.</li>
             <li><strong style="color:var(--text);">Everything stays local on this device unless you export it.</strong> Nothing is shared unless you choose to move it.</li>
@@ -3711,11 +3704,19 @@ input.edibleSlider{
           <div class="divider"></div>
 
           <div class="notice">
-            Export excludes audio blobs (too big) but keeps your stash data and session metadata. Import restores stash and session metadata from a StoneyVibes JSON export, but not audio files.
+            Export excludes audio blobs (too big) but keeps your stash data and session metadata. Import restores stash and session metadata from a legacy Lifted States / StoneyVibes JSON export, but not audio files.
           </div>
         </div>
       </section>
-    </main>
+<section class="page" id="pageHome"><div class="lshero"><img src="assets/lifted-sigil.svg" width="120" alt=""><h2>LIFTED STATES</h2><p>PERSONAL CANNABIS OBSERVATION SYSTEM</p></div><div class="lsactions"><button data-page="1" data-target=""><b>TRACK</b><span>Record an experience</span></button><button data-page="2" data-target=""><b>TUNE</b><span>Explore your personal data</span></button><button data-page="2" data-target="askPromptBlend"><b>BLEND</b><span>Open the pairing instrument</span></button><button data-page="2" data-target="patternSleep"><b>LEARN</b><span>Review personal patterns</span></button><button data-page="1" data-target="edibleLaneFold"><b>EDIBLE</b><span>Experience timeline</span></button><button data-page="3" data-target="sessionJournal"><b>JOURNAL</b><span>Saved transcripts</span></button></div><p class="lsfoot">Private by design · Observations, not guarantees</p></section>
+    </main>      <div class="nav"><button class="tab active" id="tabHome" type="button">⌂ Home</button>
+        <button class="tab" id="tabStash" type="button">▤ Stash</button>
+        <button class="tab" id="tabSessions" type="button">◉ Session</button>
+        <button class="tab" id="tabAsk" type="button">◇ ASK</button>
+        <button class="tab" id="tabAbout" type="button">☰ More</button>
+        
+      </div>
+
   </div>
 
   <script>
@@ -3726,7 +3727,8 @@ input.edibleSlider{
     const tabAbout = document.getElementById("tabAbout");
 
     function setActiveTab(which){
-      [tabStash, tabSessions, tabAsk, tabAbout].forEach(t => t.classList.remove("active"));
+      [tabStash, tabSessions, tabAsk, tabAbout, document.getElementById("tabHome")].forEach(t => t.classList.remove("active"));
+      if (which === "home") document.getElementById("tabHome").classList.add("active");
       if (which === "stash") tabStash.classList.add("active");
       if (which === "sessions") tabSessions.classList.add("active");
       if (which === "ask") tabAsk.classList.add("active");
@@ -3748,6 +3750,7 @@ input.edibleSlider{
       if (idx === 1) setActiveTab("sessions");
       if (idx === 2) setActiveTab("ask");
       if (idx === 3) setActiveTab("about");
+      if (idx === 4) setActiveTab("home");
     });
 
     function escapeHtml(str){
@@ -6546,6 +6549,7 @@ ${cautionBits.join(" • ")}`
       selectedStashId = "";
       renderStash();
       renderStashLinkDropdown();
+      saveEdibles(payload.edibles);
       renderEdibleLogs();
       await renderSessions();
       await renderAskPatterns();
@@ -6563,12 +6567,12 @@ ${cautionBits.join(" • ")}`
         return;
       }
 
-      if (!payload || typeof payload !== "object"){
+      if (!payload || typeof payload !== "object" || !["stash","sessions","edibles"].every(k => Array.isArray(payload[k]) && payload[k].every(x => x && typeof x === "object" && !Array.isArray(x)))){
         alert("Import file is invalid.");
         return;
       }
 
-      const ok = confirm("Replace current local stash and session metadata with imported JSON?");
+      const ok = confirm("Replace stash, sessions and edibles? Existing audio will be lost unless separately backed up.");
       if (!ok) return;
 
       try{
@@ -9202,7 +9206,7 @@ Ask me something tighter.`;
 
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "stoneyvibes_export_v1.json";
+      a.download = "lifted_states_export_v1.json";
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -9216,7 +9220,7 @@ Ask me something tighter.`;
     });
 
     wipeBtn.onclick = async () => {
-      const ok = confirm("Wipe ALL local data (stash + sessions) on this device? This is irreversible.");
+      const ok = confirm("Wipe ALL local data (stash + sessions + edibles) on this device? This is irreversible.");
       if (!ok) return;
       localStorage.removeItem(STASH_KEY);
       localStorage.removeItem(EDIBLE_KEY);
@@ -9578,5 +9582,5 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script></body>
+</script><script src="lifted-ui.js"></script></body>
 </html>
