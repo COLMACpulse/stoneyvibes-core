@@ -112,7 +112,7 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
  const hero=document.createElement('div');hero.className='ns-specimen';hero.innerHTML='<div class="ns-photo"><img alt="Selected specimen photograph" hidden><span>No photograph</span></div><div class="ns-identity"><small>PERSONAL OBSERVATION</small><strong></strong><span class="ns-context"></span><span class="ns-source"></span></div>';
  link.closest('.row').before(hero);
  const img=hero.querySelector('img'), placeholder=hero.querySelector('.ns-photo span');
- const refresh=()=>{let item;try{item=loadStash().find(x=>String(x.id)===link.value)}catch{};let url='';try{url=item?getStashPhoto(item):''}catch{};hero.querySelector('strong').textContent=tag.value.trim()||item?.name||'New observation';hero.querySelector('.ns-source').textContent=item?'Linked stash specimen':'No stash specimen selected';hero.querySelector('.ns-context').textContent=(context.value||temporalPeriod({localHour:new Date().getHours()}))+(context.value?' · manual':' · automatic');hero.dataset.period=context.value||temporalPeriod({localHour:new Date().getHours()});if(url&&/^data:image\//i.test(url)){if(img.getAttribute('src')!==url){img.hidden=false;placeholder.hidden=true;img.src=url}}else{img.removeAttribute('src');img.hidden=true;placeholder.hidden=false}};
+ const refresh=()=>{let item;try{item=loadStash().find(x=>String(x.id)===link.value)}catch{};let url='';try{url=item?getStashPhoto(item):''}catch{};hero.querySelector('strong').textContent=tag.value.trim()||item?.name||'New observation';hero.querySelector('.ns-source').textContent=item?'Linked stash specimen':'No stash specimen selected';hero.querySelector('.ns-context').textContent=(context.value||temporalPeriod({localHour:new Date().getHours()}))+(context.value?' · manual':' · automatic');hero.dataset.period=context.value||temporalPeriod({localHour:new Date().getHours()});url=by('photoDataUrl').value||url;if(url&&/^data:image\//i.test(url)){if(img.getAttribute('src')!==url){img.hidden=false;placeholder.hidden=true;img.src=url}}else{img.removeAttribute('src');img.hidden=true;placeholder.hidden=false}};
  img.addEventListener('error',()=>{img.hidden=true;placeholder.hidden=false});
  const transcript=by('transcriptText').closest('details');if(transcript){transcript.open=true;transcript.classList.add('ns-transcript');transcript.querySelector('summary').textContent='Live transcript & typed notes';}
  const sync=()=>{capture.dataset.recording=String(by('statusPill').querySelector('.recDot')!==null);refresh()};
@@ -120,5 +120,26 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
  for(const e of [link,tag,context]){e.addEventListener('change',refresh);e.addEventListener('input',refresh)}
  new MutationObserver(refresh).observe(link,{childList:true});new MutationObserver(sync).observe(by('statusPill'),{subtree:true,childList:true,attributes:true,characterData:true});new MutationObserver(refresh).observe(page,{attributes:true,attributeFilter:['class','hidden']});
  by('sessionUnknownBtn').addEventListener('click',()=>setTimeout(refresh,300));by('saveSessionBtn').addEventListener('click',()=>setTimeout(refresh,300));
- document.addEventListener('visibilitychange',refresh);refresh();sync();
+ document.addEventListener('visibilitychange',refresh);document.addEventListener('session-photo-change',refresh);refresh();sync();
+})();
+// SESSION 02: existing session photo storage, shared recording stream, no additional microphone request.
+(()=>{
+ const by=id=>document.getElementById(id), page=by('pageSessions'), hero=page.querySelector('.ns-specimen'), capture=page.querySelector('.sessionPrimaryCapture');
+ if(!hero||!capture)return;
+ const photo=by('photoInput'), box=photo.closest('.photoBox'), clear=by('photoClear'), identity=hero.querySelector('.ns-identity');
+ const controls=document.createElement('div');controls.className='ns2-photo-controls';
+ const camera=photo.closest('label');camera.firstChild.textContent='Take photo ';controls.append(camera);
+ const library=document.createElement('label');library.className='btn';library.textContent='Choose photo';const file=document.createElement('input');file.type='file';file.accept='image/*';file.hidden=true;library.append(file);controls.append(library,clear);identity.append(controls);
+ file.addEventListener('change',async()=>{const f=file.files?.[0];if(!f)return;try{setPhoto(await compressImageFile(f));}catch(e){alert('That photo could not be loaded on this device.');}finally{file.value='';}});
+ // Preserve the original hidden value and preview nodes; avoid a duplicate visible photo panel.
+ box.hidden=true;box.style.display='none';
+ hero.querySelector('.ns-photo span').textContent='Add photograph (optional)';
+ const mic=document.createElement('img');mic.src='assets/nav-session.webp';mic.alt='';mic.className='ns2-mic';capture.querySelector('h2').prepend(mic);
+ const wave=document.createElement('div');wave.className='ns2-wave';wave.innerHTML='<canvas width="800" height="100" aria-label="Live microphone waveform"></canvas><span role="status">Microphone idle</span>';capture.querySelector('.rc11-record').before(wave);
+ const canvas=wave.querySelector('canvas'), label=wave.querySelector('span'), ctx=canvas.getContext('2d');let ac,source,analyser,frame=0,rec;
+ function flat(){ctx.clearRect(0,0,800,100);ctx.strokeStyle='#64734c';ctx.beginPath();ctx.moveTo(0,50);ctx.lineTo(800,50);ctx.stroke();}
+ window.sessionWaveStop=()=>{cancelAnimationFrame(frame);frame=0;try{source?.disconnect();ac?.close().catch(()=>{});}catch{}ac=source=analyser=rec=null;flat();label.textContent='Microphone idle';};
+ window.sessionWaveStart=(stream,recorder)=>{window.sessionWaveStop();try{const Audio=window.AudioContext||window.webkitAudioContext;ac=new Audio();source=ac.createMediaStreamSource(stream);analyser=ac.createAnalyser();analyser.fftSize=1024;source.connect(analyser);rec=recorder;ac.resume().catch(()=>{});const data=new Uint8Array(analyser.fftSize);const draw=()=>{if(!rec||rec.state==='inactive'){window.sessionWaveStop();return;}if(rec.state==='paused'||ac.state!=='running'){flat();label.textContent=rec.state==='paused'?'Paused':'Audio visualization unavailable';}else{analyser.getByteTimeDomainData(data);ctx.clearRect(0,0,800,100);ctx.strokeStyle='#b7dc72';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<data.length;i++){const x=i*800/(data.length-1),y=50+(data[i]-128)*.38;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();label.textContent='Live microphone signal';}frame=requestAnimationFrame(draw);};draw();}catch(e){window.sessionWaveStop();label.textContent='Waveform unavailable — recording unaffected';}};flat();
+ const paths={FLOWER:'M12 20V10 M12 15Q3 15 4 6Q12 6 12 15 M12 15Q21 15 20 6Q12 6 12 15',VAPE:'M5 20h5l8-8-5-5-8 8z M16 5q-2-3 1-4 M20 8q-2-3 1-4',EDIBLE:'M5 9h14v12H5z M5 9l3-5h8l3 5 M9 14h6 M12 11v6'};
+ page.querySelectorAll('.rc7-modes button').forEach(b=>{const i=b.querySelector('.rc8-icon');if(i)i.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[b.dataset.mode]}"/></svg>`;});
 })();
