@@ -26,7 +26,7 @@
  scrollToPage=(i)=>navigate(i);
  ids.forEach((id,i)=>by(id).onclick=()=>navigate(i));
  const routes=[1,2,7,8,6,9];document.querySelectorAll('[data-page][data-target]').forEach((b,i)=>b.onclick=()=>navigate(routes[i]));
- for(let i=0;i<10;i++){if(i===4)continue;const h=make('div','ls-section-banner',titles[i]);pages.children[i].prepend(h);}
+ for(let i=0;i<10;i++){if(i===4)continue;const h=make('div','ls-section-banner',titles[i]);const subtitles={0:'PERSONAL SPECIMEN LIBRARY',7:'PERSONAL PAIRING STUDIO',8:'PERSONAL EXPERIENCE PROFILE'};if(subtitles[i]){h.classList.add('shared-studio-banner');h.textContent=titles[i].toUpperCase();h.append(make('small','studio-subtitle',subtitles[i]));}pages.children[i].prepend(h);}
  const mode=by('sessionMode');const modeRow=make('div','rc7-modes');for(const opt of mode.options){const b=make('button','btn',opt.textContent);b.type='button';b.onclick=()=>{mode.value=opt.value;mode.dispatchEvent(new Event('change',{bubbles:true}));};b.dataset.mode=opt.value;modeRow.append(b);}mode.parentElement.append(modeRow);const syncMode=()=>[...modeRow.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode.value)));mode.addEventListener('change',syncMode);syncMode();
  // Existing save button remains in the capture panel; details route invokes the same handler.
  const save=make('button','btn btnPrimary rc7-link','Save Session');save.type='button';save.onclick=()=>{navigate(1);by('saveSessionBtn').click();};card(5).append(save);
