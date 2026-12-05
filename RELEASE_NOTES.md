@@ -55,3 +55,6 @@ Moved existing session photo controls to identity panel; added separate library 
 
 ## New Session Review 03
 Approved consumption artwork, time shortcuts retaining automatic mode, microphone button icon, compact presentation. Browser fixtures passed at 320/390/1366; physical verification pending.
+
+## NEW SESSION REVIEW 04
+Session-only cinematic WebP header with live typography and responsive height. No recording or data logic changes.
