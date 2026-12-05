@@ -161,3 +161,7 @@ html body #pageAsk .askQuick:nth-child(2){--ask-accent:#b479ed}html body #pageAs
 #pageAsk .ask02-art{display:block;width:100%;max-width:150px;height:78px;object-fit:contain;background:transparent;mix-blend-mode:normal;pointer-events:none}
 html body #pageAsk .askQuick:focus-visible{outline:2px solid var(--ask-accent);outline-offset:2px}
 @media(max-width:600px){html body #pageAsk .askPromptGrid .askQuick{min-height:78px;font-size:10px!important;padding:5px 1px;gap:3px}#pageAsk .ask02-art{height:48px;max-width:100%}}
+/* ASK R04: uniform card surface, isolated artwork. */
+html body #pageAsk .askPromptGrid .askQuick{background:#10130e;}
+html body #pageAsk .askPromptGrid .askQuick:is(.active,.selected,[aria-pressed=true]){background:#293b16;}
+html body #pageAsk .askPromptGrid .askQuick .rc8-icon,html body #pageAsk .ask02-art{background:transparent!important;box-shadow:none!important;filter:none!important;mix-blend-mode:normal!important;}
