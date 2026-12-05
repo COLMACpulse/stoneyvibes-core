@@ -1,6 +1,6 @@
 (()=>{
- const names=['stash','sessions','ask','about','home','sessions','sessions','ask','ask','about'];
- const ids=['tabStash','tabSessions','tabAsk','tabAbout','tabHome'];
+ const names=['stash','sessions','ask','about','home','sessions','sessions','ask','ask','about','showcase'];
+ const ids=['tabStash','tabSessions','tabAsk','tabAbout','tabHome','tabShowcase'];
  const by=id=>document.getElementById(id);
  const titles=['My Stash','New Session','ASK','Settings & Data','Home','Session Details','Edible Session','Blend','My Patterns','Journal'];
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;if(txt)e.textContent=txt;return e;};
@@ -19,12 +19,12 @@
    if(!pages.children[i])return;
    if(i===2||i===7)card(i).append(result);
    current=i;Array.from(pages.children).forEach((p,j)=>{p.hidden=j!==i;});
-   setActiveTab(names[i]);ids.forEach((id,j)=>by(id).setAttribute('aria-current',names[i]===names[j]?'page':'false'));
+   setActiveTab(names[i]);ids.forEach((id,j)=>by(id).setAttribute('aria-current',names[i]===names[j===5?10:j]?'page':'false'));
    const page=pages.children[i];page.scrollTop=0;
    if(target){const e=by(target);if(e&&page.contains(e)){for(let n=e;n&&n!==page;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;e.scrollIntoView({block:'start'});}}
  }
  scrollToPage=(i)=>navigate(i);
- ids.forEach((id,i)=>by(id).onclick=()=>navigate(i));
+ ids.forEach((id,i)=>by(id).onclick=()=>navigate(i===5?10:i));
  const routes=[1,2,7,8,6,9];document.querySelectorAll('[data-page][data-target]').forEach((b,i)=>b.onclick=()=>navigate(routes[i]));
  for(let i=0;i<10;i++){if(i===4)continue;const h=make('div','ls-section-banner',titles[i]);const subtitles={0:'PERSONAL SPECIMEN LIBRARY',7:'PERSONAL PAIRING STUDIO',8:'PERSONAL EXPERIENCE PROFILE',3:'SETTINGS & DATA'};if(subtitles[i]){h.classList.add('shared-studio-banner');h.textContent=i===3?'MORE':titles[i].toUpperCase();h.append(make('small','studio-subtitle',subtitles[i]));}pages.children[i].prepend(h);}
  const mode=by('sessionMode');const modeRow=make('div','rc7-modes');for(const opt of mode.options){const b=make('button','btn',opt.textContent);b.type='button';b.onclick=()=>{mode.value=opt.value;mode.dispatchEvent(new Event('change',{bubbles:true}));};b.dataset.mode=opt.value;modeRow.append(b);}mode.parentElement.append(modeRow);const syncMode=()=>[...modeRow.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode.value)));mode.addEventListener('change',syncMode);syncMode();
@@ -35,6 +35,7 @@
  const actions=['◉','◇','◎','↗','◷','▤'];document.querySelectorAll('.lsactions b').forEach((b,i)=>{const span=document.createElement('span');span.className='ls-action-icon';span.textContent=actions[i];b.prepend(span);});
  async function encode(blob){if(!blob)return null;return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({type:blob.type,base64:String(r.result).split(',')[1]});r.onerror=reject;r.readAsDataURL(blob);});}
  const backup=document.getElementById('fullBackupBtn');backup.onclick=async()=>{backup.disabled=true;try{const sessions=await Promise.all((await dbGetAll()).map(async s=>{const {audioBlob,smellAudioBlob,...rest}=s;return {...rest,audioBackup:await encode(audioBlob),smellAudioBackup:await encode(smellAudioBlob)};}));const payload={version:'V2',exportedAt:new Date().toISOString(),stash:loadStash().map(x=>({...x,photoDataUrl:getStashPhoto(x)})),sessions,edibles:loadEdibles()};const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='lifted_states_full_backup_v2.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){console.error(e);alert('Full backup failed. Existing records were not changed.');}finally{backup.disabled=false;}};
+ const showcase=make('section','page');showcase.id='pageShowcase';const root=by('aboutShowcase');root.open=true;root.querySelector('summary').remove();showcase.append(root);pages.append(showcase);
  navigate(4);
 })();
 // RC8 presentation only: inline line icons, no new engine behavior.
@@ -190,3 +191,6 @@ const art=['<circle cx="24" cy="24" r="17"/><path d="m18 30 5-13 8-3-5 13z"/>','
 
 // ABOUT R01: isolated illustrative instruments; no personal records or writes.
 (()=>{const root=document.getElementById('aboutShowcase');if(!root)return;const fp=root.querySelector('[data-ab-demo="fingerprint"]');const terp=root.querySelector('[data-ab-demo="terpenes"]');try{fp.innerHTML=buildFingerprintMarkup({visualGaugeFrost:'HEAVY',visualGaugeDensity:'STRONG',visualGaugeHairs:'NOTICEABLE',passiveSmellIntensity:'LIGHT',activatedSmellIntensity:'LOUD',rate:4});}catch(e){fp.textContent='Fingerprint preview unavailable';}try{terp.innerHTML=buildTerpDiscSvg(Object.fromEntries(TERPENES.map((t,i)=>[t.key,[.66,.33,1,.66,.33,1][i]])),160);}catch(e){terp.textContent='Terpene preview unavailable';}})();
+
+// UNKNOWN R02: neutral guidance; no record mutation.
+(()=>{const note=(id,copy)=>{const b=document.getElementById(id);if(!b)return;const n=document.createElement('p');n.className='unknown-principle';n.textContent=copy;b.after(n);};note('stashUnknownBtn','A strain name is optional. Give an unknown specimen its own identity.');note('sessionUnknownBtn','No strain name needed. Record your own observations.');const add=(id,copy)=>{const p=document.getElementById(id);const c=p?.querySelector('.card');if(!c)return;const n=document.createElement('p');n.className='unknown-principle';n.textContent=copy;c.prepend(n);};add('pageAsk','Named and unknown specimens can contribute to your recorded history.');add('pagePatterns','Patterns reflect recorded observations, not strain labels.');add('pageBlend','Profiles depend on recorded observations, not a recognized strain name.');})();
