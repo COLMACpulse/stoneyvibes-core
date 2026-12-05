@@ -2733,7 +2733,7 @@ input.edibleSlider{
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="lifted.css?v=artwork01"><style id="stash06-authority">/* STASH 06: embedded layout authority */
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="lifted.css?v=ask01"><style id="stash06-authority">/* STASH 06: embedded layout authority */
 html body #pageStash .stash06-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"identity identity" "photo photo" "finger disc" "time time" "manage manage";gap:8px;align-items:start}
 html body #pageStash .stash06-layout .stashBody{grid-area:identity;display:grid;gap:3px;align-self:start;padding:0}
 html body #pageStash .stash06-layout .specimenName{grid-row:1;font-size:24px;color:#e8d4a0;margin:0}
@@ -5035,7 +5035,7 @@ ${cautionBits.join(" • ")}`
     }
     async function refreshTemporal(id){
       const mount=document.getElementById(id);if(!mount)return;
-      try{const sessions=await dbGetAll(),stash=loadStash();mount.replaceChildren();const heading=document.createElement("h3");heading.textContent="MY DAILY PROFILE";mount.append(heading);for(const period of ["AM","MID-DAY","PM","NIGHT/SLEEP"]){const rows=temporalRows(sessions,stash,period),r=rows[0];const card=document.createElement("button");card.type="button";card.className="temporalCard";const title=document.createElement("strong");title.textContent=period;card.append(title);const photo=r?.item&&getStashPhoto(r.item);if(photo){const img=document.createElement("img");img.src=photo;img.alt=r.name;card.append(img);}const detail=document.createElement("span");detail.textContent=r?r.name+" · "+r.count+" logged (most frequent)":"No observations";card.append(detail);card.onclick=()=>{if(id==="temporalAsk"||id==="temporalLearn"){runAskFlow("My history for "+period);askReply.scrollIntoView({block:"nearest"});}else if(r?.item)openStashDetail(r.id);};mount.append(card);}}catch(e){mount.textContent="Daily profile unavailable.";}
+      try{const sessions=await dbGetAll(),stash=loadStash();mount.replaceChildren();const heading=document.createElement("h3");heading.textContent="MY DAILY PROFILE";mount.append(heading);for(const period of ["AM","MID-DAY","PM","NIGHT/SLEEP"]){const rows=temporalRows(sessions,stash,period),r=rows[0];const card=document.createElement("button");card.type="button";card.className="temporalCard";card.dataset.period=period;const title=document.createElement("strong");title.textContent=period;card.append(title);const photo=r?.item&&getStashPhoto(r.item);if(photo){const img=document.createElement("img");img.src=photo;img.alt=r.name;card.append(img);}const detail=document.createElement("span");detail.textContent=r?r.name+" · "+r.count+" logged (most frequent)":"No observations";card.append(detail);card.onclick=()=>{if(id==="temporalAsk"||id==="temporalLearn"){runAskFlow("My history for "+period);askReply.scrollIntoView({block:"nearest"});}else if(r?.item)openStashDetail(r.id);};mount.append(card);}}catch(e){mount.textContent="Daily profile unavailable.";}
     }
 
     async function renderStash(){
@@ -9301,15 +9301,19 @@ Ask me something tighter.`;
     }
 
     async function runAskFlow(rawQueryOverride){
+      try {
       askReply.textContent = "Thinking…";
       clearAskSuggestion();
       const rawQuery = typeof rawQueryOverride === "string" ? rawQueryOverride : askInput.value;
       if (typeof rawQueryOverride === "string") askInput.value = rawQuery;
       const normalizedQuery = String(rawQuery || "").trim().toLowerCase();
       const period=temporalQuery(normalizedQuery);
+      document.dispatchEvent(new CustomEvent("ls-ask-question",{detail:{question:rawQuery,period:period&&!/\b(blend|mix|combo|yesterday|today|last|guide)\b/.test(normalizedQuery)?period:""}}));
+      if(!normalizedQuery){askReply.textContent="Enter or speak a question first.";return;}
       if(period && !/\b(blend|mix|combo|yesterday|today|last|guide)\b/.test(normalizedQuery)){
         const rows=temporalRows(await dbGetAll(),loadStash(),period);
         askReply.textContent=temporalAnswer(period,rows);
+        document.dispatchEvent(new CustomEvent("ls-ask-temporal",{detail:{period,rows}}));
         return;
       }
       const stats = await computePatternStats();
@@ -9323,6 +9327,7 @@ Ask me something tighter.`;
       } else {
         renderAskSuggestionCards(suggestions);
       }
+      } catch(e){askReply.textContent="Unable to retrieve your observations. Please try again.";console.error(e);}
     }
 
     function inferBlendGoalFromInput(value){
@@ -9868,5 +9873,5 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="lifted-ui.js?v=artwork01-details02"></script></body>
+</script><script src="lifted-ui.js?v=ask01"></script></body>
 </html>
