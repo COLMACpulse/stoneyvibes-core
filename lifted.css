@@ -129,3 +129,15 @@ html body #pageStash .detailHeroName{font-size:24px;color:#fff4d7;overflow-wrap:
 html body #pageStash .stash-perceived-disc{display:grid;grid-template-columns:minmax(0,1fr) 100px;align-items:center;gap:8px;border:1px solid #648e56;border-radius:12px;padding:10px;margin-bottom:12px;background:#111b12}
 html body #pageStash .stash-perceived-disc p{font-size:12px;color:#c7cbbd;line-height:1.4;margin:5px 0}
 .temporalGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.temporalGrid h3{grid-column:1/-1;font-size:13px;letter-spacing:.1em;color:#e7c88e;margin:0}.temporalCard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;color:#f4eee2;background:#252b30;border:1px solid #77705a;border-radius:12px;padding:10px;min-width:0;overflow-wrap:anywhere}.temporalCard strong{color:#e7c88e}.temporalCard img{width:100%;height:80px;object-fit:cover;border-radius:7px}.temporalCard span{font-size:12px}.temporalCard:nth-of-type(2){background:#193529}.temporalCard:nth-of-type(3){background:#39251e}.temporalCard:nth-of-type(4){background:#24243e}
+
+/* ASK VOICE 01 — review authority */
+#pageAsk .rc11-question{flex-wrap:wrap}
+#pageAsk .ask-voice-panel{width:100%;min-width:0;display:grid;gap:8px;padding:10px;border:1px solid #82704a66;border-radius:14px;background:#171c19}
+#pageAsk .ask-voice-panel p{margin:0;font-size:12px;line-height:1.45}
+#pageAsk #askVoiceReview:not([hidden]){display:grid;gap:10px}
+#pageAsk #askVoiceReview[hidden]{display:none!important}
+#pageAsk #askVoiceDraft{width:100%;min-height:100px;resize:vertical;font-size:16px;box-sizing:border-box}
+#pageAsk .ask-voice-actions{display:flex;flex-wrap:wrap;gap:6px}
+#pageAsk .ask-voice-actions button,#pageAsk #askVoiceStart{min-height:44px}
+#pageAsk #askVoiceStart{color:#e9c575}
+#pageAsk #askVoiceNotice:empty{display:none}

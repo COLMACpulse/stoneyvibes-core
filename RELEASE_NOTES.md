@@ -21,3 +21,10 @@ Legacy session images recover by exact stash ID, latest timestamp, dedicated ima
 
 ## TEMPORAL INTELLIGENCE 01
 Adds local-hour capture and optional session context, historical timestamp classification, daily profile cards and ASK history recall. Defaults: AM 05–12, MID-DAY 12–17, PM 17–21, NIGHT/SLEEP 21–05. Counts are descriptive, not favorite or sleep efficacy claims. Historical timestamps use viewing device timezone. Existing V1 export carries new session fields. Browser navigation blocked; physical device and persistence pending. Explicit favorite designation and date-specific recall not implemented. No personal backup packaged.
+
+## ASK VOICE 01 — Transcript Review Authority
+- Dedicated ASK microphone using the existing transcript engine with a one-shot mode.
+- Interim transcript visible while speaking; stop or natural end enables editing. Accept & ask is the only voice-draft submission path; discard restores previous typed question.
+- No voice audio or draft persistence added. Browser speech recognition may use an online service. Typed fallback remains available.
+- Stops active ASK capture on navigation or page hide. Session microphone conflict guards added.
+- Static, temporal, intelligence and simulated speech tests passed. Real microphone/browser/device behavior and spoken answer playback are not certified; spoken answers deferred.
