@@ -52,3 +52,6 @@ Five local WebP crops from approved artwork; responsive sizing, colored active s
 
 ## NEW SESSION REVIEW 02
 Moved existing session photo controls to identity panel; added separate library picker, session photo preview precedence, compact responsive layout, microphone artwork and real stream analyser waveform. No second microphone request. Browser fixture checks photo state and layout; physical microphone, camera and persistence remain unverified.
+
+## New Session Review 03
+Approved consumption artwork, time shortcuts retaining automatic mode, microphone button icon, compact presentation. Browser fixtures passed at 320/390/1366; physical verification pending.
