@@ -1,7 +1,14 @@
-# LIFTED STATES v1.0 RC12 — Visual finishing campaign
-Based on RC11. Reworked home composition, typography, outlines, icons, section artwork, stash photo dimensions and journal cards. Journal thumbnails use exact existing stash IDs and existing local photo data, never fabricated imagery; they represent the current linked stash photo, not a historical session photo. Core index changed only in journal presentation. No engine, schema, or commerce changes.
-Artwork uses clean cropped and resampled strips from the approved render, not native high-resolution photography. Six home shortcuts retained. Empty records remain empty. Near-identical fidelity not achieved.
-Validation: qa/check.py, qa/intelligence.py and qa/render_capture.py passed; 10 captures and six home routes, details route, 4995 isolated allocation cases. IndexedDB denied in in-memory Chromium; populated cards, journal photo linkage, persistence, audio and full restore not certified. Retain RC11 for rollback. Deploy at same origin.
+# LIFTED STATES — HOME MASTERY / REVIEW 01
+Based on RC13. Complete replacement repository. Four primary Home actions; Edible and Journal shortcuts moved to More with existing handlers. Safe-area viewport setting and compact responsive Home composition. Existing raster landscape restored as interim art, not high-resolution final art. No analytical engine changes. See HOME_DESIGN_STANDARD.md and qa/home-results.txt. Physical iPhone approval, cinematic artwork and full original instrument reconciliation outstanding. No commerce.
 
-## RC13 — Operator pass 01
-Responsive phone, tablet and desktop layouts; desktop sidebar. Replaced blurry raster backgrounds with existing scalable illustrated landscape (not photographic artwork). Added explicitly labeled read-only TUNE comparison and BLEND fingerprint examples; original archive inspected for graph conventions. Example inputs are synthetic and never stored. Core index.html unchanged. Static regression and nine in-memory viewport captures passed; IndexedDB denied in capture context, physical devices and actual personal data not certified. Commerce unchanged.
+## Home review 02
+New original procedural landscape illustration at 2400 × 1400, not a crop or upscale. Home now uses available height, with expanded desktop action panels and tablet controls. No engine or navigation changes. Six in-memory Chromium viewport checks and 36 navigation checks passed; IndexedDB denied in this context. Physical device and artwork acceptance pending.
+
+## Home review 03
+Compact header, four-tile desktop/tablet layout, custom multicolor SVG instrument icons. Existing navigation preserved. Six viewport and 36 navigation checks passed; IndexedDB unavailable in capture context. Artwork retained.
+
+## Home review 04
+Mobile-first explicit icon/copy/preview columns correct overlapping title and description. Preview graphics are static illustrations, not personal data or live engine outputs. Existing button nodes and handlers retained. Tablet and desktop design approval deferred. Artwork unchanged.
+
+## Home review 05
+Approved render header and eight native-resolution PNG assets integrated locally. Preview images are static examples, not live readings. Existing index and engines unchanged. Four mobile Chromium in-memory viewports passed no-scroll and six route checks each; image URLs embedded for test fixture. IndexedDB denied in fixture; physical Safari and desktop/tablet refinement pending.
