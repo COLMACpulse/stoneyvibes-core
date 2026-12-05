@@ -165,3 +165,10 @@ html body #pageAsk .askQuick:focus-visible{outline:2px solid var(--ask-accent);o
 html body #pageAsk .askPromptGrid .askQuick{background:#10130e;}
 html body #pageAsk .askPromptGrid .askQuick:is(.active,.selected,[aria-pressed=true]){background:#293b16;}
 html body #pageAsk .askPromptGrid .askQuick .rc8-icon,html body #pageAsk .ask02-art{background:transparent!important;box-shadow:none!important;filter:none!important;mix-blend-mode:normal!important;}
+
+/* ASK R05 — typography authority */
+html body #pageAsk .ls-section-banner.ask01-banner {display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:7px;min-height:128px;padding:16px 8px 24px;box-sizing:border-box;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.1;letter-spacing:.16em;color:#e8cc91;text-shadow:0 2px 8px #000;}
+html body #pageAsk .ls-section-banner.ask01-banner small {display:block;margin:0;font-size:clamp(9px,1.3vw,13px);font-weight:700;line-height:1.35;letter-spacing:.16em;max-width:100%;text-align:center;}
+html body .nav .tab {font-family:Arial,Helvetica,sans-serif;font-weight:700;letter-spacing:.045em;text-transform:uppercase;}
+html body .nav .tab>span:not(.ls-nav-icon) {font-family:inherit;font-weight:inherit;letter-spacing:inherit;text-transform:uppercase;}
+@media(max-width:699px){html body #pageAsk .ls-section-banner.ask01-banner{min-height:100px;padding:12px 6px 18px;}html body .nav .tab{letter-spacing:.015em;}}
