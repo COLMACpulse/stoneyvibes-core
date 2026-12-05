@@ -4877,9 +4877,7 @@ ${cautionBits.join(" • ")}`
 
             <div class="stashBody" data-open="${escapeHtml(it.id)}">
               <div class="specimenTopline">
-                ${categoryBadge(it)}
                 <span class="specimenLabel ${it.status === "CURRENT" ? "statusCurrent" : "statusSampled"}">${it.status === "CURRENT" ? "IN STASH" : "SAMPLED"}</span>
-                ${tagBits.length ? `<span class="specimenLabel">${escapeHtml(String(tagBits[0]).replaceAll("_"," "))}</span>` : ""}
               </div>
               <p class="specimenName">${escapeHtml(it.name || "Unnamed")}</p>
               <div class="specimenRule" style="--specAccent:${accent};"></div>
@@ -4910,7 +4908,7 @@ ${cautionBits.join(" • ")}`
         const disc = row && Object.values(row.terpeneAverages).some(v=>v>0) ? buildTerpDiscSvg(row.terpeneAverages,112) : '';
         const periods = ['AM','MID-DAY','PM','NIGHT/SLEEP'];
         const counts = periods.map(p=>linked.filter(s=>temporalPeriod(s)===p).length);
-        profile.innerHTML = `<div class="stash-instrument"><h4>PERSONAL FINGERPRINT</h4>${latest?buildFingerprintMarkup(latest):'<p>No recorded fingerprint</p>'}<small>${latest?'Latest recorded fingerprint':'Awaiting observations'}</small></div><div class="stash-instrument stash-disc"><h4>PERCEIVED TERPENES</h4>${disc||'<p>No recorded terpene profile</p>'}<small>Personal observations · not lab data</small></div><div class="stash-time-strip"><h4>${stats?linked.length+' LINKED SESSIONS':'HISTORY UNAVAILABLE'}</h4><div>${periods.map((p,i)=>`<span class="stash-period p${i}"><b>${p}</b><strong>${stats?counts[i]:'—'}</strong></span>`).join('')}</div><small>Recorded session counts · not effectiveness</small></div>`;
+        profile.innerHTML = `<div class="stash-instrument"><h4>PERSONAL FINGERPRINT</h4>${latest?buildFingerprintMarkup(latest):'<p>No recorded fingerprint</p>'}<small>${latest?'Latest recorded fingerprint':'Awaiting observations'}</small></div><div class="stash-instrument stash-disc"><h4>PERCEIVED TERPENES</h4>${disc||'<p>No recorded terpene profile</p>'}<small>Personal observations · not lab data</small></div><div class="stash-time-strip"><h4>${stats?linked.length+' LINKED SESSIONS':'HISTORY UNAVAILABLE'}</h4><div>${periods.map((p,i)=>`<span class="stash-period p${i}"><span class="stash-period-icon" aria-hidden="true">${["◒","☀","◓","☾"][i]}</span><b>${p}</b><strong>${stats?counts[i]:'—'}</strong></span>`).join('')}</div><small>Recorded session counts · not effectiveness</small></div>`;
         el.querySelector('.stashBody').after(profile);
         const controls = el.querySelector('.stashCardControls');
         const manage = document.createElement('details'); manage.className='stash-manage';
