@@ -174,6 +174,19 @@ html body .nav .tab>span:not(.ls-nav-icon) {font-family:inherit;font-weight:inhe
 @media(max-width:699px){html body #pageAsk .ls-section-banner.ask01-banner{min-height:100px;padding:12px 6px 18px;}html body .nav .tab{letter-spacing:.015em;}}
 
 /* Shared header authority — Stash, Blend, Patterns */
-html body :is(#pageStash,#pageBlend,#pagePatterns) .ls-section-banner.shared-studio-banner{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:7px;min-height:128px;height:auto;padding:16px 8px 24px;box-sizing:border-box;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.1;letter-spacing:.16em;color:#e8cc91;text-shadow:0 2px 8px #000;background:linear-gradient(0deg,#090a07,transparent 70%),url(assets/session-header-r04.webp) center/cover;}
-html body :is(#pageStash,#pageBlend,#pagePatterns) .shared-studio-banner small{display:block;margin:0;font-size:clamp(9px,1.3vw,13px);font-weight:700;line-height:1.35;letter-spacing:.16em;max-width:100%;text-align:center;}
-@media(max-width:699px){html body :is(#pageStash,#pageBlend,#pagePatterns) .ls-section-banner.shared-studio-banner{min-height:100px;padding:12px 6px 18px;}}
+html body :is(#pageStash,#pageBlend,#pagePatterns,#pageAbout) .ls-section-banner.shared-studio-banner{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:7px;min-height:128px;height:auto;padding:16px 8px 24px;box-sizing:border-box;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.1;letter-spacing:.16em;color:#e8cc91;text-shadow:0 2px 8px #000;background:linear-gradient(0deg,#090a07,transparent 70%),url(assets/session-header-r04.webp) center/cover;}
+html body :is(#pageStash,#pageBlend,#pagePatterns,#pageAbout) .shared-studio-banner small{display:block;margin:0;font-size:clamp(9px,1.3vw,13px);font-weight:700;line-height:1.35;letter-spacing:.16em;max-width:100%;text-align:center;}
+@media(max-width:699px){html body :is(#pageStash,#pageBlend,#pagePatterns,#pageAbout) .ls-section-banner.shared-studio-banner{min-height:100px;padding:12px 6px 18px;}}
+
+/* MORE — shared visual language, existing data controls */
+html body #pageAbout .home-secondary button{display:flex;align-items:center;gap:12px;min-height:100px;padding:10px 14px;background:#10130e;}
+html body #pageAbout .more-art{display:block;width:86px;height:76px;object-fit:contain;background:transparent;filter:none;mix-blend-mode:normal;flex-shrink:0;}
+html body #pageAbout .home-secondary .more-copy{display:block;min-width:0;margin:0;}
+html body #pageAbout .more-copy b{display:block;color:#e8cc91;font-size:15px;letter-spacing:.06em;}
+html body #pageAbout .home-secondary .more-copy span{font-size:12px;line-height:1.35;}
+html body #pageAbout .rc7-link{display:flex;align-items:center;justify-content:center;gap:12px;text-transform:uppercase;font-weight:700;letter-spacing:.045em;}
+html body #pageAbout .rc7-link .more-art{width:48px;height:48px;}
+html body #pageAbout .card>h2{color:#e8cc91;letter-spacing:.1em;}
+html body #pageAbout .rc10-data-icon{color:#e8cc91;display:inline-flex;align-items:center;}
+html body #pageAbout .rc10-data-icon svg{width:24px;height:24px;}
+@media(max-width:600px){html body #pageAbout .home-secondary button{flex-direction:column;justify-content:center;text-align:center;gap:4px;min-height:100px;padding:8px 4px;}html body #pageAbout .more-art{width:66px;height:58px;}}
