@@ -5616,10 +5616,12 @@ ${cautionBits.join(" • ")}`
       if (!key) return false;
       const nextPhoto = String(dataUrl || "");
       if (nextPhoto){
+        localStorage.removeItem("ls-photo-removed:"+key);
         await dbPutStashPhoto(key, nextPhoto);
         stashPhotoCache.set(key, nextPhoto);
       } else {
         await dbDeleteStashPhoto(key);
+        localStorage.setItem("ls-photo-removed:"+key,"1");
         stashPhotoCache.delete(key);
       }
       if (opts.rerender !== false){
@@ -6542,6 +6544,28 @@ ${cautionBits.join(" • ")}`
       const bytes = Uint8Array.from(atob(value.base64), c => c.charCodeAt(0));
       return new Blob([bytes], {type:value.type});
     }
+    function planImportedPhotos(stash,sessions){
+      const photos=new Map();
+      const latest=new Map();
+      const ids=new Set(stash.map(x=>String(x.id)));
+      for(const session of sessions){
+        const id=String(session.stashId || "");
+        if(!ids.has(id) || !session.photoDataUrl) continue;
+        const previous=latest.get(id);
+        if(!previous || Number(session.createdAt)>Number(previous.createdAt)) latest.set(id,session);
+      }
+      for(const item of stash){
+        const id=String(item.id), photo=item.photoDataUrl || latest.get(id)?.photoDataUrl;
+        if(photo) photos.set(id,photo);
+      }
+      return photos;
+    }
+    // Repair previously imported legacy records without replacing dedicated photos.
+    async function recoverLegacySessionPhotos(){
+      const stash=loadStash().map(x=>({...x,photoDataUrl:getStashPhoto(x)}));
+      const photos=planImportedPhotos(stash,await dbGetAll());
+      for(const [id,url] of photos) if(!stashPhotoCache.has(id) && !localStorage.getItem("ls-photo-removed:"+id)) await setStoredStashPhoto(id,url,{rerender:false});
+    }
     async function replaceFromImportedJson(payload){
       const importedStash = Array.isArray(payload.stash)
         ? payload.stash.map((entry, idx) => normalizeImportedStashEntry(entry, idx))
@@ -6551,21 +6575,25 @@ ${cautionBits.join(" • ")}`
         ? payload.sessions.map((entry, idx) => ({...normalizeImportedSessionEntry(entry, idx), ...(payload.version === "V2" ? {audioBlob: decodeBackupAudio(entry.audioBackup), smellAudioBlob: decodeBackupAudio(entry.smellAudioBackup), mimeType: entry.audioBackup?.type || "", smellMimeType: entry.smellAudioBackup?.type || ""} : {})}))
         : [];
 
+      const photos = planImportedPhotos(importedStash, importedSessions);
+      // Decode before replacing any records; keep original image bytes.
+      for (const photo of new Set([...photos.values(), ...importedSessions.map(x=>x.photoDataUrl).filter(Boolean)])) {
+        await new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=()=>reject(new Error("Invalid backup photograph"));img.src=photo;});
+      }
+      const db = await openDB();
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction([STORE,STASH_PHOTO_STORE],"readwrite");
+        tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error || new Error("Media transaction aborted"));
+        const sessions=tx.objectStore(STORE), media=tx.objectStore(STASH_PHOTO_STORE);
+        sessions.clear();media.clear();
+        for(const session of importedSessions) sessions.put(session);
+        for(const [id,dataUrl] of photos) media.put({id,dataUrl});
+      });
+      const savedSessions=await dbGetAll(), savedPhotos=await dbGetAllStashPhotos();
+      const actual=new Map(savedPhotos.map(x=>[String(x.id),x.dataUrl]));
+      if(savedSessions.length!==importedSessions.length || actual.size!==photos.size || importedSessions.some(x=>!savedSessions.some(y=>y.id===x.id && y.photoDataUrl===x.photoDataUrl)) || [...photos].some(([id,url])=>actual.get(id)!==url)) throw new Error("Media readback mismatch");
       localStorage.setItem(STASH_KEY, JSON.stringify(normalizeStashSortOrders(sanitizeStashItems(importedStash))));
-      await dbClear();
-      await dbClearStashPhotos();
-      stashPhotoCache = new Map();
-
-      for (const item of importedStash){
-        const photo = String(item?.photoDataUrl || "");
-        if (!item?.id || !photo) continue;
-        await dbPutStashPhoto(item.id, photo);
-        stashPhotoCache.set(String(item.id), photo);
-      }
-
-      for (const session of importedSessions){
-        await dbPut(session);
-      }
+      stashPhotoCache=actual;
 
       selectedStashId = "";
       renderStash();
@@ -6607,7 +6635,7 @@ ${cautionBits.join(" • ")}`
 
       try{
         await replaceFromImportedJson(payload);
-        alert(payload.version === "V2" ? "Full backup imported." : "Import complete. V1 does not contain audio.");
+        alert(payload.version === "V2" ? "Full backup imported. Photograph storage verified." : "Import complete. Photograph storage verified. V1 does not contain audio.");
       }catch(err){
         console.error(err);
         alert("Import failed. Records may have been partially replaced. Restore your previous full backup before continuing.");
@@ -9316,6 +9344,7 @@ Ask me something tighter.`;
     (async function init(){
       await loadStashPhotoCache();
       await migrateLegacyStashPhotos();
+      try { await recoverLegacySessionPhotos(); } catch(e) { console.error("Legacy media recovery failed",e); }
       renderStash();
       renderStashLinkDropdown();
 
