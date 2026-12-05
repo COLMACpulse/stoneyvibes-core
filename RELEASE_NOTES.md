@@ -1,12 +1,4 @@
-# LIFTED STATES v1.0 RC10 — The Cinematic Interface
+# LIFTED STATES v1.0 RC11 — Screen-by-screen design authority
+Based on RC10. Core index.html unchanged byte-for-byte. Presentation changes in lifted-ui.js and lifted.css only. Existing nodes and handlers retained. Baseline controls moved to intake; mode buttons remain wired to native select; session context collapsible; descriptive detail cards; timer controls above milestones; ASK introduction and input reordered; stash add control prioritized. Commerce frozen.
 
-Baseline: RC9 complete ZIP. Core index.html and all engine files unchanged. UI-only changes to lifted.css, lifted-ui.js and local artwork. Transparent vector sigil replaces rectangular crop; existing landscape contrast/sharpness improved, cool variant for settings. This is not new native high-resolution artwork. Larger icons, compact stash cards, outlined data controls, journal cards and timer styling. Existing six home shortcuts retained. No commerce changes.
-
-## Verification
-- qa/check.py: passed syntax, unique IDs, home targets, 4,995 allocation cases, recording guard, backup identity, audio decoding and edible normalization.
-- qa/intelligence.py: passed isolated fixtures.
-- qa/render_capture.py: ten in-memory Chromium captures and six home routes passed. IndexedDB denied in this context.
-- qa/cinematic_capture.py: real localhost origin blocked by administrator before fixture injection. Populated stash/journal and reload tests NOT executed. No fixtures shipped in application.
-- Actual screenshots provided separately. Visual comparison remains incomplete: artwork source resolution limited, empty states differ from concept, session density and card fidelity need further refinement. No claim of physical device, microphone or backup certification.
-
-Deploy: extract complete ZIP into repository root, retain RC9 rollback. Test on same origin before migrating domain. Commerce frozen.
+Validation: qa/check.py, qa/intelligence.py and qa/render_capture.py passed. 10 captures, 6 home routes, session details navigation, 4995 allocation cases and isolated fixtures. IndexedDB denied in in-memory browser; persistent storage, populated state, microphone, full restore and physical devices not certified. Artwork remains RC10 artwork; render fidelity not complete. No synthetic data shipped. Retain RC10 for rollback. Deploy at same origin to preserve local records.

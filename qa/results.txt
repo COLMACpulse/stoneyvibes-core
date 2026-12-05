@@ -1,3 +1,1 @@
-PASS static and isolated regression tests
-PASS ten in-memory captures and six home routes
-BLOCKED localhost navigation and IndexedDB; populated tests not run
+PASS static and isolated tests; PASS 10 captures and 6 home routes; IndexedDB denied in in-memory browser.

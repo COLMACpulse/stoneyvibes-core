@@ -101,3 +101,6 @@ RC9: see RELEASE_NOTES.md for composition changes and limitations.
 
 ## RC10
 Cinematic presentation update; see RELEASE_NOTES.md for actual tests and limitations.
+
+## RC11
+Screen-specific composition; see RELEASE_NOTES.md. Commerce deferred.
