@@ -4657,6 +4657,7 @@ input.edibleSlider{
                         <p class="linkedSessionTitle">${escapeHtml((s.tag && s.tag.trim()) ? s.tag.trim() : "Session")}</p>
                         <p class="linkedSessionMeta">${escapeHtml(bits.join(" — "))}</p>
                         ${buildSignalMarkup(s)}
+                        ${buildFingerprintMarkup(s)}
               ${s.consumptionMode === "VAPE" ? `<div class="notice topgap">Vape note: quicker hit, shorter arc. Keep that in mind when comparing it to flower.</div>` : ""}
               ${s.consumptionMode === "EDIBLE" ? `<div class="notice topgap">Edible note: slower onset, longer arc. Do not read it like flower.</div>` : ""}
                       </div>
@@ -4879,7 +4880,15 @@ ${cautionBits.join(" • ")}`
           </div>
         `;
 
-        el.querySelector('[data-open]').onclick = () => openStashDetail(it.id);
+        const openCard = el.querySelector('[data-open]');
+        openCard.setAttribute('role','button'); openCard.tabIndex=0;
+        openCard.onclick = () => openStashDetail(it.id);
+        openCard.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){e.preventDefault();openStashDetail(it.id);} };
+        const photo = el.querySelector('.stashThumbWrap');
+        photo.onclick = () => openStashDetail(it.id);
+        const controls = el.querySelector('.stashCardControls');
+        const manage = document.createElement('details'); manage.className='stash-manage';
+        manage.innerHTML='<summary>Manage specimen</summary>'; controls.before(manage); manage.append(controls);
         el.querySelector('[data-delete]').onclick = async (e) => {
           e.stopPropagation();
           const ok = confirm("Delete this stash item?");

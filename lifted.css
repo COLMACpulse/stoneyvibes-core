@@ -98,3 +98,33 @@ html body #pageHome .lsactions button>.ls-action-icon img,html body #pageHome .h
 html body #pageHome .home04-preview img{flex:1;max-height:calc(100% - 12px)}html body #pageHome .home04-preview svg{width:100%;max-width:none;height:100%;max-height:calc(100% - 12px);min-height:0;flex:1}
 html body #pageHome .home04-preview small{font-size:7px;text-align:center;letter-spacing:0;flex:none;line-height:1.1;color:#e1dfd5}html body #pageHome .home06-number{font-size:clamp(20px,8vw,42px);color:#b9e849}html body #pageHome .home06-status{font-size:12px;color:#b9e849}
 html body #pageHome .lsactions button>.home04-preview{justify-content:center;gap:3px}html body #pageHome .home04-preview img,html body #pageHome .home04-preview svg{flex:0 1 auto;height:auto;max-height:calc(100% - 12px)}html body #pageHome .lsactions button>.ls-action-icon img{mask-image:radial-gradient(ellipse 67% 67% at center,#000 48%,transparent 95%)}
+/* Stash review 01: photo-led library, scoped to Stash only. */
+html body #pageStash .stash-redundant-heading{display:none}
+html body #pageStash .specimenPanel{padding:0;background:none;border:0;box-shadow:none;min-width:0}
+html body #pageStash .ls-section-banner{font-size:27px;min-height:48px;padding:8px 0;color:#f4e7c7}
+html body #pageStash .stash-library-intro{font-size:12px;color:#c6c9b8;margin:0 0 12px;text-align:center}
+html body #pageStash .ls-add{background:linear-gradient(120deg,#263719,#10170e);border:1px solid #a9d84c;border-radius:14px;padding:10px 14px;box-shadow:inset 0 0 14px #a9d84c18}
+html body #pageStash .ls-add>summary{font-size:16px;color:#d4f98a;min-height:26px}
+html body #pageStash .stashSectionHead{margin:16px 0 8px}
+html body #pageStash .stashSectionTitle{color:#e4e5d5;font-size:12px;letter-spacing:.08em}
+html body #pageStash .specimenCard{padding:9px;border:1px solid color-mix(in srgb,var(--specAccent) 45%,#343a29);border-radius:16px;background:linear-gradient(120deg,#171d12,#0a0d09 75%);box-shadow:inset 0 0 16px color-mix(in srgb,var(--specAccent) 8%,transparent);overflow:hidden}
+html body #pageStash .stashRow{display:grid;grid-template-columns:minmax(0,39%) minmax(0,1fr);gap:10px;align-items:center}
+html body #pageStash .stashThumbWrap{width:100%;height:auto;aspect-ratio:1;max-width:none;border-radius:12px;cursor:pointer}
+html body #pageStash .stashThumbWrap::after,html body #pageStash .specimenGhostLeaf{display:none}
+html body #pageStash .stashThumbWrap img{filter:none;object-fit:cover}
+html body #pageStash .stashBody{min-width:0;overflow-wrap:anywhere}
+html body #pageStash .specimenName{font-size:19px;line-height:1.15;color:#fff4d7;margin:7px 0}
+html body #pageStash .specimenTopline,html body #pageStash .miniTags{flex-wrap:wrap;gap:4px}
+html body #pageStash .specimenLabel,html body #pageStash .miniTag{font-size:10px;letter-spacing:0;max-width:100%;white-space:normal}
+html body #pageStash .itemMeta{font-size:12px;line-height:1.35}
+html body #pageStash .stash-manage{grid-column:1/-1;border-top:1px solid #ffffff16;padding-top:5px}
+html body #pageStash .stash-manage summary{font-size:12px;color:#bfc6ae;padding:7px 3px;cursor:pointer}
+html body #pageStash .stashCardControls{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;border:0;padding:4px 0;gap:6px}
+html body #pageStash .stashCardControls button{min-height:38px}
+html body #pageStash .detailHeroShell::after{display:none}
+html body #pageStash .stashDetailHero{object-fit:contain;max-height:360px;border:0;border-radius:0;background:#080a07;filter:none}
+html body #pageStash .detailHeroMeta{position:static;padding:12px;display:block;background:#11170e}
+html body #pageStash .detailHeroMeta .miniTags{justify-content:flex-start!important;margin-top:8px}
+html body #pageStash .detailHeroName{font-size:24px;color:#fff4d7;overflow-wrap:anywhere}
+html body #pageStash .stash-perceived-disc{display:grid;grid-template-columns:minmax(0,1fr) 100px;align-items:center;gap:8px;border:1px solid #648e56;border-radius:12px;padding:10px;margin-bottom:12px;background:#111b12}
+html body #pageStash .stash-perceived-disc p{font-size:12px;color:#c7cbbd;line-height:1.4;margin:5px 0}

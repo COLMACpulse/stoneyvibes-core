@@ -1,0 +1,2 @@
+# My Stash — Review 01
+Photo-first cards, neutral missing-photo state, expandable management, unfiltered detail photography, original linked-session fingerprints and perceived-terpene disc. Existing storage and Home layout retained. No new analytical engine. Browser HTTP navigation blocked by administrator; live photo and persistence tests outstanding. Original supplied JSON contains zero records; no personal records included in release.

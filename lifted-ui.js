@@ -91,3 +91,16 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
  }
  new MutationObserver(refresh).observe(home,{attributes:true,attributeFilter:['hidden']});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});new MutationObserver(refresh).observe(statusText,{childList:true,subtree:true,characterData:true});refresh();
 })();
+// Stash review 01: presentation only, existing record and photo handlers retained.
+(()=>{
+ const page=document.getElementById('pageStash'), panel=page.querySelector('.specimenPanel'), fold=panel.querySelector('.ls-add'), list=document.getElementById('stashListWrap'), detail=document.getElementById('stashDetail');
+ const heading=panel.querySelector('h2'); heading.classList.add('stash-redundant-heading');
+ const intro=document.createElement('p');intro.className='stash-library-intro';intro.textContent='Your samples. Your photographs. Your observations.';panel.insertBefore(intro,fold);
+ fold.querySelector('summary').textContent='+ Add specimen';
+ const sync=()=>{const active=detail.classList.contains('active');intro.hidden=active; if(active)page.scrollTop=0;};
+ new MutationObserver(sync).observe(detail,{attributes:true,attributeFilter:['class']});
+ const title=list.querySelector('h2');title.textContent='Your collection';
+ // Use the original perceived-terpene renderer, only where observations exist.
+ const decorate=async()=>{const card=detail.querySelector('.stashDetailCard');if(!card||card.querySelector('.stash-perceived-disc'))return;const id=selectedStashId;try{const stats=await computePatternStats();if(id!==selectedStashId||!card.isConnected||card.querySelector('.stash-perceived-disc'))return;const row=stats.rows.find(r=>r.stashId===String(id));if(!row||!Object.values(row.terpeneAverages).some(v=>v>0))return;const box=document.createElement('section');box.className='stash-perceived-disc';box.innerHTML='<div><strong>Perceived terpene profile</strong><p>From '+row.count+' linked sessions. Subjective observations, not lab measurements.</p></div>'+buildTerpDiscSvg(row.terpeneAverages,100);card.querySelector('.detailBody').prepend(box);}catch(e){console.warn('Stash profile unavailable',e);}};
+ new MutationObserver(decorate).observe(document.getElementById('stashDetailBody'),{childList:true});
+})();
