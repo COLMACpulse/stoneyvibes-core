@@ -260,3 +260,9 @@ const footer=document.createElement('footer');footer.className='colmac-signature
  [['askPromptSleep','sleep','SLEEP'],['askPromptConsistent','consistent','STEADY'],['askPromptWeird','different','DIFFERENT'],['askPromptTranscript','all','ALL LANES']].forEach(([id,kind,label])=>by(id).onclick=()=>{setAskQuickActive(by(id));explore(kind,label);});
  document.addEventListener('ls-ask-question',()=>{radar([]);if(example)example.hidden=true;});
 })();
+// Studio design 02: presentation only; preserve existing event handlers.
+(()=>{const q=s=>document.querySelector(s);const art=(name)=>{const i=document.createElement('img');i.src='assets/studio-'+name+'.webp';i.alt='';i.className='studio-art';return i;};
+const goals=q('#pageAsk .guide-goals');if(goals){[...goals.children].forEach((b,i)=>{b.prepend(art(['calm','focus','creative','sleep','social'][i]));});}
+const blend=q('#pageBlend .card'),zone=blend.querySelector('.askBlendZone'),preview=blend.querySelector('.rc13-preview');const layout=document.createElement('div');layout.className='studio-blend-layout';blend.prepend(layout);layout.append(preview,zone);zone.querySelector('.rc9-blend-intro svg')?.replaceWith(art('build'));const note=blend.querySelector('.unknown-principle');if(note)layout.after(note);
+const more=q('#pageAbout .card');more.querySelectorAll('.rc7-link,.home-secondary button').forEach(b=>{const t=b.textContent.toLowerCase();const k=t.includes('journal')?'journal':t.includes('patterns')?'patterns':t.includes('blend')?'blend':null;if(k){b.querySelector('.more-art')?.remove();b.prepend(art(k));}});
+})();
