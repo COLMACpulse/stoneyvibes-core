@@ -9224,9 +9224,14 @@ Ask me something tighter.`;
           ? s.stashName.trim()
           : ((s.tag && s.tag.trim()) ? s.tag.trim() : 'Session');
         const badge = (s.stashName && s.stashName.trim()) ? 'Stash-linked' : 'Session note';
+        const linked = s.stashId ? loadStash().find(it => it.id === s.stashId) : null;
+        const photo = linked ? getStashPhoto(linked) : '';
+        const photoMarkup = typeof photo === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,/i.test(photo) ? `<img class="rc12-journal-photo" alt="" src="${escapeHtml(photo)}">` : '';
+
         return `
           <div class="sessionJournalEntry">
             <div class="sessionJournalHead">
+              ${photoMarkup}
               <div class="sessionJournalMeta">
                 <p class="sessionJournalTag">${escapeHtml(primaryLabel)}</p>
                 <div class="sessionJournalStamp">${escapeHtml(stamp)}</div>

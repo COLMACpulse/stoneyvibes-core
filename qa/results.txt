@@ -1,1 +1,1 @@
-PASS static and isolated tests; PASS 10 captures and 6 home routes; IndexedDB denied in in-memory browser.
+PASS 10 captures and 6 home routes; errors: ["Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."]

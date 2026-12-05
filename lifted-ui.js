@@ -57,3 +57,5 @@ const timer=q('.edibleTimerPanel'),read=q('.edibleTimerReadout'),controls=by('ed
 const ask=q('#pageAsk .card'),prompt=q('.askPromptGrid'),input=by('askInput').closest('.row');const intro=el('div','rc11-ask-intro');intro.append(el('div','rc11-bubble','◯'),el('h3','','Ask your data'),el('p','','Explore your saved stash and session observations.'));ask.prepend(intro);prompt.after(input);input.classList.add('rc11-question');by('askInput').placeholder='Ask about your recorded experiences…';
 const stash=q('#pageStash .card'),add=q('.ls-add'),list=by('stashListWrap');if(add&&list)stash.insertBefore(add,list);const journal=by('sessionJournal');if(journal)journal.classList.add('rc11-journal');
 })();
+// RC12: decorative ASK icon.
+(()=>{const bubble=document.querySelector('.rc11-bubble');if(bubble)bubble.innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M24 5C12 5 5 12 5 22c0 7 4 12 9 15l-3 7 12-5c12 0 20-7 20-17S35 5 24 5Z"/></svg>'})();

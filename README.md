@@ -104,3 +104,6 @@ Cinematic presentation update; see RELEASE_NOTES.md for actual tests and limitat
 
 ## RC11
 Screen-specific composition; see RELEASE_NOTES.md. Commerce deferred.
+
+## RC12
+See RELEASE_NOTES.md for visual changes and certification limitations. Commerce remains frozen.
