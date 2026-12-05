@@ -61,3 +61,6 @@ Session-only cinematic WebP header with live typography and responsive height. N
 
 ## Session Review 05
 Consumption artwork refined, neutral session notes, all three mode commentary strings removed. Physical deployment pending.
+
+## New Session Review 06
+Consumption artwork now uses actual RGBA WebP alpha, with versioned asset filenames and script URL. Removed screen blending and CSS mask for these icons. Existing layout and engines unchanged. Browser fixture passed at 320, 390, 1366 px; physical deployment pending.
