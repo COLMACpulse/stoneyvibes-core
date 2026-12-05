@@ -28,3 +28,6 @@ Adds local-hour capture and optional session context, historical timestamp class
 - No voice audio or draft persistence added. Browser speech recognition may use an online service. Typed fallback remains available.
 - Stops active ASK capture on navigation or page hide. Session microphone conflict guards added.
 - Static, temporal, intelligence and simulated speech tests passed. Real microphone/browser/device behavior and spoken answer playback are not certified; spoken answers deferred.
+
+## NEW SESSION REVIEW 01
+Presentation-only update: selected specimen photo and identity, temporal context, open transcript, recording status emphasis. Existing HTML and engines unchanged. Three in-memory viewport fixtures passed; IndexedDB denied and file navigation blocked. Physical certification pending.

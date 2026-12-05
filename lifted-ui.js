@@ -104,3 +104,21 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
  const decorate=async()=>{const card=detail.querySelector('.stashDetailCard');if(!card||card.querySelector('.stash-perceived-disc'))return;const id=selectedStashId;try{const stats=await computePatternStats();if(id!==selectedStashId||!card.isConnected||card.querySelector('.stash-perceived-disc'))return;const row=stats.rows.find(r=>r.stashId===String(id));if(!row||!Object.values(row.terpeneAverages).some(v=>v>0))return;const box=document.createElement('section');box.className='stash-perceived-disc';box.innerHTML='<div><strong>Perceived terpene profile</strong><p>From '+row.count+' linked sessions. Subjective observations, not lab measurements.</p></div>'+buildTerpDiscSvg(row.terpeneAverages,100);card.querySelector('.detailBody').prepend(box);}catch(e){console.warn('Stash profile unavailable',e);}};
  new MutationObserver(decorate).observe(document.getElementById('stashDetailBody'),{childList:true});
 })();
+
+// NEW SESSION REVIEW 01: presentation only; existing controls and handlers retained.
+(()=>{
+ const by=id=>document.getElementById(id), page=by('pageSessions'), card=page?.querySelector('.card'); if(!card)return;
+ const link=by('sessionStashLink'), tag=by('sessionTag'), context=by('temporalContext'), status=by('statusText'), capture=page.querySelector('.sessionPrimaryCapture');
+ const hero=document.createElement('div');hero.className='ns-specimen';hero.innerHTML='<div class="ns-photo"><img alt="Selected specimen photograph" hidden><span>No photograph</span></div><div class="ns-identity"><small>PERSONAL OBSERVATION</small><strong></strong><span class="ns-context"></span><span class="ns-source"></span></div>';
+ link.closest('.row').before(hero);
+ const img=hero.querySelector('img'), placeholder=hero.querySelector('.ns-photo span');
+ const refresh=()=>{let item;try{item=loadStash().find(x=>String(x.id)===link.value)}catch{};let url='';try{url=item?getStashPhoto(item):''}catch{};hero.querySelector('strong').textContent=tag.value.trim()||item?.name||'New observation';hero.querySelector('.ns-source').textContent=item?'Linked stash specimen':'No stash specimen selected';hero.querySelector('.ns-context').textContent=(context.value||temporalPeriod({localHour:new Date().getHours()}))+(context.value?' · manual':' · automatic');hero.dataset.period=context.value||temporalPeriod({localHour:new Date().getHours()});if(url&&/^data:image\//i.test(url)){if(img.getAttribute('src')!==url){img.hidden=false;placeholder.hidden=true;img.src=url}}else{img.removeAttribute('src');img.hidden=true;placeholder.hidden=false}};
+ img.addEventListener('error',()=>{img.hidden=true;placeholder.hidden=false});
+ const transcript=by('transcriptText').closest('details');if(transcript){transcript.open=true;transcript.classList.add('ns-transcript');transcript.querySelector('summary').textContent='Live transcript & typed notes';}
+ const sync=()=>{capture.dataset.recording=String(by('statusPill').querySelector('.recDot')!==null);refresh()};
+ status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ for(const e of [link,tag,context]){e.addEventListener('change',refresh);e.addEventListener('input',refresh)}
+ new MutationObserver(refresh).observe(link,{childList:true});new MutationObserver(sync).observe(by('statusPill'),{subtree:true,childList:true,attributes:true,characterData:true});new MutationObserver(refresh).observe(page,{attributes:true,attributeFilter:['class','hidden']});
+ by('sessionUnknownBtn').addEventListener('click',()=>setTimeout(refresh,300));by('saveSessionBtn').addEventListener('click',()=>setTimeout(refresh,300));
+ document.addEventListener('visibilitychange',refresh);refresh();sync();
+})();
