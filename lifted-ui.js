@@ -215,10 +215,20 @@ const art=['<circle cx="24" cy="24" r="17"/><path d="m18 30 5-13 8-3-5 13z"/>','
  const blend=[...grid.children].find(e=>e.querySelector('h3')?.textContent==='BLEND PROFILE');
  if(blend){const image=blend.querySelector('img');const stage=make('div','ab-live-stage');stage.innerHTML='<div class="ab-blend-parts"><span class="ab-reveal" style="--delay:0ms">Example A</span><span class="ab-reveal" style="--delay:900ms">Example B</span></div>';image.before(stage);stage.append(image);image.classList.add('ab-reveal');image.style.setProperty('--delay','2000ms');}
  root.querySelectorAll('.ab-periods span').forEach((e,i)=>{e.classList.add('ab-reveal');e.style.setProperty('--delay',`${i*1000}ms`);});
- const motion=matchMedia('(prefers-reduced-motion: reduce)');const cards=[...grid.querySelectorAll('.ab-demo')];
- const pause=a=>{a.classList.add('ab-paused');a.querySelector('.ab-pause').textContent='Resume';};
- const play=a=>{a.classList.remove('ab-running','ab-paused');void a.offsetWidth;a.classList.add('ab-running');a.querySelector('.ab-pause').textContent='Pause';};
- cards.forEach(a=>{const controls=make('div','ab-controls');const replay=make('button','btn','Replay');replay.type='button';const stop=make('button','btn ab-pause','Pause');stop.type='button';replay.onclick=()=>play(a);stop.onclick=()=>{if(!a.classList.contains('ab-running')){play(a);return;}if(a.classList.contains('ab-paused')){a.classList.remove('ab-paused');stop.textContent='Pause';}else pause(a);};controls.append(replay,stop);a.append(controls);});
- if('IntersectionObserver' in window){const seen=new WeakSet();const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting&&!seen.has(target)&&!motion.matches){seen.add(target);play(target);}else if(!isIntersecting&&target.classList.contains('ab-running')){pause(target);}}),{threshold:.25});cards.forEach(a=>observer.observe(a));}
- document.addEventListener('visibilitychange',()=>{if(document.hidden)cards.filter(a=>a.classList.contains('ab-running')).forEach(pause);});
+ // R04: independent looping exhibition, static completed state offscreen.
+ const cards=[...grid.querySelectorAll('.ab-demo')];
+ const art=(name)=>`<img class="ab-art" src="assets/${name}" alt="">`;
+ const stageOf=(prefix)=>cards.find(a=>a.querySelector('h3').textContent.startsWith(prefix)).querySelector('.ab-live-stage');
+ const track=stageOf('TRACK');track.insertAdjacentHTML('afterbegin',art('track_icon-alpha02.png'));track.insertAdjacentHTML('beforeend','<div class="ab-step ab-reveal" style="--delay:2200ms">Example transcript: “Noticing the aroma and texture.”</div><div class="ab-clock">SIMULATED RECORDING · <span>00:00</span></div>');
+ const tune=stageOf('TUNE');tune.insertAdjacentHTML('afterbegin',art('tune_icon-alpha02.png'));tune.insertAdjacentHTML('beforeend','<div class="ab-step ab-reveal" style="--delay:2200ms">Example observation · Calm / Wired</div>');
+ const legend=make('div','ab-legend');legend.innerHTML=TERPENES.map(t=>`<span><i style="background:rgb(${t.hue})"></i>${t.name}</span>`).join('');terp.after(legend);
+ root.querySelectorAll('.ab-periods span').forEach((e,i)=>{e.insertAdjacentHTML('beforeend',`<strong>UNKNOWN 00${[1,2,3,1][i]}</strong><small>${[3,2,4,3][i]} example sessions</small>`);});
+ const blendStage=stageOf('BLEND');blendStage.insertAdjacentHTML('afterbegin',art('blend_icon-alpha02.png'));blendStage.querySelector('.ab-blend-parts').innerHTML='<span class="ab-reveal">Example A</span><span class="ab-reveal" style="--delay:900ms">Example B</span>'; 
+ stageOf('ASK').insertAdjacentHTML('afterbegin',art('nav-ask-alpha01.webp'));stageOf('LEARN').insertAdjacentHTML('afterbegin',art('learn_icon-alpha02.png'));stageOf('EDIBLES').insertAdjacentHTML('afterbegin',art('session-edible-r06.webp'));
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');let enabled=!motion.matches;const visible=new Set();
+ const control=make('button','btn ab-global');control.type='button';grid.before(control);const sync=()=>{control.textContent=enabled?'Pause exhibition animations':'Play exhibition animations';control.setAttribute('aria-pressed',String(enabled));cards.forEach(a=>a.classList.toggle('ab-running',enabled&&!document.hidden&&visible.has(a)&&!root.closest('[hidden]')));};
+ control.onclick=()=>{enabled=!enabled;sync();};
+ if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);});sync();},{threshold:0.08});cards.forEach(a=>observer.observe(a));}else{cards.forEach(a=>visible.add(a));}
+ document.addEventListener('visibilitychange',sync);motion.addEventListener?.('change',()=>{enabled=!motion.matches;sync();});new MutationObserver(sync).observe(document.getElementById('pageShowcase'),{attributes:true,attributeFilter:['hidden','class']});
+ let start=performance.now();setInterval(()=>{if(track.closest('.ab-running'))track.querySelector('.ab-clock span').textContent='00:'+String(Math.floor((performance.now()-start)/1000)%12).padStart(2,'0');},250);sync();
 })();
