@@ -149,54 +149,26 @@ html body #pageStash .stash-perceived-disc p{font-size:12px;color:#c7cbbd;line-h
 #pageSessions .ns-identity{display:grid;gap:7px;min-width:0;overflow-wrap:anywhere}#pageSessions .ns-identity small{font-size:10px;letter-spacing:.12em;color:#d8bb80}#pageSessions .ns-identity strong{font-size:21px;color:#fff0cf;line-height:1.15}#pageSessions .ns-source{font-size:11px;color:#bfc5b7}#pageSessions .ns-context{font-size:12px;color:#f1cb83;font-weight:700}#pageSessions .ns-specimen[data-period="MID-DAY"] .ns-context{color:#a6e4a0}#pageSessions .ns-specimen[data-period="PM"] .ns-context{color:#f5a575}#pageSessions .ns-specimen[data-period="NIGHT/SLEEP"] .ns-context{color:#c4b6ff}
 html body #pageSessions .sessionPrimaryCapture{padding:12px;border:1px solid #6f8051;border-radius:16px;background:linear-gradient(150deg,#20291b,#0c110d)}#pageSessions .sessionPrimaryCapture[data-recording="true"]{border-color:#e98b78}#pageSessions .sessionPrimaryTitle{color:#e6d4a5;letter-spacing:.08em;font-size:13px}#pageSessions .rc11-record{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pageSessions .rc11-record #recBtn,#pageSessions .rc11-record #statusPill{grid-column:1/-1}#pageSessions .rc11-record button{min-height:48px}#pageSessions #statusPill{justify-content:center;min-height:32px}#pageSessions .ns-transcript{padding:10px;background:#0c130e;border-color:#64764b}#pageSessions .ns-transcript textarea{font-size:16px;min-height:120px;width:100%;box-sizing:border-box}#pageSessions #saveSessionBtn{width:100%;min-height:52px}#pageSessions .field{min-width:0}#pageSessions .input,#pageSessions .select{max-width:100%;box-sizing:border-box}#pageSessions .rc7-modes button{min-width:0}#pageSessions .rc11-fold summary{min-height:36px} 
 @media(max-width:520px){#pageSessions .card{padding:12px}#pageSessions .field .input,#pageSessions .field .select{font-size:16px}#pageSessions .row:has(#sessionStashLink){display:grid;grid-template-columns:1fr;gap:8px}#pageSessions .ns-transcript .row{flex-wrap:wrap}}
-/* Living specimen library — compact photo, original instruments, recorded time counts */
-html body #pageStash .stashRow{grid-template-columns:minmax(0,110px) minmax(0,1fr);align-items:start;gap:10px}
-html body #pageStash .stashThumbWrap{width:100%;height:auto;max-width:160px;min-width:0;aspect-ratio:1}
-html body #pageStash .stashBody{align-self:center}
-#pageStash .stash-living-profile{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
-#pageStash .stash-instrument,#pageStash .stash-time-strip{border:1px solid #ffffff19;border-radius:12px;padding:9px;background:radial-gradient(ellipse at top,#28332188,#10140f);min-width:0;overflow:hidden}
-#pageStash .stash-instrument h4,#pageStash .stash-time-strip h4{font-size:10px;letter-spacing:.07em;color:#e5cc91;margin:0 0 8px}
-#pageStash .stash-instrument p,#pageStash .stash-instrument small,#pageStash .stash-time-strip small{font-size:10px;color:#bfc6b7;line-height:1.4}
-#pageStash .stash-instrument .fpWrap{margin:0;padding:0;min-width:0}#pageStash .stash-instrument .fpGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#pageStash .stash-instrument .visualDisc{display:block;max-width:100%;height:auto;margin:4px auto}
-#pageStash .stash-time-strip{grid-column:1/-1}#pageStash .stash-time-strip>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#pageStash .stash-period{display:grid;text-align:center;gap:4px;padding:6px 2px;border-radius:7px;background:#ffffff08;color:#e8b85c}#pageStash .stash-period b{font-size:9px;overflow-wrap:anywhere}#pageStash .stash-period strong{font-size:18px}#pageStash .stash-period.p1{color:#9acb7c}#pageStash .stash-period.p2{color:#e69a62}#pageStash .stash-period.p3{color:#ac99e5}
-@media(min-width:850px){html body #pageStash .stashRow{grid-template-columns:150px minmax(150px,1fr) minmax(0,2fr);align-items:center}#pageStash .stash-living-profile{grid-column:3;grid-row:1;align-self:stretch}#pageStash .stash-time-strip{padding:6px} }
-/* STASH REVIEW 04 — bounded instruments and balanced specimen identity */
-html body #pageStash .stashRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px}
-html body #pageStash .stashBody{grid-column:1/-1;grid-row:1;align-self:start;display:grid;gap:5px}
-html body #pageStash .specimenName{grid-row:1;font-size:clamp(21px,2.4vw,30px);color:#e8d4a0;margin:0}
-html body #pageStash .specimenRule{display:none}
-html body #pageStash .stashThumbWrap{grid-column:1/-1;grid-row:2;width:100%;max-width:360px;aspect-ratio:4/3;justify-self:center;background:#0a0d09}
-html body #pageStash .stashThumbWrap img{object-fit:contain}
-html body #pageStash .stash-living-profile{grid-column:1/-1;grid-row:3;align-items:start}
-#pageStash .stash-instrument .fpGrid{grid-template-columns:1fr;gap:7px}
-#pageStash .stash-instrument .fpLabel{font-size:10px;margin-bottom:3px}
-#pageStash .stash-instrument .fpBar{height:10px}
-#pageStash .stash-instrument .visualDisc{width:min(100%,180px);max-width:180px;height:auto;aspect-ratio:1}
-#pageStash .stash-period-icon{font-size:19px;line-height:1}
-#pageStash .stash-period b{font-size:10px}
-@media(min-width:850px){
-html body #pageStash .stashRow{grid-template-columns:minmax(0,36fr) minmax(0,64fr);grid-template-rows:auto 1fr auto;gap:10px 16px}
-html body #pageStash .stashBody{grid-column:1;grid-row:1}
-html body #pageStash .stashThumbWrap{grid-column:1;grid-row:2;max-width:300px;justify-self:start;align-self:start}
-html body #pageStash .stash-living-profile{display:contents}
-#pageStash .stash-instrument{grid-column:2;grid-row:1/3;align-self:start;width:calc(55% - 5px);box-sizing:border-box;min-height:224px}
-#pageStash .stash-instrument.stash-disc{justify-self:end;width:calc(45% - 5px)}
-#pageStash .stash-time-strip{grid-column:1/-1;grid-row:3}
-#pageStash .stash-instrument .fpGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
-#pageStash .stash-instrument .fpBar{height:12px}
-#pageStash .stash-instrument .visualDisc{width:min(100%,180px)}
-}
-/* Final spacing correction after browser fixture inspection. */
-html body #pageStash .stashBody{padding:0;gap:3px}
-html body #pageStash .stashBody .itemMeta{margin:0}
-html body #pageStash .stashBody .miniTags{margin:2px 0}
-#pageStash .stash-period{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:5px 2px}
-#pageStash .stash-period-icon{font-size:16px}
-@media(min-width:850px){
-html body #pageStash .stashRow{grid-template-columns:minmax(0,30fr) minmax(0,70fr);grid-template-rows:auto auto auto;gap:8px 12px}
-html body #pageStash .stashThumbWrap{max-width:220px;aspect-ratio:4/3}
-#pageStash .stash-instrument{align-self:stretch;min-height:0}
-#pageStash .stash-instrument .fpGrid{grid-template-columns:1fr;gap:8px}
-#pageStash .stash-instrument .visualDisc{width:min(100%,210px)}
-}
-@media(max-width:849px){html body #pageStash .stashThumbWrap{max-width:240px}#pageStash .stash-period{flex-direction:column;gap:2px}}
+/* STASH 05: explicit grid areas, direct children, no overlapping tracks. */
+html body #pageStash .stash05-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"identity identity" "photo photo" "finger disc" "time time" "manage manage";gap:8px;align-items:start}
+html body #pageStash .stash05-layout .stashBody{grid-area:identity;display:grid;gap:3px;align-self:start;padding:0}
+html body #pageStash .stash05-layout .specimenName{grid-row:1;font-size:24px;color:#e8d4a0;margin:0}
+html body #pageStash .stash05-layout .stashThumbWrap{grid-area:photo;width:100%;height:auto;min-width:0;max-width:240px;aspect-ratio:4/3;justify-self:center;align-self:start;background:#0a0d09}
+html body #pageStash .stash05-layout .stashThumbWrap img{width:100%;height:100%;object-fit:contain}
+html body #pageStash .stash05-layout .stash-instrument{grid-area:finger;min-width:0;align-self:start;padding:8px;border:1px solid #ffffff19;border-radius:10px;background:#181e15;overflow:hidden}
+html body #pageStash .stash05-layout .stash-disc{grid-area:disc;text-align:center}
+html body #pageStash .stash05-layout .stash-instrument h4,html body #pageStash .stash05-layout .stash-time-strip h4{font-size:11px;color:#e5cc91;margin:0 0 6px;letter-spacing:.06em}
+html body #pageStash .stash05-layout .stash-instrument small,html body #pageStash .stash05-layout .stash-time-strip small{font-size:10px;color:#bfc6b7}
+html body #pageStash .stash05-layout .fpWrap{padding:0;margin:0;min-width:0}
+html body #pageStash .stash05-layout .fpGrid{display:grid;grid-template-columns:1fr;gap:5px}
+html body #pageStash .stash05-layout .fpBar{height:10px}
+html body #pageStash .stash05-layout .visualDisc{display:block;width:100%;max-width:200px;height:auto;margin:0 auto 4px}
+html body #pageStash .stash05-layout .stash-time-strip{grid-area:time;padding:6px;border:1px solid #ffffff19;border-radius:10px;background:#181e15;min-width:0}
+html body #pageStash .stash05-layout .stash-time-strip>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+html body #pageStash .stash05-layout .stash-period{display:flex;flex-direction:column;align-items:center;gap:2px;color:#e8b85c;font-size:10px;background:#ffffff08;padding:3px;border-radius:6px;overflow-wrap:anywhere;text-align:center}
+html body #pageStash .stash05-layout .stash-period strong{font-size:17px}html body #pageStash .stash05-layout .p1{color:#9acb7c}html body #pageStash .stash05-layout .p2{color:#e69a62}html body #pageStash .stash05-layout .p3{color:#ac99e5}
+html body #pageStash .stash05-layout .stash-manage{grid-area:manage;padding:0}
+@media(min-width:850px){html body #pageStash .stash05-layout{grid-template-columns:minmax(200px,1fr) minmax(0,1.3fr) minmax(200px,1fr);grid-template-areas:"identity identity identity" "photo finger disc" "time time time" "manage manage manage";gap:6px 12px}html body #pageStash .stash05-layout .stashBody{grid-template-columns:minmax(0,1fr) auto;align-items:center}html body #pageStash .stash05-layout .specimenTopline{grid-column:2;grid-row:1}html body #pageStash .stash05-layout .itemMeta,html body #pageStash .stash05-layout .miniTags{grid-column:1/-1;margin:0}html body #pageStash .stash05-layout .stashThumbWrap{width:240px;max-width:100%;aspect-ratio:4/3}html body #pageStash .stash05-layout .stash-period{flex-direction:row;justify-content:center;gap:8px}html body #pageStash .stash05-layout .fpGrid{gap:6px} }
+@media(min-width:850px){html body #pageStash .stash05-layout .stashBody{grid-template-columns:minmax(0,1fr) auto;gap:0 8px}html body #pageStash .stash05-layout .fpCell{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:6px;padding:3px 0}html body #pageStash .stash05-layout .fpLabel{margin:0}html body #pageStash .stash05-layout .fpGrid{gap:4px}html body #pageStash .stash05-layout .visualDisc{max-width:180px}html body #pageStash .stash05-layout .stash-time-strip{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:4px}html body #pageStash .stash05-layout .stash-time-strip small{grid-column:1/-1}html body #pageStash .stash05-layout .stash-time-strip h4{margin:0}html body #pageStash .stash05-layout .stash-manage summary{padding:3px}}
+@media(min-width:850px){html body #pageStash .stash05-layout .stash-disc{display:grid;grid-template-columns: minmax(0,1fr) 150px;align-items:center;gap:5px;text-align:left}html body #pageStash .stash05-layout .stash-disc h4{grid-column:1;grid-row:1}html body #pageStash .stash05-layout .stash-disc .visualDisc{grid-column:2;grid-row:1/3;max-width:150px;margin:0}html body #pageStash .stash05-layout .stash-disc small{grid-column:1;grid-row:2}html body #pageStash .stash05-layout .stashThumbWrap{justify-self:start}}
+@media(min-width:850px) and (max-width:1100px){html body #pageStash .stash05-layout .stash-disc{display:block;text-align:center}html body #pageStash .stash05-layout .stash-disc .visualDisc{margin:auto}}

@@ -2733,7 +2733,7 @@ input.edibleSlider{
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="lifted.css"></head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="lifted.css?v=stash05"></head>
 
 <body>
   <div class="botanicalGhost" aria-hidden="true"></div>
@@ -4870,7 +4870,7 @@ ${cautionBits.join(" • ")}`
         el.style.setProperty("--specAccent", accent);
         el.innerHTML = `
           <div class="specimenGhostLeaf"></div>
-          <div class="stashRow">
+          <div class="stashRow stash05-layout">
             <div class="stashThumbWrap" style="--specAccent:${accent};">
               ${stashThumbMarkup(getStashPhoto(it), it.name || "Stash photo")}
             </div>
@@ -4910,6 +4910,8 @@ ${cautionBits.join(" • ")}`
         const counts = periods.map(p=>linked.filter(s=>temporalPeriod(s)===p).length);
         profile.innerHTML = `<div class="stash-instrument"><h4>PERSONAL FINGERPRINT</h4>${latest?buildFingerprintMarkup(latest):'<p>No recorded fingerprint</p>'}<small>${latest?'Latest recorded fingerprint':'Awaiting observations'}</small></div><div class="stash-instrument stash-disc"><h4>PERCEIVED TERPENES</h4>${disc||'<p>No recorded terpene profile</p>'}<small>Personal observations · not lab data</small></div><div class="stash-time-strip"><h4>${stats?linked.length+' LINKED SESSIONS':'HISTORY UNAVAILABLE'}</h4><div>${periods.map((p,i)=>`<span class="stash-period p${i}"><span class="stash-period-icon" aria-hidden="true">${["◒","☀","◓","☾"][i]}</span><b>${p}</b><strong>${stats?counts[i]:'—'}</strong></span>`).join('')}</div><small>Recorded session counts · not effectiveness</small></div>`;
         el.querySelector('.stashBody').after(profile);
+        const layout = el.querySelector('.stash05-layout');
+        layout.append(...profile.children); profile.remove();
         const controls = el.querySelector('.stashCardControls');
         const manage = document.createElement('details'); manage.className='stash-manage';
         manage.innerHTML='<summary>Manage specimen</summary>'; controls.before(manage); manage.append(controls);

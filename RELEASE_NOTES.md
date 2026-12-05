@@ -37,3 +37,6 @@ Compact responsive specimen cards. Latest linked recorded fingerprint, existing 
 
 ## STASH REVIEW 04 — Spatial Balance
 Responsive specimen layout, bounded photo and terpene disc, larger fingerprint bars, full-width temporal strip with icons, redundant badges removed. No engine changes. Static and simulated regression checks passed; in-memory Chromium synthetic specimen layout checked at 320, 390 and 1366 px. Physical device and real persistence not certified.
+
+## STASH REVIEW 05
+Explicit direct-child grid areas; removed Review 03/04 layout rules; versioned CSS URL. Browser fixture only, deployed cache not verified.
