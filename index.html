@@ -2779,6 +2779,12 @@ html body #pageSessions .rc7-modes button{display:flex;flex-direction:row;align-
 html body #pageSessions .ls-section-banner{box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;gap:5px;height:clamp(116px,14vw,176px);min-height:0;padding:12px 8px 20px;margin:0 0 8px;background:linear-gradient(0deg,#080906 0%,#08090633 48%,transparent 100%),url('assets/session-header-r04.webp') center 35%/cover no-repeat;color:#f3d59a;font-size:clamp(23px,3vw,38px);font-weight:700;letter-spacing:.16em;line-height:1.1;text-transform:uppercase;text-shadow:0 2px 10px #000,0 0 14px #d69b4455;border-radius:8px 8px 0 0}
 html body #pageSessions .ls-section-banner::after{content:'PERSONAL OBSERVATION STUDIO';display:block;font-size:clamp(9px,1.1vw,13px);letter-spacing:.19em;color:#f0d7a5;font-weight:500;line-height:1.4}
 @media(max-width:520px){html body #pageSessions .ls-section-banner{height:116px;padding-bottom:13px;letter-spacing:.12em;background-position:center,center 30%}}
+</style><style id="session05-consumption-authority">
+html body #pageSessions .rc7-modes button{min-height:92px;gap:16px;color:#f1e4c4;background:#151611;border:1px solid #5c5848;border-radius:14px;font-size:16px;font-weight:600}
+html body #pageSessions .rc7-modes .rc8-icon{width:clamp(70px,10vw,150px);height:70px;border-right:1px solid #81745166;padding-right:10px;box-sizing:content-box}
+html body #pageSessions .rc7-modes .rc8-icon img{mix-blend-mode:screen;object-fit:contain;filter:none;background:transparent;mask-image:radial-gradient(ellipse at center,#000 55%,transparent 100%)}
+html body #pageSessions .rc7-modes button.active,html body #pageSessions .rc7-modes button[aria-pressed=true]{background:linear-gradient(110deg,#263c0d,#17240d);border-color:#c4ed75;box-shadow:inset 0 0 12px #a7d94a25,0 0 8px #9bdc4233;color:#f4ebc8}
+@media(max-width:520px){html body #pageSessions .rc7-modes button{min-height:88px;gap:3px;font-size:13px;padding:4px;flex-direction:column}html body #pageSessions .rc7-modes .rc8-icon{width:100%;max-width:85px;height:52px;border:0;padding:0}}
 </style></head>
 
 <body>
@@ -2961,11 +2967,9 @@ html body #pageSessions .ls-section-banner::after{content:'PERSONAL OBSERVATION 
 
               <label class="field">
                 <span class="label">Session angle</span>
-                <input id="sessionModeNote" class="input" type="text" placeholder="e.g., two pulls / one bowl / slow build" />
+                <input id="sessionModeNote" class="input" type="text" placeholder="Optional session notes" />
               </label>
             </div>
-
-            <p id="consumptionModeHint" class="consumptionModeHint">Flower is the baseline lane. Smooth ramp, fuller body, longer arc.</p>
 
             <div id="vapeFields" class="vapeFields">
               <label class="field">
@@ -4366,7 +4370,7 @@ html body #pageSessions .ls-section-banner::after{content:'PERSONAL OBSERVATION 
     const sessionUnknownBtn = document.getElementById("sessionUnknownBtn");
     const sessionMode = document.getElementById("sessionMode");
     const sessionModeNote = document.getElementById("sessionModeNote");
-    const consumptionModeHint = document.getElementById("consumptionModeHint");
+
     const vapeFields = document.getElementById("vapeFields");
     const vapeProfile = document.getElementById("vapeProfile");
     const vapeHardware = document.getElementById("vapeHardware");
@@ -5090,21 +5094,15 @@ ${cautionBits.join(" • ")}`
     }
 
 
-    function consumptionModeCopy(mode){
-      const m = String(mode || "FLOWER").toUpperCase();
-      if (m === "VAPE") return "Vape usually hits quicker, sharper, and shorter. Log the profile if you know it.";
-      if (m === "EDIBLE") return "Edible is a different vehicle. Slower onset, longer arc, easier to overshoot.";
-      return "Flower is the baseline lane. Smooth ramp, fuller body, longer arc.";
-    }
 
     function syncConsumptionModeUI(){
       const mode = String(sessionMode?.value || "FLOWER").toUpperCase();
-      if (consumptionModeHint) consumptionModeHint.textContent = consumptionModeCopy(mode);
+
       if (vapeFields) vapeFields.classList.toggle("active", mode === "VAPE");
       if (sessionModeNote){
-        if (mode === "VAPE" && !sessionModeNote.value) sessionModeNote.placeholder = "e.g., one pull / two pulls / quick spike";
-        else if (mode === "EDIBLE" && !sessionModeNote.value) sessionModeNote.placeholder = "e.g., 45 min onset / slow climb / long tail";
-        else if (!sessionModeNote.value) sessionModeNote.placeholder = "e.g., two pulls / one bowl / slow build";
+        if (mode === "VAPE" && !sessionModeNote.value) sessionModeNote.placeholder = "Optional session notes";
+        else if (mode === "EDIBLE" && !sessionModeNote.value) sessionModeNote.placeholder = "Optional session notes";
+        else if (!sessionModeNote.value) sessionModeNote.placeholder = "Optional session notes";
       }
     }
 
