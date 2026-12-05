@@ -96,3 +96,5 @@ Current candidate: RC4 — Visual reconciliation. See RELEASE_NOTES.md.
 Ten independent instrument views; see RELEASE_NOTES.md for scope and certification limits.
 
 RC8: run qa/render_capture.py for in-memory visual captures. See release notes for limits.
+
+RC9: see RELEASE_NOTES.md for composition changes and limitations.

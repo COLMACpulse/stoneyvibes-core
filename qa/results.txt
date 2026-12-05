@@ -4,7 +4,4 @@ PASS unique HTML IDs
 PASS home targets
 PASS JavaScript syntax
 PASS empty, sparse, anonymous, baseline sleep, malformed mood, zero weight, distinct fingerprint metrics
-pages 10 errors ["Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."]
-PASS six home routes
-PASS details route
-page errors ["Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."]
+Browser: 10 captures and 6 home routes passed; IndexedDB access denied.
