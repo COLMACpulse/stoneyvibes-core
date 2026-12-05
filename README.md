@@ -98,3 +98,6 @@ Ten independent instrument views; see RELEASE_NOTES.md for scope and certificati
 RC8: run qa/render_capture.py for in-memory visual captures. See release notes for limits.
 
 RC9: see RELEASE_NOTES.md for composition changes and limitations.
+
+## RC10
+Cinematic presentation update; see RELEASE_NOTES.md for actual tests and limitations.

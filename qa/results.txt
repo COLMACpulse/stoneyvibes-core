@@ -1,7 +1,3 @@
-PASS recording guard and backup identity fixtures
-PASS 4995 allocation cases, audio decoding, edible fixture
-PASS unique HTML IDs
-PASS home targets
-PASS JavaScript syntax
-PASS empty, sparse, anonymous, baseline sleep, malformed mood, zero weight, distinct fingerprint metrics
-Browser: 10 captures and 6 home routes passed; IndexedDB access denied.
+PASS static and isolated regression tests
+PASS ten in-memory captures and six home routes
+BLOCKED localhost navigation and IndexedDB; populated tests not run
