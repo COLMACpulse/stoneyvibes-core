@@ -4840,7 +4840,7 @@ ${cautionBits.join(" • ")}`
       return [...sortSmart(currentItems), ...sortSmart(sampledItems)];
     }
 
-    function renderStashSection(sectionTitle, items, emptyText, mode){
+    function renderStashSection(sectionTitle, items, emptyText, mode, stats){
       const section = document.createElement("div");
       section.className = "stashSection";
       section.innerHTML = `
@@ -4902,6 +4902,16 @@ ${cautionBits.join(" • ")}`
         openCard.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){e.preventDefault();openStashDetail(it.id);} };
         const photo = el.querySelector('.stashThumbWrap');
         photo.onclick = () => openStashDetail(it.id);
+        const profile = document.createElement('div');
+        profile.className = 'stash-living-profile';
+        const linked = (stats?.sessions || []).filter(s => String(s.stashId || '') === String(it.id));
+        const latest = linked.slice().sort((a,b)=>Number(b.createdAt)-Number(a.createdAt)).find(s=>buildFingerprintMarkup(s));
+        const row = stats?.rows.find(r=>r.stashId===String(it.id));
+        const disc = row && Object.values(row.terpeneAverages).some(v=>v>0) ? buildTerpDiscSvg(row.terpeneAverages,112) : '';
+        const periods = ['AM','MID-DAY','PM','NIGHT/SLEEP'];
+        const counts = periods.map(p=>linked.filter(s=>temporalPeriod(s)===p).length);
+        profile.innerHTML = `<div class="stash-instrument"><h4>PERSONAL FINGERPRINT</h4>${latest?buildFingerprintMarkup(latest):'<p>No recorded fingerprint</p>'}<small>${latest?'Latest recorded fingerprint':'Awaiting observations'}</small></div><div class="stash-instrument stash-disc"><h4>PERCEIVED TERPENES</h4>${disc||'<p>No recorded terpene profile</p>'}<small>Personal observations · not lab data</small></div><div class="stash-time-strip"><h4>${stats?linked.length+' LINKED SESSIONS':'HISTORY UNAVAILABLE'}</h4><div>${periods.map((p,i)=>`<span class="stash-period p${i}"><b>${p}</b><strong>${stats?counts[i]:'—'}</strong></span>`).join('')}</div><small>Recorded session counts · not effectiveness</small></div>`;
+        el.querySelector('.stashBody').after(profile);
         const controls = el.querySelector('.stashCardControls');
         const manage = document.createElement('details'); manage.className='stash-manage';
         manage.innerHTML='<summary>Manage specimen</summary>'; controls.before(manage); manage.append(controls);
@@ -4975,12 +4985,13 @@ ${cautionBits.join(" • ")}`
         return;
       }
 
+      const stats = await computePatternStats().catch(()=>null);
       const currentItems = allItems.filter(it => it.status === "CURRENT");
       const sampledItems = allItems.filter(it => it.status === "SAMPLED");
 
       stashList.innerHTML = "";
-      stashList.appendChild(renderStashSection("Current stash", currentItems, "Nothing marked as currently in stash.", mode));
-      stashList.appendChild(renderStashSection("Sampled / archive", sampledItems, "Nothing parked in sampled / archive yet.", mode));
+      stashList.appendChild(renderStashSection("Current stash", currentItems, "Nothing marked as currently in stash.", mode, stats));
+      stashList.appendChild(renderStashSection("Sampled / archive", sampledItems, "Nothing parked in sampled / archive yet.", mode, stats));
     }
 
     async function deleteStashItemById(stashId){

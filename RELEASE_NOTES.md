@@ -31,3 +31,6 @@ Adds local-hour capture and optional session context, historical timestamp class
 
 ## NEW SESSION REVIEW 01
 Presentation-only update: selected specimen photo and identity, temporal context, open transcript, recording status emphasis. Existing HTML and engines unchanged. Three in-memory viewport fixtures passed; IndexedDB denied and file navigation blocked. Physical certification pending.
+
+## MY STASH REVIEW 03
+Compact responsive specimen cards. Latest linked recorded fingerprint, existing perceived terpene disc, four temporal session counts. Exact stash ID linkage; no fabricated values. History read once per list render; no storage changes. Static regression checks passed; visual and physical device checks pending.
