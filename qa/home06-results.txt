@@ -1,0 +1,10 @@
+320 568 {'height': 514, 'scroll': 514, 'buttons': 4} ["Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."]
+390 700 {'height': 646, 'scroll': 646, 'buttons': 4} ["Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."]
+390 844 {'height': 790, 'scroll': 790, 'buttons': 4} ["Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."]
+430 932 {'height': 878, 'scroll': 878, 'buttons': 4} ["Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."]
+PASS recording guard and backup identity fixtures
+PASS 4995 allocation cases, audio decoding, edible fixture
+PASS unique HTML IDs
+PASS home targets
+PASS JavaScript syntax
+PASS empty, sparse, anonymous, baseline sleep, malformed mood, zero weight, distinct fingerprint metrics

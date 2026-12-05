@@ -12,3 +12,6 @@ Mobile-first explicit icon/copy/preview columns correct overlapping title and de
 
 ## Home review 05
 Approved render header and eight native-resolution PNG assets integrated locally. Preview images are static examples, not live readings. Existing index and engines unchanged. Four mobile Chromium in-memory viewports passed no-scroll and six route checks each; image URLs embedded for test fixture. IndexedDB denied in fixture; physical Safari and desktop/tablet refinement pending.
+
+## Home Review 06
+Feathered image edges, larger art regions, colored illumination, read-only Home summaries. TRACK reports saved session count or recorder state; TUNE displays observed category frequencies; LEARN displays existing outcome scores; BLEND mirrors the currently available operator-generated fingerprint. No automatic blend generation. Examples remain labeled when data is absent/unavailable. Core index unchanged. Four mobile viewport and 24 route tests passed in memory; synthetic stats fixture passed for TRACK/TUNE/LEARN. Actual HTTP navigation blocked by administrator; IndexedDB and physical microphone unverified. Blend result mirroring not end-to-end certified.
