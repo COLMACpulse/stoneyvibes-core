@@ -187,3 +187,6 @@ const art=['<circle cx="24" cy="24" r="17"/><path d="m18 30 5-13 8-3-5 13z"/>','
 
 // MORE R02: explicit release marker and idempotent header repair.
 (()=>{const page=document.getElementById('pageAbout');const banner=page.querySelector('.ls-section-banner');if(banner){banner.classList.add('shared-studio-banner');banner.replaceChildren(document.createTextNode('MORE'));const sub=document.createElement('small');sub.textContent='SETTINGS & DATA';banner.append(sub);}const h=page.querySelector('.card > h2');if(h){h.textContent='DATA & BACKUP';const rev=document.createElement('small');rev.textContent=' · R02';rev.style.fontSize='10px';h.append(rev);}})();
+
+// ABOUT R01: isolated illustrative instruments; no personal records or writes.
+(()=>{const root=document.getElementById('aboutShowcase');if(!root)return;const fp=root.querySelector('[data-ab-demo="fingerprint"]');const terp=root.querySelector('[data-ab-demo="terpenes"]');try{fp.innerHTML=buildFingerprintMarkup({visualGaugeFrost:'HEAVY',visualGaugeDensity:'STRONG',visualGaugeHairs:'NOTICEABLE',passiveSmellIntensity:'LIGHT',activatedSmellIntensity:'LOUD',rate:4});}catch(e){fp.textContent='Fingerprint preview unavailable';}try{terp.innerHTML=buildTerpDiscSvg(Object.fromEntries(TERPENES.map((t,i)=>[t.key,[.66,.33,1,.66,.33,1][i]])),160);}catch(e){terp.textContent='Terpene preview unavailable';}})();
