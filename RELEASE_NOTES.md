@@ -6,3 +6,7 @@ Run python qa/check.py, python qa/intelligence.py, python qa/browser_smoke.py. B
 
 ## Operator acceptance
 Test all ten views, save from details, recording across routes, edible milestones, ASK and Blend output, stash links from results, V1/V2 restore in disposable profile, reload persistence, phone and desktop layout. Keep RC6 rollback. Do not change origin without backup. Commerce frozen.
+
+## RC8 — Render fidelity
+Render-derived landscape and sigil crops, line icons, compact cards, mobile-first width, navigation and timer presentation. No engine changes. Ten actual Chromium viewport captures using in-memory HTML (390x844); IndexedDB denied in that context, so populated records, persistence and device audio not certified. Reference art is low-resolution cropped artwork; exact visual parity not achieved. Existing six home shortcuts and actual pattern categories retained. Commerce frozen.
+Tests: qa/check.py, qa/intelligence.py, qa/render_capture.py passed; latter reports IndexedDB permission error.
