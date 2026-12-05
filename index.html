@@ -2733,7 +2733,34 @@ input.edibleSlider{
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="lifted.css?v=stash05"></head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="lifted.css?v=stash06"><style id="stash06-authority">/* STASH 06: embedded layout authority */
+html body #pageStash .stash06-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"identity identity" "photo photo" "finger disc" "time time" "manage manage";gap:8px;align-items:start}
+html body #pageStash .stash06-layout .stashBody{grid-area:identity;display:grid;gap:3px;align-self:start;padding:0}
+html body #pageStash .stash06-layout .specimenName{grid-row:1;font-size:24px;color:#e8d4a0;margin:0}
+html body #pageStash .stash06-layout .stashThumbWrap{grid-area:photo;width:100%;height:auto;min-width:0;max-width:240px;aspect-ratio:4/3;justify-self:center;align-self:start;background:#0a0d09}
+html body #pageStash .stash06-layout .stashThumbWrap img{width:100%;height:100%;object-fit:contain}
+html body #pageStash .stash06-layout .stash-instrument{grid-area:finger;min-width:0;align-self:start;padding:8px;border:1px solid #ffffff19;border-radius:10px;background:#181e15;overflow:hidden}
+html body #pageStash .stash06-layout .stash-disc{grid-area:disc;text-align:center}
+html body #pageStash .stash06-layout .stash-instrument h4,html body #pageStash .stash06-layout .stash-time-strip h4{font-size:11px;color:#e5cc91;margin:0 0 6px;letter-spacing:.06em}
+html body #pageStash .stash06-layout .stash-instrument small,html body #pageStash .stash06-layout .stash-time-strip small{font-size:10px;color:#bfc6b7}
+html body #pageStash .stash06-layout .fpWrap{padding:0;margin:0;min-width:0}
+html body #pageStash .stash06-layout .fpGrid{display:grid;grid-template-columns:1fr;gap:5px}
+html body #pageStash .stash06-layout .fpBar{height:10px}
+html body #pageStash .stash06-layout .visualDisc{display:block;width:100%;max-width:200px;height:auto;margin:0 auto 4px}
+html body #pageStash .stash06-layout .stash-time-strip{grid-area:time;padding:6px;border:1px solid #ffffff19;border-radius:10px;background:#181e15;min-width:0}
+html body #pageStash .stash06-layout .stash-time-strip>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+html body #pageStash .stash06-layout .stash-period{display:flex;flex-direction:column;align-items:center;gap:2px;color:#e8b85c;font-size:10px;background:#ffffff08;padding:3px;border-radius:6px;overflow-wrap:anywhere;text-align:center}
+html body #pageStash .stash06-layout .stash-period strong{font-size:17px}html body #pageStash .stash06-layout .p1{color:#9acb7c}html body #pageStash .stash06-layout .p2{color:#e69a62}html body #pageStash .stash06-layout .p3{color:#ac99e5}
+html body #pageStash .stash06-layout .stash-manage{grid-area:manage;padding:0}
+@media(min-width:850px){html body #pageStash .stash06-layout{grid-template-columns:minmax(200px,1fr) minmax(0,1.3fr) minmax(200px,1fr);grid-template-areas:"identity identity identity" "photo finger disc" "time time time" "manage manage manage";gap:6px 12px}html body #pageStash .stash06-layout .stashBody{grid-template-columns:minmax(0,1fr) auto;align-items:center}html body #pageStash .stash06-layout .specimenTopline{grid-column:2;grid-row:1}html body #pageStash .stash06-layout .itemMeta,html body #pageStash .stash06-layout .miniTags{grid-column:1/-1;margin:0}html body #pageStash .stash06-layout .stashThumbWrap{width:240px;max-width:100%;aspect-ratio:4/3}html body #pageStash .stash06-layout .stash-period{flex-direction:row;justify-content:center;gap:8px}html body #pageStash .stash06-layout .fpGrid{gap:6px} }
+@media(min-width:850px){html body #pageStash .stash06-layout .stashBody{grid-template-columns:minmax(0,1fr) auto;gap:0 8px}html body #pageStash .stash06-layout .fpCell{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:6px;padding:3px 0}html body #pageStash .stash06-layout .fpLabel{margin:0}html body #pageStash .stash06-layout .fpGrid{gap:4px}html body #pageStash .stash06-layout .visualDisc{max-width:180px}html body #pageStash .stash06-layout .stash-time-strip{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:4px}html body #pageStash .stash06-layout .stash-time-strip small{grid-column:1/-1}html body #pageStash .stash06-layout .stash-time-strip h4{margin:0}html body #pageStash .stash06-layout .stash-manage summary{padding:3px}}
+@media(min-width:850px){html body #pageStash .stash06-layout .stash-disc{display:grid;grid-template-columns: minmax(0,1fr) 150px;align-items:center;gap:5px;text-align:left}html body #pageStash .stash06-layout .stash-disc h4{grid-column:1;grid-row:1}html body #pageStash .stash06-layout .stash-disc .visualDisc{grid-column:2;grid-row:1/3;max-width:150px;margin:0}html body #pageStash .stash06-layout .stash-disc small{grid-column:1;grid-row:2}html body #pageStash .stash06-layout .stashThumbWrap{justify-self:start}}
+@media(min-width:850px) and (max-width:1100px){html body #pageStash .stash06-layout .stash-disc{display:block;text-align:center}html body #pageStash .stash06-layout .stash-disc .visualDisc{margin:auto}}
+
+html body #pageStash .stash06-layout .specimenRule{display:none} html body #pageStash .stash06-layout .stashThumbWrap{overflow:hidden;border-radius:10px;cursor:pointer} html body #pageStash .stash06-layout .stashThumbWrap img{display:block;filter:none} html body #pageStash .stash06-layout .stashThumbWrap::after{display:none} html body #pageStash .stash06-layout .stashBody{min-width:0;overflow-wrap:anywhere} html body #pageStash .stash06-layout .stash-instrument{align-self:stretch} html body #pageStash .stash06-layout .stash-disc{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center} html body #pageStash .stash06-layout .stash-disc .visualDisc{width:100%;max-width:180px;margin:auto} @media(min-width:850px){html body #pageStash .stash06-layout .stashThumbWrap{height:180px;aspect-ratio:auto} html body #pageStash .stash06-layout .stash-disc .visualDisc{max-width:165px}}
+
+html body #pageStash .stash06-layout .stashBody{gap:2px} html body #pageStash .stash06-layout .stashBody p{margin:0} html body #pageStash .stash06-layout .stash-instrument{padding:6px} html body #pageStash .stash06-layout .stash-disc .visualDisc{max-width:150px} @media(min-width:850px){html body #pageStash .stash06-layout .stashThumbWrap{height:170px} html body #pageStash .stash06-layout .fpCell{padding:1px 0} html body #pageStash .stash06-layout .stash-time-strip{padding:4px}} @media(max-width:849px){html body #pageStash .stash06-layout .stashThumbWrap{max-width:180px} html body #pageStash .stash06-layout .stash-disc .visualDisc{max-width:125px}}
+html body #pageStash .specimenCard:has(.stash06-layout){overflow:hidden;box-sizing:border-box} html body #pageStash .stash06-layout{min-width:0;max-width:100%;box-sizing:border-box} html body #pageStash .specimenCard:has(.stash06-layout) .specimenGhostLeaf{display:none} </style></head>
 
 <body>
   <div class="botanicalGhost" aria-hidden="true"></div>
@@ -4845,7 +4872,7 @@ ${cautionBits.join(" • ")}`
       section.className = "stashSection";
       section.innerHTML = `
         <div class="stashSectionHead">
-          <h3 class="stashSectionTitle">${escapeHtml(sectionTitle)}</h3>
+          <h3 class="stashSectionTitle">${escapeHtml(sectionTitle)} <small style="font-size:9px;opacity:.65">R06</small></h3>
           <div class="stashSectionCount">${items.length}</div>
         </div>
       `;
@@ -4870,7 +4897,7 @@ ${cautionBits.join(" • ")}`
         el.style.setProperty("--specAccent", accent);
         el.innerHTML = `
           <div class="specimenGhostLeaf"></div>
-          <div class="stashRow stash05-layout">
+          <div class="stash06-layout">
             <div class="stashThumbWrap" style="--specAccent:${accent};">
               ${stashThumbMarkup(getStashPhoto(it), it.name || "Stash photo")}
             </div>
@@ -4910,7 +4937,7 @@ ${cautionBits.join(" • ")}`
         const counts = periods.map(p=>linked.filter(s=>temporalPeriod(s)===p).length);
         profile.innerHTML = `<div class="stash-instrument"><h4>PERSONAL FINGERPRINT</h4>${latest?buildFingerprintMarkup(latest):'<p>No recorded fingerprint</p>'}<small>${latest?'Latest recorded fingerprint':'Awaiting observations'}</small></div><div class="stash-instrument stash-disc"><h4>PERCEIVED TERPENES</h4>${disc||'<p>No recorded terpene profile</p>'}<small>Personal observations · not lab data</small></div><div class="stash-time-strip"><h4>${stats?linked.length+' LINKED SESSIONS':'HISTORY UNAVAILABLE'}</h4><div>${periods.map((p,i)=>`<span class="stash-period p${i}"><span class="stash-period-icon" aria-hidden="true">${["◒","☀","◓","☾"][i]}</span><b>${p}</b><strong>${stats?counts[i]:'—'}</strong></span>`).join('')}</div><small>Recorded session counts · not effectiveness</small></div>`;
         el.querySelector('.stashBody').after(profile);
-        const layout = el.querySelector('.stash05-layout');
+        const layout = el.querySelector('.stash06-layout');
         layout.append(...profile.children); profile.remove();
         const controls = el.querySelector('.stashCardControls');
         const manage = document.createElement('details'); manage.className='stash-manage';
