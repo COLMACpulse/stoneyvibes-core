@@ -46,3 +46,6 @@ Card-specific CSS embedded in index.html; legacy stashRow class removed; R06 vis
 
 ## STASH REVIEW 07 — Photograph fit & finish
 Card-only centered cover crop; desktop photo fills its grid column and stretches to the instrument row height. Mobile photo fills available width. Original media and detail rendering unchanged. R07 marker. Synthetic Chromium fixtures passed at 320, 390 and 1366 px, with equal desktop panel heights (203 px). Physical deployment pending. Existing allocation, intelligence, temporal and simulated ASK voice checks passed.
+
+## NAVIGATION ICON AUTHORITY 01
+Five local WebP crops from approved artwork; responsive sizing, colored active states, SVG fallback. R07 specimen layout unchanged. Browser fixtures at 320/390/1366 passed; physical deployment pending.

@@ -2762,6 +2762,15 @@ html body #pageStash .stash06-layout .specimenRule{display:none} html body #page
 html body #pageStash .stash06-layout .stashBody{gap:2px} html body #pageStash .stash06-layout .stashBody p{margin:0} html body #pageStash .stash06-layout .stash-instrument{padding:6px} html body #pageStash .stash06-layout .stash-disc .visualDisc{max-width:150px} @media(min-width:850px){html body #pageStash .stash06-layout .stashThumbWrap{height:170px} html body #pageStash .stash06-layout .fpCell{padding:1px 0} html body #pageStash .stash06-layout .stash-time-strip{padding:4px}} @media(max-width:849px){html body #pageStash .stash06-layout .stashThumbWrap{max-width:180px} html body #pageStash .stash06-layout .stash-disc .visualDisc{max-width:125px}}
 html body #pageStash .specimenCard:has(.stash06-layout){overflow:hidden;box-sizing:border-box} html body #pageStash .stash06-layout{min-width:0;max-width:100%;box-sizing:border-box} html body #pageStash .specimenCard:has(.stash06-layout) .specimenGhostLeaf{display:none}
 html body #pageStash .stash06-layout .stashThumbWrap{position:relative;width:100%;max-width:none;justify-self:stretch} html body #pageStash .stash06-layout .stashThumbWrap img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center} @media(min-width:850px){html body #pageStash .stash06-layout .stashThumbWrap{height:auto;min-height:170px;align-self:stretch;aspect-ratio:auto}}
+</style><style id="nav01-authority">
+html body .nav .tab .ls-nav-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;line-height:1}
+html body .nav .tab .ls-nav-icon img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen}
+html body .nav .tab{color:var(--nav-color,#ddd)}
+#tabHome{--nav-color:#e8cc91}#tabStash{--nav-color:#b9dc79}#tabSessions{--nav-color:#e5bd70}#tabAsk{--nav-color:#8acdc5}#tabAbout{--nav-color:#c7a6df}
+html body .nav .tab.active{color:var(--nav-color);border-color:var(--nav-color);background:color-mix(in srgb,var(--nav-color) 10%,#10130e)}
+html body .nav .tab.active .ls-nav-icon{filter:drop-shadow(0 0 4px var(--nav-color))}
+@media(min-width:1024px){html body .nav .tab .ls-nav-icon{width:52px;height:52px}html body .nav .tab{padding:6px;gap:8px;min-height:66px}}
+@media(max-width:699px){html body .nav .tab .ls-nav-icon{width:32px;height:32px}html body .nav .tab{min-height:54px}}
 </style></head>
 
 <body>
@@ -9837,5 +9846,5 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="lifted-ui.js"></script></body>
+</script><script src="lifted-ui.js?v=nav01"></script></body>
 </html>
