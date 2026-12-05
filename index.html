@@ -2738,7 +2738,7 @@ html body #pageStash .stash06-layout{display:grid;grid-template-columns:minmax(0
 html body #pageStash .stash06-layout .stashBody{grid-area:identity;display:grid;gap:3px;align-self:start;padding:0}
 html body #pageStash .stash06-layout .specimenName{grid-row:1;font-size:24px;color:#e8d4a0;margin:0}
 html body #pageStash .stash06-layout .stashThumbWrap{grid-area:photo;width:100%;height:auto;min-width:0;max-width:240px;aspect-ratio:4/3;justify-self:center;align-self:start;background:#0a0d09}
-html body #pageStash .stash06-layout .stashThumbWrap img{width:100%;height:100%;object-fit:contain}
+html body #pageStash .stash06-layout .stashThumbWrap img{width:100%;height:100%;object-fit:cover;object-position:center}
 html body #pageStash .stash06-layout .stash-instrument{grid-area:finger;min-width:0;align-self:start;padding:8px;border:1px solid #ffffff19;border-radius:10px;background:#181e15;overflow:hidden}
 html body #pageStash .stash06-layout .stash-disc{grid-area:disc;text-align:center}
 html body #pageStash .stash06-layout .stash-instrument h4,html body #pageStash .stash06-layout .stash-time-strip h4{font-size:11px;color:#e5cc91;margin:0 0 6px;letter-spacing:.06em}
@@ -2760,7 +2760,9 @@ html body #pageStash .stash06-layout .stash-manage{grid-area:manage;padding:0}
 html body #pageStash .stash06-layout .specimenRule{display:none} html body #pageStash .stash06-layout .stashThumbWrap{overflow:hidden;border-radius:10px;cursor:pointer} html body #pageStash .stash06-layout .stashThumbWrap img{display:block;filter:none} html body #pageStash .stash06-layout .stashThumbWrap::after{display:none} html body #pageStash .stash06-layout .stashBody{min-width:0;overflow-wrap:anywhere} html body #pageStash .stash06-layout .stash-instrument{align-self:stretch} html body #pageStash .stash06-layout .stash-disc{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center} html body #pageStash .stash06-layout .stash-disc .visualDisc{width:100%;max-width:180px;margin:auto} @media(min-width:850px){html body #pageStash .stash06-layout .stashThumbWrap{height:180px;aspect-ratio:auto} html body #pageStash .stash06-layout .stash-disc .visualDisc{max-width:165px}}
 
 html body #pageStash .stash06-layout .stashBody{gap:2px} html body #pageStash .stash06-layout .stashBody p{margin:0} html body #pageStash .stash06-layout .stash-instrument{padding:6px} html body #pageStash .stash06-layout .stash-disc .visualDisc{max-width:150px} @media(min-width:850px){html body #pageStash .stash06-layout .stashThumbWrap{height:170px} html body #pageStash .stash06-layout .fpCell{padding:1px 0} html body #pageStash .stash06-layout .stash-time-strip{padding:4px}} @media(max-width:849px){html body #pageStash .stash06-layout .stashThumbWrap{max-width:180px} html body #pageStash .stash06-layout .stash-disc .visualDisc{max-width:125px}}
-html body #pageStash .specimenCard:has(.stash06-layout){overflow:hidden;box-sizing:border-box} html body #pageStash .stash06-layout{min-width:0;max-width:100%;box-sizing:border-box} html body #pageStash .specimenCard:has(.stash06-layout) .specimenGhostLeaf{display:none} </style></head>
+html body #pageStash .specimenCard:has(.stash06-layout){overflow:hidden;box-sizing:border-box} html body #pageStash .stash06-layout{min-width:0;max-width:100%;box-sizing:border-box} html body #pageStash .specimenCard:has(.stash06-layout) .specimenGhostLeaf{display:none}
+html body #pageStash .stash06-layout .stashThumbWrap{position:relative;width:100%;max-width:none;justify-self:stretch} html body #pageStash .stash06-layout .stashThumbWrap img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center} @media(min-width:850px){html body #pageStash .stash06-layout .stashThumbWrap{height:auto;min-height:170px;align-self:stretch;aspect-ratio:auto}}
+</style></head>
 
 <body>
   <div class="botanicalGhost" aria-hidden="true"></div>
@@ -4872,7 +4874,7 @@ ${cautionBits.join(" • ")}`
       section.className = "stashSection";
       section.innerHTML = `
         <div class="stashSectionHead">
-          <h3 class="stashSectionTitle">${escapeHtml(sectionTitle)} <small style="font-size:9px;opacity:.65">R06</small></h3>
+          <h3 class="stashSectionTitle">${escapeHtml(sectionTitle)} <small style="font-size:9px;opacity:.65">R07</small></h3>
           <div class="stashSectionCount">${items.length}</div>
         </div>
       `;

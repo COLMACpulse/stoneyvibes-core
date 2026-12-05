@@ -43,3 +43,6 @@ Explicit direct-child grid areas; removed Review 03/04 layout rules; versioned C
 
 ## STASH REVIEW 06
 Card-specific CSS embedded in index.html; legacy stashRow class removed; R06 visible marker. Actual backup fixture: 14 stash records, 9 sessions; browser storage mocked. Desktop 386px, mobile 654px with external styles; deployment unverified.
+
+## STASH REVIEW 07 — Photograph fit & finish
+Card-only centered cover crop; desktop photo fills its grid column and stretches to the instrument row height. Mobile photo fills available width. Original media and detail rendering unchanged. R07 marker. Synthetic Chromium fixtures passed at 320, 390 and 1366 px, with equal desktop panel heights (203 px). Physical deployment pending. Existing allocation, intelligence, temporal and simulated ASK voice checks passed.
