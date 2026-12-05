@@ -70,3 +70,6 @@ Read-only draft instrument hub, existing save path, optional details entry befor
 
 ## SESSION DETAILS R02
 Read-only labeled examples; prominent dual entry; shared context opens for all modes, existing edible route exposed. No schema changes. Browser fixtures pass at 320/390/1366; physical verification pending.
+
+## Global artwork integrity 01
+Versioned alpha assets for eight Home images and five navigation images (shared recording microphone). Existing consumption alpha assets and Session Details SVGs retained. Removed Home and navigation compositing masks. No record or engine changes. In-memory browser checks at 320/390/1366 and core, temporal and simulated ASK speech checks passed. Physical deployment pending; faint internal crop remnants may remain, and example instrument frames are retained.
