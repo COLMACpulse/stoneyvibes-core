@@ -2863,6 +2863,7 @@ input.edibleSlider{
               </div>
               <div id="stashOrderHint" class="stashOrderHint">Manual order keeps your lineup exactly where you put it.</div>
             </div>
+            <div id="temporalStash" class="temporalGrid"></div>
             <div id="stashList" class="list">
               <div class="muted">No stash items yet.</div>
             </div>
@@ -2899,6 +2900,7 @@ input.edibleSlider{
             <button id="sessionUnknownBtn" class="btn btnTiny" type="button">Unknown +</button>
           </div>
 
+          <label class="field topgap"><span class="label">Session time context</span><select id="temporalContext" class="select"><option value="">Automatic local time</option><option>AM</option><option>MID-DAY</option><option>PM</option><option>NIGHT/SLEEP</option></select></label>
           <div class="consumptionPanel">
             <h2 style="margin:0; font-size:14px; letter-spacing:0.10em;">CONSUMPTION</h2>
             <div class="row topgap">
@@ -3598,12 +3600,12 @@ input.edibleSlider{
 
           <h2 style="margin:0; font-size:14px; letter-spacing:0.10em;">ANSWER</h2>
           <div id="askReply" class="askReply topgap muted">No answer yet.</div>
-          <div id="askSuggestionMount" class="askSuggestionMount"></div>
+          <div id="temporalAsk" class="temporalGrid"></div><div id="askSuggestionMount" class="askSuggestionMount"></div>
 
           <div class="divider"></div>
 
           <h2 style="margin:0; font-size:14px; letter-spacing:0.10em;">PATTERN SURFACE</h2>
-          <div class="patternGrid">
+          <div id="temporalLearn" class="temporalGrid"></div><div class="patternGrid">
             <div class="terpRow">
               <div class="patternCardTop">
                 <div>
@@ -4921,7 +4923,36 @@ ${cautionBits.join(" • ")}`
       return section;
     }
 
+    function temporalValid(v){return ["AM","MID-DAY","PM","NIGHT/SLEEP"].includes(v)?v:"";}
+    function temporalPeriod(s){
+      if(temporalValid(s.timeContext)) return s.timeContext;
+      let h=s.localHour;
+      if(!Number.isInteger(h)||h<0||h>23){if(!Number.isFinite(Number(s.createdAt))||Number(s.createdAt)<=0)return "";h=new Date(Number(s.createdAt)).getHours();}
+      return h>=5&&h<12?"AM":h>=12&&h<17?"MID-DAY":h>=17&&h<21?"PM":"NIGHT/SLEEP";
+    }
+    function temporalQuery(q){
+      if(/\b(nighttime|night-time|night time|night|tonight|bedtime)\b/.test(q))return "NIGHT/SLEEP";
+      if(/\b(mid[ -]?day|afternoon|noon)\b/.test(q))return "MID-DAY";
+      if(/\b(morning|am)\b/.test(q.replace(/\bi am\b/g,"")))return "AM";
+      if(/\b(evening|pm)\b/.test(q))return "PM";
+      return "";
+    }
+    function temporalRows(sessions,stash,period){
+      const map=new Map();
+      for(const s of sessions){if(temporalPeriod(s)!==period)continue;const id=String(s.stashId||"");const item=stash.find(x=>String(x.id)===id);const name=item?.name||s.stashName||s.tag;if(!name||/^unknown/i.test(name))continue;const key=id||"tag:"+name.toUpperCase();const r=map.get(key)||{name,id,item,count:0,rated:0,total:0,latest:0};r.count++;const rate=parseRateValue(s.rate);if(rate>=1&&rate<=5){r.rated++;r.total+=rate;}r.latest=Math.max(r.latest,Number(s.createdAt)||0);map.set(key,r);}
+      return [...map.values()].sort((a,b)=>b.count-a.count||b.latest-a.latest||a.name.localeCompare(b.name));
+    }
+    function temporalAnswer(period,rows){
+      if(!rows.length)return period+" — No matching recorded sessions yet.";
+      return period+" — Personal history (most logged first; not a recommendation or proven favorite).\n\n"+rows.map(r=>r.name+": "+r.count+" session(s)"+(r.rated?", average recorded rating "+(r.total/r.rated).toFixed(1)+"/5 ("+r.rated+" rated)":"; no rating")+"; "+(r.item?.status==="CURRENT"?"in stash":r.item?"archived":"not linked to current stash")).join("\n")+"\n\nHistorical times use this device’s local timezone when no original local hour was saved. Nighttime does not establish sleep benefit.";
+    }
+    async function refreshTemporal(id){
+      const mount=document.getElementById(id);if(!mount)return;
+      try{const sessions=await dbGetAll(),stash=loadStash();mount.replaceChildren();const heading=document.createElement("h3");heading.textContent="MY DAILY PROFILE";mount.append(heading);for(const period of ["AM","MID-DAY","PM","NIGHT/SLEEP"]){const rows=temporalRows(sessions,stash,period),r=rows[0];const card=document.createElement("button");card.type="button";card.className="temporalCard";const title=document.createElement("strong");title.textContent=period;card.append(title);const photo=r?.item&&getStashPhoto(r.item);if(photo){const img=document.createElement("img");img.src=photo;img.alt=r.name;card.append(img);}const detail=document.createElement("span");detail.textContent=r?r.name+" · "+r.count+" logged (most frequent)":"No observations";card.append(detail);card.onclick=()=>{if(id==="temporalAsk"||id==="temporalLearn"){runAskFlow("My history for "+period);askReply.scrollIntoView({block:"nearest"});}else if(r?.item)openStashDetail(r.id);};mount.append(card);}}catch(e){mount.textContent="Daily profile unavailable.";}
+    }
+
     async function renderStash(){
+      refreshTemporal("temporalStash");
       renderStashOrderControls();
       const mode = loadStashOrderMode();
       const allItems = await getOrderedStashItems(mode);
@@ -6497,7 +6528,9 @@ ${cautionBits.join(" • ")}`
 
       return {
         id: String(raw.id || uid("sess")),
-        createdAt: Number(raw.createdAt || Date.now()),
+        createdAt: Number(raw.createdAt || 0),
+        timeContext: temporalValid(raw.timeContext),
+        localHour: Number.isInteger(raw.localHour) && raw.localHour>=0 && raw.localHour<24 ? raw.localHour : null,
         stashId: String(raw.stashId || ""),
         stashName: String(raw.stashName || ""),
         tag: String(raw.tag || `Imported Session ${fallbackIndex + 1}`),
@@ -6670,6 +6703,8 @@ ${cautionBits.join(" • ")}`
       const session = {
         id: uid("sess"),
         createdAt: Date.now(),
+        timeContext: temporalValid(document.getElementById("temporalContext").value),
+        localHour: new Date().getHours(),
         stashId: stashItem ? stashItem.id : "",
         stashName: stashItem ? `${stashItem.name} (${stashItem.category})` : "",
         tag,
@@ -6704,6 +6739,7 @@ ${cautionBits.join(" • ")}`
       };
 
       await dbPut(session);
+      document.getElementById("temporalContext").value="";
       maybeStopAutoTranscript();
 
       pendingAudioBlob = null;
@@ -7710,6 +7746,9 @@ const askPromptBlend = document.getElementById("askPromptBlend");
     }
 
     async function renderAskPatterns(){
+      refreshTemporal("temporalLearn");
+      refreshTemporal("temporalAsk");
+      refreshTemporal("temporalStash");
       const stats = await computePatternStats();
       patternSleep.textContent = formatPatternLine(stats.bestSleep, "sleep");
       patternCalm.textContent = formatPatternLine(stats.bestCalm, "calm");
@@ -9164,6 +9203,12 @@ Ask me something tighter.`;
       const rawQuery = typeof rawQueryOverride === "string" ? rawQueryOverride : askInput.value;
       if (typeof rawQueryOverride === "string") askInput.value = rawQuery;
       const normalizedQuery = String(rawQuery || "").trim().toLowerCase();
+      const period=temporalQuery(normalizedQuery);
+      if(period && !/\b(blend|mix|combo|yesterday|today|last|guide)\b/.test(normalizedQuery)){
+        const rows=temporalRows(await dbGetAll(),loadStash(),period);
+        askReply.textContent=temporalAnswer(period,rows);
+        return;
+      }
       const stats = await computePatternStats();
       const suggestions = suggestionRowsFromStats(normalizedQuery, stats);
       const blendSuggestions = (normalizedQuery.includes("blend") || normalizedQuery.includes("mix") || normalizedQuery.includes("combo"))
