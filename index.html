@@ -2878,7 +2878,7 @@ input.edibleSlider{
       <section class="page" id="pageSessions">
         <div class="card">
           <h2>New Session</h2>
-          <p class="muted" style="margin:0;">Capture what you tried, what it smelled like, and how it landed.</p>
+          <p class="muted" style="margin:0;">Record your experience. Add voice, sensory details or typed notes as needed.</p>
 
           <!-- SESSION (stash + tag) -->
           <div class="row topgap">
@@ -3566,7 +3566,7 @@ input.edibleSlider{
       <section class="page" id="pageAsk">
         <div class="card specimenPanel">
           <h2>ASK</h2>
-          <p class="muted" style="margin:0;">Interrogate your own system. Layer 1 reads your stash + sessions + simple pattern math.</p>
+          <p class="muted" style="margin:0;">Explore your recorded observations. Results reflect your saved stash and sessions, not guaranteed effects.</p>
 
           <div class="row topgap">
             <label class="field">
@@ -6068,7 +6068,13 @@ ${cautionBits.join(" • ")}`
       }catch(e){}
     }
 
+    let microphoneOpening = false;
     async function startRecording(){
+      if (recordingInProgress()) return;
+      microphoneOpening = true; recBtn.disabled = true;
+      try { await startRecordingInner(); } finally { microphoneOpening = false; if (!mediaRecorder) recBtn.disabled = false; }
+    }
+    async function startRecordingInner(){
       if (!("MediaRecorder" in window)){
         iphoneFallback.style.display = "flex";
         alert("In-browser recording isn’t supported here. Use iPhone Mode.");
@@ -6108,6 +6114,7 @@ ${cautionBits.join(" • ")}`
           maybeStopAutoTranscript();
           if (mediaStream){ mediaStream.getTracks().forEach(t=>t.stop()); mediaStream=null; }
           mediaRecorder = null;
+          recBtn.disabled = false;
           chunks = [];
           pauseBtn.textContent = "Pause";
           pauseBtn.disabled = true;
@@ -6135,12 +6142,11 @@ ${cautionBits.join(" • ")}`
       if (!mediaRecorder) return;
       maybeStopAutoTranscript();
       try{ mediaRecorder.stop(); } catch(e){}
-      recBtn.disabled = false;
+      recBtn.disabled = true;
       stopBtn.disabled = true;
       pauseBtn.disabled = true;
       pauseBtn.textContent = "Pause";
-      setStatus("idle","Stopping session…");
-      setTimeout(()=> setStatus("idle","Session ready to save"), 350);
+      setStatus("idle","Finalizing recording…");
     }
 
     recBtn.onclick = startRecording;
@@ -6190,6 +6196,11 @@ ${cautionBits.join(" • ")}`
     }
 
     async function startSmellRecording(){
+      if (recordingInProgress()) return;
+      microphoneOpening = true; smellRecBtn.disabled = true;
+      try { await startSmellRecordingInner(); } finally { microphoneOpening = false; if (!smellRecorder) smellRecBtn.disabled = false; }
+    }
+    async function startSmellRecordingInner(){
       if (!("MediaRecorder" in window)){
         smellIphoneFallback.style.display = "flex";
         alert("In-browser recording isn’t supported here. Use Smell iPhone Mode.");
@@ -6228,6 +6239,7 @@ ${cautionBits.join(" • ")}`
         } finally {
           if (smellStream){ smellStream.getTracks().forEach(t=>t.stop()); smellStream=null; }
           smellRecorder = null;
+          smellRecBtn.disabled = false;
           smellChunks = [];
           smellPauseBtn.textContent = "Pause";
           smellPauseBtn.disabled = true;
@@ -6252,12 +6264,11 @@ ${cautionBits.join(" • ")}`
     function stopSmellRecording(){
       if (!smellRecorder) return;
       try{ smellRecorder.stop(); } catch(e){}
-      smellRecBtn.disabled = false;
+      smellRecBtn.disabled = true;
       smellStopBtn.disabled = true;
       smellPauseBtn.disabled = true;
       smellPauseBtn.textContent = "Pause";
-      setSmellStatus("idle","Saving…");
-      setTimeout(()=> setSmellStatus("idle","Ready"), 250);
+      setSmellStatus("idle","Finalizing recording…");
     }
 
     smellRecBtn.onclick = startSmellRecording;
@@ -6604,7 +6615,7 @@ ${cautionBits.join(" • ")}`
     }
 
     function recordingInProgress(){
-      return [mediaRecorder, smellRecorder].some(r => r && r.state !== "inactive");
+      return microphoneOpening || Boolean(mediaRecorder || smellRecorder);
     }
     async function saveSession(){
       if (recordingInProgress()){ alert("Stop both recordings before saving."); return; }
@@ -6930,6 +6941,10 @@ ${cautionBits.join(" • ")}`
       edibleFirstFeelValue.textContent = edibleState.startedAt && edibleState.firstFeelAt ? edibleFmtDelta(edibleState.firstFeelAt - edibleState.startedAt) : '—';
       ediblePeakValue.textContent = edibleState.startedAt && edibleState.peakAt ? edibleFmtDelta(edibleState.peakAt - edibleState.startedAt) : '—';
       edibleComedownValue.textContent = edibleState.startedAt && edibleState.comedownAt ? edibleFmtDelta(edibleState.comedownAt - edibleState.startedAt) : '—';
+      edibleStartBtn.disabled = Boolean(edibleState.startedAt);
+      edibleFirstFeelBtn.disabled = !edibleState.startedAt || Boolean(edibleState.firstFeelAt);
+      ediblePeakBtn.disabled = !edibleState.startedAt || Boolean(edibleState.peakAt);
+      edibleComedownBtn.disabled = !edibleState.startedAt || Boolean(edibleState.comedownAt);
       edibleFirstFeelBtn.classList.toggle('active', Boolean(edibleState.firstFeelAt));
       ediblePeakBtn.classList.toggle('active', Boolean(edibleState.peakAt));
       edibleComedownBtn.classList.toggle('active', Boolean(edibleState.comedownAt));
@@ -7071,6 +7086,7 @@ ${cautionBits.join(" • ")}`
     }
     edibleLaneConfig.forEach(lane => lane.input?.addEventListener('input', syncEdibleLaneUI));
     edibleStartBtn.onclick = () => {
+      if (edibleState.startedAt) return;
       const dose = currentEdibleDose();
       if (!dose){
         alert('Set a dose first.');
@@ -7085,23 +7101,30 @@ ${cautionBits.join(" • ")}`
       startEdibleTimer();
       setEdibleStatus('Running', true);
     };
-    edibleResetBtn.onclick = () => resetEdibleState(false);
+    function discardEdibleDraft(){
+      if (edibleState.startedAt && !confirm("Discard the unsaved timeline?")) return;
+      resetEdibleState(false);
+    }
+    edibleResetBtn.onclick = discardEdibleDraft;
     edibleFirstFeelBtn.onclick = () => {
       if (!edibleState.startedAt) return alert('Start the edible log first.');
+      if (edibleState.firstFeelAt) return;
       edibleState.firstFeelAt = Date.now();
       updateEdibleTimerDisplay();
     };
     ediblePeakBtn.onclick = () => {
       if (!edibleState.startedAt) return alert('Start the edible log first.');
+      if (edibleState.peakAt) return;
       edibleState.peakAt = Date.now();
       updateEdibleTimerDisplay();
     };
     edibleComedownBtn.onclick = () => {
       if (!edibleState.startedAt) return alert('Start the edible log first.');
+      if (edibleState.comedownAt) return;
       edibleState.comedownAt = Date.now();
       updateEdibleTimerDisplay();
     };
-    clearEdibleBtn.onclick = () => resetEdibleState(false);
+    clearEdibleBtn.onclick = discardEdibleDraft;
     saveEdibleBtn.onclick = () => {
       const dose = currentEdibleDose();
       if (!dose) return alert('Dose is required.');

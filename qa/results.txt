@@ -3,5 +3,3 @@ PASS 4995 allocation cases, audio decoding, edible fixture
 PASS unique HTML IDs
 PASS home targets
 PASS JavaScript syntax
-PASS all application scripts unchanged versus RC3
-BLOCKED live browser: net::ERR_BLOCKED_BY_ADMINISTRATOR (file navigation)

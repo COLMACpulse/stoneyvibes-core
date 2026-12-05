@@ -26,3 +26,10 @@ Run python qa/check.py with Node. Static syntax, IDs, navigation target existenc
 - All application scripts unchanged versus RC3; static and isolated regression tests pass (see qa/results.txt).
 - Browser navigation blocked by administrator; no actual screenshot or live visual certification. Physical devices, microphone, restore, commerce and atomic import remain outstanding.
 - Deployment: extract repository at root, keep RC3 rollback. Test at existing origin before domain migration.
+
+## RC5 — Instrument mastery (first pass)
+- Prevent overlapping microphone requests and block session save/import/wipe during permission acquisition and asynchronous recorder finalization. Remove optimistic timeout-based ready status. Two recording lanes remain available sequentially.
+- Protect active edible timeline from repeated start and milestone overwrite; confirm discard of active unsaved timeline. Existing timestamp and dose fields retained.
+- Refine consumption panel, ASK prompt layout, blend panel, timer typography, journal readability and disclosure styling. No new analytics, commercial integration or storage schema changes.
+- Existing isolated regression suite passes, including updated recording guard fixtures. No browser DOM obtained during Chromium attempt; physical microphone, timer interaction, actual backup restore, full ASK/fingerprint and visual certification remain open. Import is still not atomic. No populated user export supplied.
+- Operator checks: deny microphone permission and retry; stop recording and immediately attempt save/start; verify both audio lanes sequentially; start edible timeline twice, mark each milestone twice, cancel discard, then save; verify history and reload. Review all existing RC4 acceptance checks on disposable data.

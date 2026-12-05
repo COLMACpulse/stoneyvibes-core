@@ -1,4 +1,4 @@
-# stoneyvibes-core
+# Lifted States v1.0 RC5 — Instrument Mastery
 Core logic, language, and experiments for # Lifted States
 
 **Lifted States helps experienced cannabis users feel clear, grounded, and intentional — without shame, paranoia, or bullshit.**
