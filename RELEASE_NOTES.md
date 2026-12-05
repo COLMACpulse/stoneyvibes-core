@@ -67,3 +67,6 @@ Consumption artwork now uses actual RGBA WebP alpha, with versioned asset filena
 
 ## SESSION DETAILS R01
 Read-only draft instrument hub, existing save path, optional details entry before save, custom transparent SVG icons. Terpene hints retained. Historical data semantics unchanged. Browser fixture cannot access persistent IndexedDB.
+
+## SESSION DETAILS R02
+Read-only labeled examples; prominent dual entry; shared context opens for all modes, existing edible route exposed. No schema changes. Browser fixtures pass at 320/390/1366; physical verification pending.

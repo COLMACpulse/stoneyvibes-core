@@ -2795,6 +2795,9 @@ html body #pageDetails .sessionFold>summary.sd-summary{display:grid;grid-templat
 #pageDetails .sd-preview small{font-size:11px;overflow-wrap:anywhere}#pageDetails .sd-preview .visualDisc{width:80px;height:80px;align-self:center}#pageDetails .sd-preview .fpWrap{margin:0;padding:3px}#pageDetails .sd-preview .fpGrid{grid-template-columns:1fr;gap:2px}#pageDetails .sd-axis{display:grid;gap:3px;grid-template-columns: minmax(0,1fr) 1fr;align-items:center}#pageDetails .sd-track{height:5px;background:#46503e;border-radius:5px;position:relative}#pageDetails .sd-track i{position:absolute;top:-3px;width:10px;height:10px;background:#c5a8e3;border-radius:50%;transform:translateX(-50%)}
 html body #pageSessions .sd-entry{border-color:#c2a86e;color:#f0d69e;background:#242719;font-weight:700;margin:10px 0}
 @media(max-width:600px){html body #pageDetails .sessionFold>summary.sd-summary{grid-template-columns:40px minmax(0,1fr) minmax(0,36%);gap:7px;padding:8px 20px 8px 8px}#pageDetails .sd-summary .rc11-summary-text strong{font-size:13px}#pageDetails .sd-summary .rc11-summary-text small{font-size:10px}#pageDetails .sd-axis{grid-template-columns:1fr}#pageDetails .sd-preview .visualDisc{width:64px;height:64px}}
+</style><style>
+html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax(0,1fr) 24px;align-items:center;text-align:left;gap:14px;padding:12px 18px;min-height:96px;width:100%;background:radial-gradient(ellipse at left,#394729,#1c2417 65%);border:1px solid #c9ad70;box-shadow:0 0 12px #c9ad7020;color:#ecd29b;border-radius:14px;white-space:normal}#pageSessions .sd-entry svg{width:64px;height:64px}#pageSessions .sd-entry span{display:grid;gap:4px}#pageSessions .sd-entry strong{font-size:18px;letter-spacing:.06em}#pageSessions .sd-entry small{font-size:12px;color:#c8d0b6}#pageSessions .sd-entry b{font-size:28px}#pageSessions .sd-mode-context{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border:1px solid #555b42;border-radius:10px;margin-top:10px;color:#d8c28d}#pageSessions .sd-mode-context span{color:#c6c9b7;font-size:13px}#pageSessions .sd-mode-context button[hidden]{display:none!important}#pageSessions .consumptionPanel .rc11-fold{width:100%}#pageDetails .sd-example .sd-track{background:linear-gradient(90deg,#579e82,#a38ac8,#c89962)}#pageDetails .sd-track b{position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:#f2dba5}#pageDetails .sd-example .fpCell:nth-child(2n) .fpBar.on{background:#c5a96a}#pageDetails .sd-example .fpCell:nth-child(3n) .fpBar.on{background:#a48bc9}#pageDetails .sd-preview.sd-example>small:last-child{color:#d9c28b;font-weight:600}#pageDetails .sd-summary{background:radial-gradient(ellipse at left,#26332155,transparent 75%)}
+@media(max-width:520px){html body #pageSessions .sd-entry{grid-template-columns:44px minmax(0,1fr) 15px;gap:8px;padding:10px;min-height:80px}#pageSessions .sd-entry svg{width:44px;height:44px}#pageSessions .sd-entry strong{font-size:15px}}
 </style></head>
 
 <body>
@@ -9865,5 +9868,5 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="lifted-ui.js?v=details01"></script></body>
+</script><script src="lifted-ui.js?v=details02"></script></body>
 </html>
