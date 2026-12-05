@@ -3,3 +3,4 @@ PASS 4995 allocation cases, audio decoding, edible fixture
 PASS unique HTML IDs
 PASS home targets
 PASS JavaScript syntax
+PASS empty, sparse, anonymous, baseline sleep, malformed mood, zero weight, distinct fingerprint metrics

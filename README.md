@@ -1,3 +1,6 @@
+# RC6 — Personal Intelligence Gauntlet
+See RELEASE_NOTES.md for changes and limitations.
+
 # Lifted States v1.0 RC5 — Instrument Mastery
 Core logic, language, and experiments for # Lifted States
 
