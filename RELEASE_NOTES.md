@@ -64,3 +64,6 @@ Consumption artwork refined, neutral session notes, all three mode commentary st
 
 ## New Session Review 06
 Consumption artwork now uses actual RGBA WebP alpha, with versioned asset filenames and script URL. Removed screen blending and CSS mask for these icons. Existing layout and engines unchanged. Browser fixture passed at 320, 390, 1366 px; physical deployment pending.
+
+## SESSION DETAILS R01
+Read-only draft instrument hub, existing save path, optional details entry before save, custom transparent SVG icons. Terpene hints retained. Historical data semantics unchanged. Browser fixture cannot access persistent IndexedDB.
