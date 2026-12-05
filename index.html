@@ -3744,15 +3744,6 @@ input.edibleSlider{
     tabSessions.onclick = () => scrollToPage(1);
     tabAsk.onclick = () => scrollToPage(2);
     tabAbout.onclick = () => scrollToPage(3);
-    pages.addEventListener("scroll", () => {
-      const idx = Math.round(pages.scrollLeft / pages.clientWidth);
-      if (idx === 0) setActiveTab("stash");
-      if (idx === 1) setActiveTab("sessions");
-      if (idx === 2) setActiveTab("ask");
-      if (idx === 3) setActiveTab("about");
-      if (idx === 4) setActiveTab("home");
-    });
-
     function escapeHtml(str){
       return String(str || "")
         .replaceAll("&","&amp;")

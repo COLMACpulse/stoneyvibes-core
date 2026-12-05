@@ -91,3 +91,6 @@ This repo contains:
 Built mobile-first. More coming.
 
 Current candidate: RC4 — Visual reconciliation. See RELEASE_NOTES.md.
+
+## RC7
+Ten independent instrument views; see RELEASE_NOTES.md for scope and certification limits.
