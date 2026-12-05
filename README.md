@@ -86,3 +86,5 @@ This repo contains:
 - README.md — project context
 
 Built mobile-first. More coming.
+
+Current candidate: RC4 — Visual reconciliation. See RELEASE_NOTES.md.

@@ -2949,13 +2949,13 @@ input.edibleSlider{
           <div class="divider"></div>
 
           <div class="sessionPrimaryCapture">
-            <h2 class="sessionPrimaryTitle">AUDIO NOTE (PARAMOUNT)</h2>
-            <p class="muted" style="margin:6px 0 0 0;">One-button session path: start session, talk, stop session, save.</p>
+            <h2 class="sessionPrimaryTitle">VOICE RECORDING</h2>
+            <p class="muted" style="margin:6px 0 0 0;">Record a voice note, or type your observations below.</p>
 
             <div class="row topgap">
-              <button id="recBtn" class="btn btnPrimary" type="button">▶️ Start Session</button>
+              <button id="recBtn" class="btn btnPrimary" type="button">▶ Start voice recording</button>
               <button id="pauseBtn" class="btn" type="button" disabled>Pause</button>
-              <button id="stopBtn" class="btn btnOk" type="button" disabled>■ Stop Session</button>
+              <button id="stopBtn" class="btn btnOk" type="button" disabled>■ Stop recording</button>
               <span id="statusPill" class="pill"><span class="okDot"></span><span id="statusText">Idle</span></span>
             </div>
 
@@ -2996,7 +2996,7 @@ input.edibleSlider{
 
             <div class="row topgap">
               <button id="saveSessionBtn" class="btn btnOk" type="button">Save Session</button>
-              <button id="clearSessionsBtn" class="btn btnDanger" type="button">Clear</button>
+              <button id="clearSessionsBtn" class="btn btnDanger" type="button">Delete all saved sessions</button>
             </div>
           </div>
 
@@ -3709,11 +3709,11 @@ input.edibleSlider{
         </div>
       </section>
 <section class="page" id="pageHome"><div class="lshero"><img src="assets/lifted-sigil.svg" width="120" alt=""><h2>LIFTED STATES</h2><p>PERSONAL CANNABIS OBSERVATION SYSTEM</p></div><div class="lsactions"><button data-page="1" data-target=""><b>TRACK</b><span>Record an experience</span></button><button data-page="2" data-target=""><b>TUNE</b><span>Explore your personal data</span></button><button data-page="2" data-target="askPromptBlend"><b>BLEND</b><span>Open the pairing instrument</span></button><button data-page="2" data-target="patternSleep"><b>LEARN</b><span>Review personal patterns</span></button><button data-page="1" data-target="edibleLaneFold"><b>EDIBLE</b><span>Experience timeline</span></button><button data-page="3" data-target="sessionJournal"><b>JOURNAL</b><span>Saved transcripts</span></button></div><p class="lsfoot">Private by design · Observations, not guarantees</p></section>
-    </main>      <div class="nav"><button class="tab active" id="tabHome" type="button">⌂ Home</button>
-        <button class="tab" id="tabStash" type="button">▤ Stash</button>
-        <button class="tab" id="tabSessions" type="button">◉ Session</button>
-        <button class="tab" id="tabAsk" type="button">◇ ASK</button>
-        <button class="tab" id="tabAbout" type="button">☰ More</button>
+    </main>      <div class="nav"><button class="tab active" id="tabHome" type="button"><span class="ls-nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
+        <button class="tab" id="tabStash" type="button"><span class="ls-nav-icon" aria-hidden="true">▤</span><span>Stash</span></button>
+        <button class="tab" id="tabSessions" type="button"><span class="ls-nav-icon" aria-hidden="true">◉</span><span>Session</span></button>
+        <button class="tab" id="tabAsk" type="button"><span class="ls-nav-icon" aria-hidden="true">◇</span><span>ASK</span></button>
+        <button class="tab" id="tabAbout" type="button"><span class="ls-nav-icon" aria-hidden="true">☰</span><span>More</span></button>
         
       </div>
 
@@ -6566,7 +6566,14 @@ ${cautionBits.join(" • ")}`
       await renderSessionJournal();
       closeStashDetail();
     }
-        async function importFromFile(file){
+    function validBackupIdentity(payload){
+      if (!["V1","V2"].includes(payload.version)) return false;
+      return ["stash","sessions","edibles"].every(k => {
+        const ids = payload[k].filter(x => x.id).map(x => String(x.id));
+        return new Set(ids).size === ids.length;
+      });
+    }
+    async function importFromFile(file){
       const text = await file.text();
       let payload = null;
 
@@ -6582,7 +6589,9 @@ ${cautionBits.join(" • ")}`
         return;
       }
 
-      const ok = confirm("Replace all existing records? Make a full backup first. V1 files do not contain audio.");
+      if(recordingInProgress()){alert("Stop recording first.");return;}
+      if (!validBackupIdentity(payload)){alert("Unsupported backup version or duplicate record IDs. No records changed.");return;}
+      const ok = confirm(`Replace all saved records with ${payload.stash.length} stash, ${payload.sessions.length} sessions and ${payload.edibles.length} edible records? Make a full backup first. V1 files do not contain audio.`);
       if (!ok) return;
 
       try{
@@ -6590,12 +6599,15 @@ ${cautionBits.join(" • ")}`
         alert(payload.version === "V2" ? "Full backup imported." : "Import complete. V1 does not contain audio.");
       }catch(err){
         console.error(err);
-        alert("Import failed.");
+        alert("Import failed. Records may have been partially replaced. Restore your previous full backup before continuing.");
       }
     }
 
+    function recordingInProgress(){
+      return [mediaRecorder, smellRecorder].some(r => r && r.state !== "inactive");
+    }
     async function saveSession(){
-      if (mediaRecorder && mediaRecorder.state !== "inactive"){ alert("Stop recording before saving."); return; }
+      if (recordingInProgress()){ alert("Stop both recordings before saving."); return; }
       if (!pendingAudioBlob && !confirm("Save this session without an audio recording?")) return;
 
       const stashId = sessionStashLink.value || "";
@@ -6653,6 +6665,7 @@ ${cautionBits.join(" • ")}`
       };
 
       await dbPut(session);
+      maybeStopAutoTranscript();
 
       pendingAudioBlob = null;
       preview.style.display = "none";
@@ -6710,7 +6723,11 @@ ${cautionBits.join(" • ")}`
         await renderSelectedStashDetail();
       }
     }
-    saveSessionBtn.onclick = saveSession;
+    saveSessionBtn.onclick = async () => {
+      saveSessionBtn.disabled = true;
+      try { await saveSession(); } catch(err) { console.error(err); alert("Session operation failed. Check saved history before retrying."); }
+      finally { saveSessionBtn.disabled = false; }
+    };
 
     async function renderSessions(){
       const sessions = await dbGetAll();
@@ -6810,7 +6827,8 @@ ${cautionBits.join(" • ")}`
     }
 
     clearSessionsBtn.onclick = async () => {
-      const ok = confirm("Clear ALL sessions on this device?");
+      if(recordingInProgress()){alert("Stop recording first.");return;}
+      const ok = confirm("Delete ALL saved sessions on this device? This is not a form reset.");
       if (!ok) return;
       await dbClear();
       pendingAudioBlob = null;
@@ -9227,12 +9245,13 @@ Ask me something tighter.`;
     importJsonInput.addEventListener("change", async (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
-      await importFromFile(f);
-      importJsonInput.value = "";
+      importJsonInput.disabled = true;
+      try { await importFromFile(f); } catch(err) { console.error(err); alert("Unable to read backup file."); } finally { importJsonInput.value = ""; importJsonInput.disabled = false; }
     });
 
     wipeBtn.onclick = async () => {
-      const ok = confirm("Wipe ALL local data (stash + sessions + edibles) on this device? This is irreversible.");
+      if(recordingInProgress()){alert("Stop recording first.");return;}
+      const ok = prompt("This deletes saved stash, sessions and edibles. Export a backup first. Type WIPE to continue.") === "WIPE";
       if (!ok) return;
       localStorage.removeItem(STASH_KEY);
       localStorage.removeItem(EDIBLE_KEY);
@@ -9271,7 +9290,7 @@ Ask me something tighter.`;
 
       if (!("MediaRecorder" in window)){
         iphoneFallback.style.display = "flex";
-        recBtn.textContent = "▶️ Start Session (Browser unavailable)";
+        recBtn.textContent = "▶ Start voice recording (Browser unavailable)";
         stopBtn.disabled = true;
         pauseBtn.disabled = true;
 
