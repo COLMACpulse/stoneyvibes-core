@@ -255,3 +255,11 @@ html body :is(#pageEdible,#pageJournal) .ls-section-banner.panorama02-dept{displ
  html body #pageHome .colmac-signature img{width:clamp(42px,8dvh,65px);height:clamp(42px,8dvh,65px)}
  html body #pageHome .lsfoot{padding:2px;margin:0}
 }
+
+/* PANORAMA04: department visibility is the sole layout authority. */
+@media(min-width:1024px){
+ html body .shell:not(:has(>.pages>#pageHome:not([hidden]))){grid-template-rows:minmax(0,1fr)}
+ html body .shell:not(:has(>.pages>#pageHome:not([hidden])))>.panorama02-mast{display:none}
+ html body .shell:not(:has(>.pages>#pageHome:not([hidden])))>.pages,
+ html body .shell:not(:has(>.pages>#pageHome:not([hidden])))>.nav{grid-row:1}
+}
