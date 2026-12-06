@@ -266,3 +266,26 @@ const goals=q('#pageAsk .guide-goals');if(goals){[...goals.children].forEach((b,
 const blend=q('#pageBlend .card'),zone=blend.querySelector('.askBlendZone'),preview=blend.querySelector('.rc13-preview');const layout=document.createElement('div');layout.className='studio-blend-layout';blend.prepend(layout);layout.append(preview,zone);zone.querySelector('.rc9-blend-intro svg')?.replaceWith(art('build'));const note=blend.querySelector('.unknown-principle');if(note)layout.after(note);
 const more=q('#pageAbout .card');more.querySelectorAll('.rc7-link,.home-secondary button').forEach(b=>{const t=b.textContent.toLowerCase();const k=t.includes('journal')?'journal':t.includes('patterns')?'patterns':t.includes('blend')?'blend':null;if(k){b.querySelector('.more-art')?.remove();b.prepend(art(k));}});
 })();
+
+/* Personal evidence surface: read-only, existing statistics and temporal results. */
+(()=>{
+ const page=document.getElementById('pageAsk'), surface=page.querySelector('.rc13-preview');if(!surface)return;
+ const lanes={calm:['CALM / MELLOW','calm'],focus:['FOCUSED / CLEAR','focus'],creative:['CREATIVE','creative'],fun:['SOCIAL / MELLOW','fun']};
+ let generation=0, selection='';
+ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
+ function start(title,example=false){surface.hidden=false;surface.replaceChildren(el('div',example?'ILLUSTRATIVE EXAMPLE · NOT YOUR DATA':'YOUR RECORDED OBSERVATIONS','rc13-tag'),el('h3',title));}
+ function row(name,n,total){const box=el('div','','evidence-segment-row');box.append(el('strong',name),el('p',`${n} of ${total} logged sessions · ${Math.round(100*n/total)}%`));const bar=el('div','','evidence-segments');bar.setAttribute('aria-hidden','true');if(total<=40){for(let i=0;i<total;i++)bar.append(el('i','',i<n?'recorded':''));}else{const fill=el('i','','recorded');fill.style.flex=`0 0 ${100*n/total}%`;bar.append(fill);}box.append(bar);if(total<3)box.append(el('small','Limited history'));surface.append(box);}
+ function demo(){start('HOW OFTEN WAS CALM RECORDED?',true);row('UNKNOWN 001',4,5);row('UNKNOWN 002',2,5);surface.append(el('p','Each segment represents one example session. Green means calm or mellow was recorded.'))}
+ async function refresh(){const token=++generation;try{const stats=await computePatternStats();if(token!==generation)return;const rows=stats.rows||[];const q=selection.toLowerCase();const lane=/\b(calm|chill)\b/.test(q)?'calm':/\b(focus|focused|clear)\b/.test(q)?'focus':/\b(creative|create)\b/.test(q)?'creative':/\b(social|fun|mellow)\b/.test(q)?'fun':'';
+ if(!stats.sessions.length&&!q){demo();return;}
+ if(/\bsleep\b/.test(q)){start('SLEEP · INSUFFICIENT OUTCOME EVIDENCE');surface.append(el('p','Post-session sleep outcomes are not recorded. Prior-night sleep is baseline context only.'));return;}
+ if(q&&!lane&&!/all lanes/.test(q)){start('QUESTION-SPECIFIC EVIDENCE');surface.append(el('p','See the answer above for this question. No mood-frequency comparison is inferred.'));return;}
+ const keys=lane?[lane]:Object.keys(lanes);start(lane?`HOW OFTEN WAS ${lanes[lane][0]} RECORDED?`:'YOUR RECORDED MOOD PATTERNS');
+ if(!rows.length){surface.append(el('p','No specimen-linked sessions available for comparison.'));return;}
+ for(const key of keys){if(!lane)surface.append(el('h4',lanes[key][0]));const matches=rows.filter(r=>r[key]>0).sort((a,b)=>b[key]/b.count-a[key]/a.count||b.count-a.count);if(!matches.length){surface.append(el('p','No matching tags recorded yet.'));continue;}for(const r of matches)row(r.name,r[key],r.count);}
+ surface.append(el('p','Green = matching tag recorded. Unfilled = tag not recorded, not proof of absence. Frequency is not effectiveness. Named and UNKNOWN specimens are treated equally.'));
+ }catch(e){if(token===generation){start('OBSERVATIONS UNAVAILABLE');surface.append(el('p','Unable to read your history. Reopen ASK to retry.'));}}}
+ document.addEventListener('ls-ask-question',e=>{selection=String(e.detail.question||'');refresh();});
+ document.addEventListener('ls-ask-temporal',e=>{++generation;const {period,rows}=e.detail;start(`${period} · RECORDED SESSION FREQUENCY`);const total=rows.reduce((a,r)=>a+r.count,0);if(!total)surface.append(el('p','No matching sessions recorded.'));else rows.forEach(r=>row(r.name,r.count,total));surface.append(el('p','Share of sessions recorded in this time context, not a measure of effectiveness.'));});
+ new MutationObserver(()=>{if(!page.hidden){selection='';refresh();}}).observe(page,{attributes:true,attributeFilter:['hidden']});if(!page.hidden)refresh();
+})();
