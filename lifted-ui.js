@@ -314,3 +314,16 @@ function renderMoodMatrix(host,rows,keys,lanes,sessions){
  for(const r of rows){const tr=el('tr'),td=el('td'),button=el('button',r.name||'UNKNOWN','matrix-name');button.type='button';td.append(button);tr.append(td);for(const k of keys){const n=r[k]||0;const cell=el('td',n?`${n}/${r.count}`:'—',n?'matrix-hit matrix-'+k:'matrix-empty');tr.append(cell);}tr.append(el('td',String(r.count)));body.append(tr);button.onclick=()=>{detail.replaceChildren(el('strong',r.name||'UNKNOWN'),el('p',r.count<3?'Limited history · fewer than 3 logs':'Recorded history · not a reliability estimate'));const stash=r.stashId?loadStash().find(s=>String(s.id)===String(r.stashId)):null;const photo=stash&&getStashPhoto(stash);if(photo&&/^data:image\//i.test(photo)){const img=el('img');img.src=photo;img.alt='Recorded specimen photograph';detail.append(img);}keys.forEach(k=>{const n=r[k]||0;detail.append(el('p',`${lanes[k][0]}: ${n} of ${r.count} logs (${Math.round(100*n/r.count)}%)`));});};}
  host.append(el('small','Counts are matching tags / all logged sessions. — means not recorded, not absent. Named and UNKNOWN specimens have equal standing. Frequency is not effectiveness.'));
 }
+
+/* PANORAMA02: presentation only; existing navigation and records untouched. */
+(()=>{
+ const shell=document.querySelector('.shell');
+ const mast=document.createElement('div');mast.className='panorama02-mast';
+ const img=document.createElement('img');img.src='assets/home-panorama01.webp';img.alt='LIFTED STATES — Personal Cannabis Observation System';mast.append(img);shell.prepend(mast);
+ for(const [id,title,subtitle,file] of [['pageEdible','EDIBLES','PERSONAL EXPERIENCE TIMELINE','session-edible-r06.webp'],['pageJournal','JOURNAL','PERSONAL OBSERVATION ARCHIVE','studio-journal.webp']]){
+  const page=document.getElementById(id),banner=page.querySelector('.ls-section-banner');
+  const art=document.createElement('img');art.src='assets/'+file;art.alt='';art.className='panorama02-dept-art';
+  const copy=document.createElement('div');const heading=document.createElement('h2');heading.textContent=title;const sub=document.createElement('small');sub.textContent=subtitle;copy.append(heading,sub);
+  banner.classList.add('panorama02-dept');banner.replaceChildren(art,copy);
+ }
+})();
