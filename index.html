@@ -2929,14 +2929,15 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
               <div id="stashOrderHint" class="stashOrderHint">Manual order keeps your lineup exactly where you put it.</div>
             </div>
             <div id="temporalStash" class="temporalGrid"></div>
-            <div id="stashList" class="list">
-              <div class="muted">No stash items yet.</div>
-            </div>
-
             <div class="divider"></div>
             <div id="sceCard" class="sceCard">
               <div class="sceEmpty">Stash coverage will appear here once the system has something to read.</div>
             </div>
+            <div id="stashList" class="list">
+              <div class="muted">No stash items yet.</div>
+            </div>
+
+
           </div>
         </div>
       </section>
@@ -5384,7 +5385,7 @@ ${cautionBits.join(" • ")}`
 
     function analyzeStashCoverage(stashItems, sessions){
       const items = Array.isArray(stashItems) ? stashItems : [];
-      const itemProfiles = sceBuildItemProfiles(items, sessions || []);
+      const itemProfiles = sceBuildItemProfiles(items, sessions || []).filter(p => p.sessions > 0);
       const count = itemProfiles.length;
 
       if (!count){
@@ -5452,10 +5453,10 @@ ${cautionBits.join(" • ")}`
       }
 
       const whyItMatters = [];
-      if (redundancy.length) whyItMatters.push("You are getting the same type of session over and over.");
-      if (weak.includes("lift") || weak.includes("clarity")) whyItMatters.push("You do not have a clean way to shift gears upward.");
-      if (weak.includes("heavy")) whyItMatters.push("You do not have a real downshift when you want one.");
-      if (diversity < 0.72) whyItMatters.push("Everything here pulls more or less the same way.");
+      if (redundancy.length) whyItMatters.push("Several recorded specimen profiles share a leading lane; this can coexist with a balanced aggregate.");
+      if (weak.includes("lift") || weak.includes("clarity")) whyItMatters.push("Lift or clarity has a lower modeled share.");
+      if (weak.includes("heavy")) whyItMatters.push("Heavy has a lower modeled share.");
+      if (diversity < 0.72) whyItMatters.push("Modeled lane shares are concentrated.");
 
       const unlocks = [];
       if (missing === "clarity" || missing === "lift") unlocks.push("Lets you balance instead of overcorrect.");
@@ -5491,9 +5492,9 @@ ${cautionBits.join(" • ")}`
     }
 
     function sceConfidenceLabel(conf){
-      if (conf === "strong") return "STRONG READ";
-      if (conf === "medium") return "MEDIUM READ";
-      if (conf === "early") return "EARLY READ";
+      if (conf === "strong") return "3+ LOGGED SPECIMENS";
+      if (conf === "medium") return "2 LOGGED SPECIMENS";
+      if (conf === "early") return "1 LOGGED SPECIMEN";
       return "NO READ";
     }
 
@@ -5542,7 +5543,7 @@ ${cautionBits.join(" • ")}`
       const sessions = await dbGetAll();
       const result = analyzeStashCoverage(stashItems, sessions);
 
-      if (!stashItems.length){
+      if (!result.itemProfiles.length){
         sceCard.innerHTML = `<div class="sceEmpty">Stash coverage will appear here once the system has something to read.</div>`;
         return;
       }
@@ -5551,13 +5552,13 @@ ${cautionBits.join(" • ")}`
       const weakText = result.weak.length ? result.weak.map(k => SCE_LABELS[k]).join(", ") : "Still forming";
       const missingText = result.missing ? SCE_LABELS[result.missing] : "None";
       const rangeText = sceRangeLabel(result.diversity);
-      const addBlock = result.missing ? sceLaneAddBlock(result.missing) : "";
+      const addBlock = "";
 
       sceCard.innerHTML = `
         <div class="sceTop">
           <div>
             <h2 class="sceTitle">STASH COVERAGE</h2>
-            <p class="sceSub">What your stash is built for, what it is missing, and what would round it out.</p>
+            <p class="sceSub">Relative modeled lane shares across logged specimens; not measured effects or probabilities.</p>
           </div>
           <span class="scePill">${escapeHtml(sceConfidenceLabel(result.confidence))}</span>
         </div>
@@ -5571,11 +5572,11 @@ ${cautionBits.join(" • ")}`
 
         <div class="sceMetaGrid">
           <div class="sceMetaCard">
-            <div class="sceMetaLabel">What you have</div>
+            <div class="sceMetaLabel">Higher modeled lanes</div>
             <div class="sceMetaValue"><strong>${escapeHtml(strongText)}</strong></div>
           </div>
           <div class="sceMetaCard">
-            <div class="sceMetaLabel">What you don’t really have</div>
+            <div class="sceMetaLabel">Lower modeled lanes</div>
             <div class="sceMetaValue"><strong>${escapeHtml(weakText)}</strong></div>
           </div>
           <div class="sceMetaCard">
@@ -5594,7 +5595,7 @@ ${cautionBits.join(" • ")}`
           <div class="sceBulletList">
             ${addBlock ? `<div class="sceBullet"><strong>ADD</strong><br>${addBlock}</div>` : ""}
             ${result.whyItMatters.slice(0,2).map(line => `<div class="sceBullet"><strong>WHY IT MATTERS</strong><br>${escapeHtml(line)}</div>`).join("")}
-            ${result.unlocks.slice(0,2).map(line => `<div class="sceBullet"><strong>UNLOCK</strong><br>${escapeHtml(line)}</div>`).join("")}
+            ${[].map(line => `<div class="sceBullet"><strong>UNLOCK</strong><br>${escapeHtml(line)}</div>`).join("")}
           </div>`
           : ""
         }
@@ -9897,5 +9898,5 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=1"></script><script src="lifted-ui.js?v=atlas01"></script></body>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=affinity03"></script></body>
 </html>
