@@ -2733,7 +2733,7 @@ input.edibleSlider{
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="lifted.css?v=affinity01"><style id="stash06-authority">/* STASH 06: embedded layout authority */
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="lifted.css?v=atlas01"><style id="stash06-authority">/* STASH 06: embedded layout authority */
 html body #pageStash .stash06-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"identity identity" "photo photo" "finger disc" "time time" "manage manage";gap:8px;align-items:start}
 html body #pageStash .stash06-layout .stashBody{grid-area:identity;display:grid;gap:3px;align-self:start;padding:0}
 html body #pageStash .stash06-layout .specimenName{grid-row:1;font-size:24px;color:#e8d4a0;margin:0}
@@ -2798,7 +2798,7 @@ html body #pageSessions .sd-entry{border-color:#c2a86e;color:#f0d69e;background:
 </style><style>
 html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax(0,1fr) 24px;align-items:center;text-align:left;gap:14px;padding:12px 18px;min-height:96px;width:100%;background:radial-gradient(ellipse at left,#394729,#1c2417 65%);border:1px solid #c9ad70;box-shadow:0 0 12px #c9ad7020;color:#ecd29b;border-radius:14px;white-space:normal}#pageSessions .sd-entry svg{width:64px;height:64px}#pageSessions .sd-entry span{display:grid;gap:4px}#pageSessions .sd-entry strong{font-size:18px;letter-spacing:.06em}#pageSessions .sd-entry small{font-size:12px;color:#c8d0b6}#pageSessions .sd-entry b{font-size:28px}#pageSessions .sd-mode-context{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border:1px solid #555b42;border-radius:10px;margin-top:10px;color:#d8c28d}#pageSessions .sd-mode-context span{color:#c6c9b7;font-size:13px}#pageSessions .sd-mode-context button[hidden]{display:none!important}#pageSessions .consumptionPanel .rc11-fold{width:100%}#pageDetails .sd-example .sd-track{background:linear-gradient(90deg,#579e82,#a38ac8,#c89962)}#pageDetails .sd-track b{position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:#f2dba5}#pageDetails .sd-example .fpCell:nth-child(2n) .fpBar.on{background:#c5a96a}#pageDetails .sd-example .fpCell:nth-child(3n) .fpBar.on{background:#a48bc9}#pageDetails .sd-preview.sd-example>small:last-child{color:#d9c28b;font-weight:600}#pageDetails .sd-summary{background:radial-gradient(ellipse at left,#26332155,transparent 75%)}
 @media(max-width:520px){html body #pageSessions .sd-entry{grid-template-columns:44px minmax(0,1fr) 15px;gap:8px;padding:10px;min-height:80px}#pageSessions .sd-entry svg{width:44px;height:44px}#pageSessions .sd-entry strong{font-size:15px}}
-</style></head>
+</style><style>html body #pageSessions .ns2-wave{display:grid;grid-template-columns:1fr auto;gap:8px;background:radial-gradient(ellipse at center,#14251a,#090e0b);padding:12px}html body #pageSessions .ns2-wave canvas{grid-column:1/-1;height:clamp(100px,16vw,160px);width:100%}#pageSessions .voice-clock{font-variant-numeric:tabular-nums;color:#e5c77e;font-weight:bold}#pageSessions .ns2-wave[data-state=recording]{border-color:#9bbd59;box-shadow:inset 0 0 18px #9bbd5915}#pageSessions .ns2-wave[data-state=paused]{border-color:#b49a65}</style></head>
 
 <body>
   <div class="botanicalGhost" aria-hidden="true"></div>
@@ -4066,13 +4066,13 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
       return `<div class="signalWrap">${parts.join("")}</div>`;
     }
 
-    function buildFingerprintBars(label, level){
+    function buildFingerprintBars(label, level, raw){
       const safe = Math.max(0, Math.min(5, Number(level || 0)));
       return `
         <div class="fpCell">
-          <div class="fpLabel">${escapeHtml(label)}</div>
+          <div class="fpLabel">${escapeHtml(label)} <span class="fp-number">${raw===undefined||raw===null||raw===''?'—':safe+'/'+(label==='RATING'?5:4)}</span></div>
           <div class="fpBars">
-            ${Array.from({length:5}, (_, i) => `<span class="fpBar ${i < safe ? "on" : ""}"></span>`).join("")}
+            ${Array.from({length:label==="RATING"?5:4}, (_, i) => `<span class="fpBar ${i < safe ? "on" : ""}"></span>`).join("")}
           </div>
         </div>
       `;
@@ -4087,17 +4087,17 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
       const rating = ratingToLevel(session.rate);
 
       const total = frost + density + hairs + passive + activated + rating;
-      if (total === 0) return "";
+      if (total === 0 && ![session.visualGaugeFrost,session.visualGaugeDensity,session.visualGaugeHairs,session.passiveSmellIntensity,session.activatedSmellIntensity,session.rate].some(v=>v!==undefined&&v!==null&&v!=="")) return "";
 
       return `
         <div class="fpWrap">
           <div class="fpGrid">
-            ${buildFingerprintBars("FROST", frost)}
-            ${buildFingerprintBars("DENSITY", density)}
-            ${buildFingerprintBars("HAIRS", hairs)}
-            ${buildFingerprintBars("PASSIVE", passive)}
-            ${buildFingerprintBars("ACTIVATED", activated)}
-            ${buildFingerprintBars("RATING", rating)}
+            ${buildFingerprintBars("FROST", frost, session.visualGaugeFrost)}
+            ${buildFingerprintBars("DENSITY", density, session.visualGaugeDensity)}
+            ${buildFingerprintBars("HAIRS", hairs, session.visualGaugeHairs)}
+            ${buildFingerprintBars("PASSIVE", passive, session.passiveSmellIntensity)}
+            ${buildFingerprintBars("ACTIVATED", activated, session.activatedSmellIntensity)}
+            ${buildFingerprintBars("RATING", rating, session.rate)}
           </div>
         </div>
       `;
@@ -4971,7 +4971,7 @@ ${cautionBits.join(" • ")}`
         const linked = (stats?.sessions || []).filter(s => String(s.stashId || '') === String(it.id));
         const latest = linked.slice().sort((a,b)=>Number(b.createdAt)-Number(a.createdAt)).find(s=>buildFingerprintMarkup(s));
         const row = stats?.rows.find(r=>r.stashId===String(it.id));
-        const disc = row && Object.values(row.terpeneAverages).some(v=>v>0) ? buildTerpDiscSvg(row.terpeneAverages,112) : '';
+        const disc = stats ? terpReadout(terpEvidence(linked)) : '';
         const periods = ['AM','MID-DAY','PM','NIGHT/SLEEP'];
         const counts = periods.map(p=>linked.filter(s=>temporalPeriod(s)===p).length);
         profile.innerHTML = `<div class="stash-instrument"><h4>PERSONAL FINGERPRINT</h4>${latest?buildFingerprintMarkup(latest):'<p>No recorded fingerprint</p>'}<small>${latest?'Latest recorded fingerprint':'Awaiting observations'}</small></div><div class="stash-instrument stash-disc"><h4>PERCEIVED TERPENES</h4>${disc||'<p>No recorded terpene profile</p>'}<small>Personal observations · not lab data</small></div><div class="stash-time-strip"><h4>${stats?linked.length+' LINKED SESSIONS':'HISTORY UNAVAILABLE'}</h4><div>${periods.map((p,i)=>`<span class="stash-period p${i}"><span class="stash-period-icon" aria-hidden="true">${["◒","☀","◓","☾"][i]}</span><b>${p}</b><strong>${stats?counts[i]:'—'}</strong></span>`).join('')}</div><small>Recorded session counts · not effectiveness</small></div>`;
@@ -7460,6 +7460,7 @@ const askPromptBlend = document.getElementById("askPromptBlend");
 
       const rows = Array.from(buckets.values()).filter(x => x.count > 0).map(row => ({
         ...row,
+        terpEvidence: terpEvidence(sessions.filter(s => (String(s.stashId || "") || `tag:${String(s.tag || "").trim().toUpperCase()}`) === row.key)),
         terpeneAverages: Object.fromEntries(
           Object.entries(row.terpeneTotals || {}).map(([key, total]) => [key, row.count ? (total / row.count) : 0])
         )
@@ -7573,6 +7574,26 @@ const askPromptBlend = document.getElementById("askPromptBlend");
       const end = arcPoint(cx, cy, r, startAngle);
       const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
       return `M ${start.x.toFixed(3)} ${start.y.toFixed(3)} A ${r} ${r} 0 ${largeArcFlag} 0 ${end.x.toFixed(3)} ${end.y.toFixed(3)}`;
+    }
+
+    // Read-only evidence layer; legacy ranking averages remain unchanged.
+    function terpEvidence(sessions){
+      const list=Array.isArray(sessions)?sessions:[];
+      const rows=TERPENES.map(t=>{
+        const vals=list.map(s=>String(s.terpenes?.[t.key]||'').toUpperCase()).filter(v=>['NOT_PRESENT','BACKGROUND','NOTICEABLE','DOMINANT'].includes(v));
+        const sum=vals.reduce((a,v)=>a+terpPresenceScore(v),0);
+        return {...t, recorded:vals.length, positive:vals.filter(v=>v!=='NOT_PRESENT').length, mean:vals.length?sum/vals.length:null};
+      });
+      const total=rows.reduce((a,r)=>a+(r.mean??0),0);
+      return {count:list.length, rows:rows.map(r=>({...r,share:r.mean===null||!total?null:r.mean/total*100})), total};
+    }
+    function terpReadout(e, size=112){
+      if(!e) return '<p>Observation history unavailable</p>';
+      const known=e.rows.filter(r=>r.recorded);
+      const max=Math.max(0,...known.map(r=>r.mean));
+      const leaders=known.filter(r=>max>0&&Math.abs(r.mean-max)<1e-9).map(r=>r.name);
+      const pct=v=>v===null?'—':v.toFixed(1)+'%';
+      return `<div class="terp-readout"><div class="terp-graphic">${buildTerpDiscSvg(Object.fromEntries(e.rows.map(r=>[r.key,r.mean??0])),size)}<div><b>${leaders.length?escapeHtml(leaders.join(' / ')):'No positive association recorded'}</b><small>${e.count} linked sessions · ${known.length}/6 categories recorded</small></div></div><div class="terp-values"><div class="terp-columns"><span>Association</span><span>Share</span><span>Recorded</span></div>${e.rows.map(r=>`<div class="terp-columns"><span><i style="background:rgb(${r.hue})"></i>${escapeHtml(r.name)}</span><b>${pct(r.share)}</b><span>${r.recorded?r.positive+'/'+r.recorded:'UNKNOWN'}</span></div>`).join('')}</div><details class="terp-explain"><summary>Interpret profile</summary><p>Share = category mean divided by the sum of recorded category means. Recorded = positive observations / explicit observations. Blank entries are excluded; explicit Not present scores zero. Scores: background .33, noticeable .66, dominant 1. Disc spokes show mean score, not share; ring brightness follows mean score.</p><p>Coverage and mean scores:</p>${e.rows.map(r=>`<div>${escapeHtml(r.name)}: ${r.recorded?r.mean.toFixed(2):'UNKNOWN'} · ${r.recorded}/${e.count} sessions assessed</div>`).join('')}<p>Unequal coverage can distort comparisons. ${e.count<3?'Limited history. ':''}Subjective associations, not chemical concentrations or verified identification.</p></details></div>`;
     }
 
     function buildTerpDiscSvg(terpeneAverages, size=40){
@@ -7838,12 +7859,12 @@ const askPromptBlend = document.getElementById("askPromptBlend");
         return `${stackStart}<div class="patternThumbPlaceholder">NO PHOTO YET</div>${stackEnd}`;
       }
       const stash = loadStash().find(x => String(x.id || "") === String(row.stashId || ""));
-      const visual = buildTerpDiscSvg(row?.terpeneAverages || {}, 40);
+      const visual = buildTerpDiscSvg(row.terpEvidence ? Object.fromEntries(row.terpEvidence.rows.map(r=>[r.key,r.mean??0])) : row.terpeneAverages || {}, 40);
       const stashPhoto = getStashPhoto(stash);
       const media = stashPhoto
         ? `<img class="patternThumb" src="${escapeHtml(stashPhoto)}" alt="${escapeHtml(stash.name || row.name || "Pattern stash")}" />`
         : `<div class="patternThumbPlaceholder">NO PHOTO YET</div>`;
-      return `${stackStart}${media}<div class="patternDiscBadge">${visual}</div>${stackEnd}`;
+      return `${stackStart}${media}<div class="patternDiscBadge">${visual}</div>${stackEnd}${row.terpEvidence?`<details class="terp-pattern"><summary>Perceived terpene readout</summary>${terpReadout(row.terpEvidence,84)}</details>`:""}`;
     }
 
     function renderPatternMedia(node, row){
@@ -9876,5 +9897,5 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=2"></script><script src="lifted-ui.js?v=affinity01"></script></body>
+</script><script src="affinity.js?v=1"></script><script src="lifted-ui.js?v=atlas01"></script></body>
 </html>
