@@ -2798,7 +2798,133 @@ html body #pageSessions .sd-entry{border-color:#c2a86e;color:#f0d69e;background:
 </style><style>
 html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax(0,1fr) 24px;align-items:center;text-align:left;gap:14px;padding:12px 18px;min-height:96px;width:100%;background:radial-gradient(ellipse at left,#394729,#1c2417 65%);border:1px solid #c9ad70;box-shadow:0 0 12px #c9ad7020;color:#ecd29b;border-radius:14px;white-space:normal}#pageSessions .sd-entry svg{width:64px;height:64px}#pageSessions .sd-entry span{display:grid;gap:4px}#pageSessions .sd-entry strong{font-size:18px;letter-spacing:.06em}#pageSessions .sd-entry small{font-size:12px;color:#c8d0b6}#pageSessions .sd-entry b{font-size:28px}#pageSessions .sd-mode-context{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border:1px solid #555b42;border-radius:10px;margin-top:10px;color:#d8c28d}#pageSessions .sd-mode-context span{color:#c6c9b7;font-size:13px}#pageSessions .sd-mode-context button[hidden]{display:none!important}#pageSessions .consumptionPanel .rc11-fold{width:100%}#pageDetails .sd-example .sd-track{background:linear-gradient(90deg,#579e82,#a38ac8,#c89962)}#pageDetails .sd-track b{position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:#f2dba5}#pageDetails .sd-example .fpCell:nth-child(2n) .fpBar.on{background:#c5a96a}#pageDetails .sd-example .fpCell:nth-child(3n) .fpBar.on{background:#a48bc9}#pageDetails .sd-preview.sd-example>small:last-child{color:#d9c28b;font-weight:600}#pageDetails .sd-summary{background:radial-gradient(ellipse at left,#26332155,transparent 75%)}
 @media(max-width:520px){html body #pageSessions .sd-entry{grid-template-columns:44px minmax(0,1fr) 15px;gap:8px;padding:10px;min-height:80px}#pageSessions .sd-entry svg{width:44px;height:44px}#pageSessions .sd-entry strong{font-size:15px}}
-</style><style>html body #pageSessions .ns2-wave{display:grid;grid-template-columns:1fr auto;gap:8px;background:radial-gradient(ellipse at center,#14251a,#090e0b);padding:12px}html body #pageSessions .ns2-wave canvas{grid-column:1/-1;height:clamp(100px,16vw,160px);width:100%}#pageSessions .voice-clock{font-variant-numeric:tabular-nums;color:#e5c77e;font-weight:bold}#pageSessions .ns2-wave[data-state=recording]{border-color:#9bbd59;box-shadow:inset 0 0 18px #9bbd5915}#pageSessions .ns2-wave[data-state=paused]{border-color:#b49a65}</style></head>
+</style><style>html body #pageSessions .ns2-wave{display:grid;grid-template-columns:1fr auto;gap:8px;background:radial-gradient(ellipse at center,#14251a,#090e0b);padding:12px}html body #pageSessions .ns2-wave canvas{grid-column:1/-1;height:clamp(100px,16vw,160px);width:100%}#pageSessions .voice-clock{font-variant-numeric:tabular-nums;color:#e5c77e;font-weight:bold}#pageSessions .ns2-wave[data-state=recording]{border-color:#9bbd59;box-shadow:inset 0 0 18px #9bbd5915}#pageSessions .ns2-wave[data-state=paused]{border-color:#b49a65}</style>
+<style id="ls-mobile-fix-v1">
+/* =========================================================
+   LIFTED STATES — mobile fix v1
+   Scope: max-width 699px (phones). Desktop unchanged.
+   Fixes:
+   - .shell grid collapses to single column (was 170-190px sidebar + 1fr)
+   - .nav becomes fixed bottom tab bar (was static, scrolling off)
+   - .pages gets bottom padding so content clears the fixed nav
+   - .lshero sized smaller so TRACK lands on first fold
+   ========================================================= */
+@media (max-width: 699px) {
+
+  /* 1. Kill the two-column desktop grid on phones */
+  html body .shell {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: none !important;
+    grid-template-rows: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  /* 2. Main pages column: full width, flexible height, clears the fixed nav */
+  html body .shell > .pages {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow-y: auto !important;
+  }
+
+  /* 3. Nav: fixed bottom tab bar, glassy, ~60px tall + safe area */
+  html body .nav,
+  html body .shell > .nav {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    z-index: 100 !important;
+    flex-direction: row !important;
+    justify-content: space-around !important;
+    align-items: stretch !important;
+    gap: 2px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 5px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    margin: 0 !important;
+    background: rgba(13, 18, 13, 0.92) !important;
+    backdrop-filter: blur(16px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+    border-top: 1px solid #414634 !important;
+    border-right: 0 !important;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5) !important;
+    overflow-y: visible !important;
+    min-height: 0 !important;
+  }
+
+  /* 4. Each tab: icon-over-label, equal flex, real tap target */
+  html body .nav .tab {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 54px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    padding: 4px 2px !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: #c2c6b7 !important;
+    font-size: 11px !important;
+    letter-spacing: 0.015em !important;
+  }
+  html body .nav .tab.active {
+    color: #c4f65b !important;
+    background: #26351a !important;
+    border-color: #708f36 !important;
+  }
+  html body .nav .ls-nav-icon {
+    font-size: 20px !important;
+    line-height: 1 !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  /* 5. Hero: shorter on mobile so TRACK lands above the fold */
+  html body #pageHome .lshero {
+    min-height: 160px !important;
+    padding: 14px 10px 10px !important;
+  }
+  html body #pageHome .lshero img {
+    width: 80px !important;
+    height: auto !important;
+  }
+  html body #pageHome .lshero h2 {
+    font-size: clamp(22px, 5.5vw, 30px) !important;
+    margin: 4px 0 !important;
+  }
+  html body #pageHome .lshero p {
+    font-size: 10px !important;
+  }
+
+  /* 6. Home grid proportions: give the cards more room, less to the hero */
+  html body #pageHome:not([hidden]) {
+    grid-template-rows: auto minmax(0, 1fr) auto !important;
+    padding: 8px !important;
+    gap: 8px !important;
+  }
+
+  /* 7. Hide the original header (title + sub) on mobile — redundant with
+     the LIFTED STATES title inside the hero, and it was eating ~60px */
+  html body .shell > header {
+    display: none !important;
+  }
+}
+</style>
+</head>
 
 <body>
   <div class="botanicalGhost" aria-hidden="true"></div>
@@ -3790,11 +3916,11 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
         </div>
       </section>
 <section class="page" id="pageHome"><div class="lshero"><img src="assets/render-sigil.webp" width="120" alt=""><h2>LIFTED STATES</h2><p>PERSONAL CANNABIS OBSERVATION SYSTEM</p></div><div class="lsactions"><button data-page="1" data-target=""><b>TRACK</b><span>Record an experience</span></button><button data-page="2" data-target=""><b>TUNE</b><span>Explore your personal data</span></button><button data-page="2" data-target="askPromptBlend"><b>BLEND</b><span>Open the pairing instrument</span></button><button data-page="2" data-target="patternSleep"><b>LEARN</b><span>Review personal patterns</span></button><button data-page="1" data-target="edibleLaneFold"><b>EDIBLE</b><span>Experience timeline</span></button><button data-page="3" data-target="sessionJournal"><b>JOURNAL</b><span>Saved transcripts</span></button></div><p class="lsfoot">Observation before classification · Experience before expectation</p></section>
-    </main>      <div class="nav"><button class="tab active" id="tabHome" type="button"><span class="ls-nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
-        <button class="tab" id="tabStash" type="button"><span class="ls-nav-icon" aria-hidden="true">▤</span><span>Stash</span></button>
-        <button class="tab" id="tabSessions" type="button"><span class="ls-nav-icon" aria-hidden="true">◉</span><span>Session</span></button>
-        <button class="tab" id="tabAsk" type="button"><span class="ls-nav-icon" aria-hidden="true">◇</span><span>ASK</span></button>
-        <button class="tab" id="tabAbout" type="button"><span class="ls-nav-icon" aria-hidden="true">☰</span><span>More</span></button>
+    </main>      <div class="nav" role="navigation" aria-label="Primary"><button class="tab active" id="tabHome" type="button" aria-label="Home"><span class="ls-nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
+        <button class="tab" id="tabStash" type="button" aria-label="Stash"><span class="ls-nav-icon" aria-hidden="true">▤</span><span>Stash</span></button>
+        <button class="tab" id="tabSessions" type="button" aria-label="Session"><span class="ls-nav-icon" aria-hidden="true">◉</span><span>Session</span></button>
+        <button class="tab" id="tabAsk" type="button" aria-label="Ask"><span class="ls-nav-icon" aria-hidden="true">◇</span><span>ASK</span></button>
+        <button class="tab" id="tabAbout" type="button" aria-label="More"><span class="ls-nav-icon" aria-hidden="true">☰</span><span>More</span></button>
 <button class="tab" id="tabShowcase" type="button"><span class="ls-nav-icon" aria-hidden="true"><img src="assets/session-flower-r06.webp" alt=""></span><span>ABOUT</span></button>
         
       </div>
