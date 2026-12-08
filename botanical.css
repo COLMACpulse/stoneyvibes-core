@@ -139,3 +139,9 @@ html body .page > .uda-header .uda-title {font-size:clamp(23px,3vw,36px)!importa
 html body .page > .uda-header img.uda-icon {width:auto!important;height:auto!important;max-width:76px!important;max-height:58px!important;margin:0!important;justify-self:end!important;object-fit:contain!important;}
 html body .page > .uda-header .uda-copy:after {content:"";display:block;width:min(220px,80%);height:1px;background:linear-gradient(90deg,#a69a63,transparent);margin-top:10px;}
 @media(max-width:699px){html body .page > .uda-header.uda-header{padding:12px!important;gap:10px!important;}html body .page > .uda-header img.uda-icon{max-width:52px!important;max-height:48px!important;}html body .page > .uda-header .uda-title{font-size:clamp(20px,5.5vw,28px)!important;}}
+
+/* UDA03: same compact masthead for nested ABOUT showcase */
+html body #pageShowcase .uda-header.uda-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:16px!important;padding:16px 22px!important;margin:0 0 12px!important;min-height:0!important;height:auto!important;border:1px solid #777b60!important;border-radius:10px!important;background:#151c13!important;}
+html body #pageShowcase .uda-header .uda-title{font-size:clamp(23px,3vw,36px)!important;}
+html body #pageShowcase .uda-header img.uda-icon{width:auto!important;height:auto!important;max-width:76px!important;max-height:76px!important;margin:0!important;justify-self:end!important;}
+@media(max-width:699px){html body #pageShowcase .uda-header.uda-header{padding:12px!important;gap:10px!important;}html body #pageShowcase .uda-header img.uda-icon{max-width:52px!important;max-height:58px!important;}}
