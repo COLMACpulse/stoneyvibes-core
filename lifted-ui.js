@@ -346,3 +346,5 @@ function renderMoodMatrix(host,rows,keys,lanes,sessions){
  }
 })();
 ;(()=>{const hero=document.querySelector('#pageHome .lshero');if(hero){const art=document.createElement('img');art.className='botanical-main-art';art.src='assets/botanical-hero.webp';art.alt='Engraved rooted cannabis leaf with lunar phases';hero.append(art);}})();
+
+;(()=>{const hero=document.querySelector('#pageHome .lshero');if(!hero)return;const title=document.createElement('h2');title.className='botanical-title';title.textContent='LIFTED STATES';const sub=document.createElement('p');sub.className='botanical-subtitle';sub.textContent='PERSONAL OBSERVATION JOURNAL';const rule=document.createElement('div');rule.className='botanical-rule';rule.setAttribute('aria-hidden','true');rule.textContent='◆';hero.prepend(title,sub,rule);})();
