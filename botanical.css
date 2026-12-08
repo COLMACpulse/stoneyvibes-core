@@ -1,0 +1,17 @@
+/* BOTANICAL01: visual foundation only. */
+html body{--bg:#151c13;--panel:#20281c;--panel2:#293225;--text:#eee5ce;--muted:#c5c2ae;--border:#666b50;--border2:#929477;color:var(--text);background:#151c13 url(assets/botanical-paper.webp) repeat;font-family:Georgia,'Times New Roman',serif;}
+html body .shell,html body .pages,html body .page{background:transparent!important;color:var(--text)}
+html body :is(header,.nav,.card,.card.specimenPanel,.constellation-panel,.affinity-panel,.atlas-personal,.atlas-example){background:#20281c!important;border-color:#777b60!important;box-shadow:none!important;color:#eee5ce;}
+html body :is(h1,h2,h3,h4,.title,.home-instrument-title,.ls-section-banner,.panorama02-dept h2){font-family:Georgia,'Times New Roman',serif!important;font-weight:400!important;color:#e8dfc5!important;text-shadow:none!important;}
+html body :is(button,.btn,.tab,input,select,textarea){font-family:inherit;box-shadow:none!important;text-shadow:none!important;}
+html body :is(.btn,.tab,.input,.select,input,select,textarea){border-color:#777b60!important;color:#eee5ce;}
+html body :is(.btnPrimary,.btnOk,.nav .tab.active){background:#46563d!important;color:#f4e8c9!important;border-color:#b3a575!important;}
+html body :focus-visible{outline-color:#ddb75d!important}
+html body .page .ls-section-banner,html body .page .ls-section-banner.shared-studio-banner,html body .page .ls-section-banner.ask01-banner,html body .page .ls-section-banner.panorama02-dept{background:#20281c!important;border-bottom:1px solid #777b60!important;text-shadow:none!important;justify-content:center!important;}
+html body #pageHome .lshero{background:none!important;}
+html body #pageHome .lsactions button{--glow:#929d70!important;background:#20281c!important;border:1px solid #777b60!important;box-shadow:none!important;color:#e8dfc5!important;border-radius:9px!important;}
+html body #pageHome .lsactions .home04-copy .home-instrument-title{color:#e8dfc5!important;font-family:Georgia,serif!important;text-shadow:none!important;font-weight:400!important;}
+html body #pageHome .lsactions button span{color:#ddd5bf!important;text-shadow:none!important;}
+html body .constellation-star,html body .studio-art,html body .ls-nav-icon img,html body .ls-action-icon img{filter:none!important;}
+html body .shell>.panorama02-mast{background:#131911!important;}
+@media(max-width:1023px){html body #pageHome:not([hidden]){grid-template-rows:auto auto auto auto!important;align-content:start!important;overflow-y:auto!important;height:auto!important;min-height:100%;}html body #pageHome .lshero{height:auto!important;max-height:none!important;}html body #pageHome .lshero picture{height:auto!important;width:100%;}html body #pageHome .lshero img.home05-banner{height:auto!important;width:100%!important;max-height: min(46dvh,420px)!important;object-fit:contain;}html body #pageHome .lsactions{grid-template-rows:repeat(4,minmax(86px,auto))!important;min-height:0!important;height:auto!important;}html body #pageHome .lsactions button{min-height:86px!important;}}
