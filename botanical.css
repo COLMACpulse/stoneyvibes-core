@@ -62,3 +62,20 @@ html body #pageHome .lsactions button>.home04-preview{max-height:48px!important;
 html body #pageHome .lsfoot{letter-spacing:.08em;color:#d8ceb5!important;text-align:center!important}
 @media(min-width:1024px){html body #pageHome:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;align-content:center!important;gap:16px 28px!important;padding:20px clamp(18px,3vw,48px)!important;height:100%!important;box-sizing:border-box!important}html body #pageHome .lshero{grid-column:1!important;grid-row:1!important}html body #pageHome .lsactions{grid-column:2!important;grid-row:1!important;align-self:center!important}html body #pageHome .lshero img.botanical-main-art{width:min(100%,390px)!important;max-height:43dvh!important}html body #pageHome .lsactions button{min-height:clamp(120px,23dvh,190px)!important}}
 @media(max-width:1023px){html body #pageHome:not([hidden]){grid-template-rows:auto auto auto auto!important;align-content:start!important;align-items:start!important;gap:12px!important}html body #pageHome .lshero img.botanical-main-art{width:min(90%,330px)!important;max-height:38dvh!important}html body #pageHome .lsactions{grid-template-rows:auto auto!important}}
+/* Refinement02: one native-resolution surface; transparent engraving. */
+html,html body{background:#151a12 url(assets/botanical-paper.webp?v=03) repeat 0 0/480px 480px!important;}
+html body .shell,html body .shell>.pages,html body #pageHome,html body #pageHome .lshero{background:transparent!important;box-shadow:none!important;}
+html body #pageHome .lshero img.botanical-main-art{content:url(assets/botanical-hero-clear.webp);mask-image:none!important;-webkit-mask-image:none!important;filter:none!important;max-height:48dvh!important;width:min(100%,440px)!important;}
+html body #pageHome .lsactions button{background:rgba(29,37,24,.45)!important;margin:0!important;}
+html body #pageHome .lsactions{margin:0!important;}
+html body #pageHome .lsactions button>.ls-action-icon{width:66px!important;height:66px!important;margin:0!important;}
+html body #pageHome .lsactions button>.home04-preview{height:auto!important;max-height:85px!important;overflow:visible!important;}
+html body #pageHome .home04-preview svg{width:150px!important;max-width:100%!important;height:52px!important;max-height:52px!important;flex:none!important;}
+html body #pageHome .home04-preview small{font-size:9px!important;}
+html body #pageHome .colmac-signature{padding:2px 0!important;margin:0!important;gap:6px!important;font-size:9px!important;line-height:1.2!important;align-self:end!important;}
+html body #pageHome .colmac-signature img{width:28px!important;height:28px!important;}
+html body #pageHome .colmac-signature strong{font-size:10px!important;letter-spacing:.12em!important;}
+html body #pageHome .colmac-signature span{margin:1px 0!important;}
+html body #pageHome .lsfoot{font-size:11px!important;margin:0!important;padding:0!important;align-self:end!important;}
+@media(min-width:1024px){html body #pageHome:not([hidden]){grid-template-rows:minmax(min-content,1fr) auto auto!important;align-content:stretch!important;gap:8px 24px!important;padding:12px 24px 6px!important;}html body #pageHome .lsactions button{min-height:clamp(150px,30dvh,260px)!important;}html body #pageHome .lshero{gap:5px!important;}html body .shell>.nav{background:rgba(24,32,20,.65)!important;}}
+@media(max-width:1023px){html body #pageHome:not([hidden]){grid-template-rows:auto auto 1fr auto!important;min-height:100%!important;padding:10px 12px 5px!important;gap:8px!important;}html body #pageHome .lshero img.botanical-main-art{width:min(92%,360px)!important;max-height:42dvh!important;}html body #pageHome .lsactions button>.ls-action-icon{width:46px!important;height:46px!important;}html body #pageHome .lsactions button{min-height:112px!important;}}
