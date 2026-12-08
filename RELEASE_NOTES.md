@@ -73,3 +73,6 @@ Read-only labeled examples; prominent dual entry; shared context opens for all m
 
 ## Global artwork integrity 01
 Versioned alpha assets for eight Home images and five navigation images (shared recording microphone). Existing consumption alpha assets and Session Details SVGs retained. Removed Home and navigation compositing masks. No record or engine changes. In-memory browser checks at 320/390/1366 and core, temporal and simulated ASK speech checks passed. Physical deployment pending; faint internal crop remnants may remain, and example instrument frames are retained.
+
+## AGE GATE 01
+First-open 21+ confirmation screen, remembered per device (localStorage key ls_age_ok_v1). "No" shows a short message and keeps the app closed. Added after the body tag; no app, engine or layout changes. Headless Chromium checks at 390 and 1366 px: gate shows, No message, Yes removes it, reload stays open, app identical to before, no page errors. Custom domain liftedstates.com set (CNAME). Physical device not certified.

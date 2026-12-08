@@ -2928,6 +2928,34 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
 </head>
 
 <body>
+<!-- AGE GATE 01: adults 21+ only, remembered per device -->
+<div id="lsAgeGate" role="dialog" aria-modal="true" aria-labelledby="lsAgeTitle" style="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:#090c09;color:#c9c7b9;font-family:Arial,Helvetica,sans-serif">
+  <div style="max-width:420px;width:100%;text-align:center;border:1px solid #514a37;border-radius:14px;background:#111610;padding:32px 24px">
+    <div id="lsAgeTitle" style="font-size:26px;letter-spacing:.14em;font-weight:700;color:#c79654;margin-bottom:6px">LIFTED STATES</div>
+    <div style="font-size:13px;letter-spacing:.08em;color:#919e6e;margin-bottom:22px">Personal observation &middot; Private records</div>
+    <p id="lsAgeMsg" style="font-size:16px;line-height:1.5;margin:0 0 22px">This app is for adults 21 and over. Are you 21 or older?</p>
+    <div id="lsAgeBtns" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button type="button" id="lsAgeYes" style="min-width:150px;padding:13px 18px;border-radius:10px;border:0;background:#c79654;color:#090c09;font:700 15px Arial,Helvetica,sans-serif;cursor:pointer">Yes, I'm 21+</button>
+      <button type="button" id="lsAgeNo" style="min-width:110px;padding:13px 18px;border-radius:10px;border:1px solid #514a37;background:transparent;color:#c9c7b9;font:700 15px Arial,Helvetica,sans-serif;cursor:pointer">No</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='ls_age_ok_v1', g=document.getElementById('lsAgeGate');
+  var ok=false; try{ ok=localStorage.getItem(KEY)==='1'; }catch(e){}
+  if(ok){ g.remove(); return; }
+  document.documentElement.style.overflow='hidden';
+  document.getElementById('lsAgeYes').onclick=function(){
+    try{ localStorage.setItem(KEY,'1'); }catch(e){}
+    document.documentElement.style.overflow=''; g.remove();
+  };
+  document.getElementById('lsAgeNo').onclick=function(){
+    document.getElementById('lsAgeMsg').textContent='LIFTED STATES is only for adults 21 and over. Come back when you are.';
+    document.getElementById('lsAgeBtns').style.display='none';
+  };
+})();
+</script>
   <div class="botanicalGhost" aria-hidden="true"></div>
   <div class="shell">
     <header>
