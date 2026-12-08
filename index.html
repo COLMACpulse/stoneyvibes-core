@@ -2924,7 +2924,7 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
   }
 }
 </style>
-<link rel="stylesheet" href="botanical.css?v=uda06">
+<link rel="stylesheet" href="botanical.css?v=uda07">
 </head>
 
 <body>
@@ -6074,12 +6074,12 @@ ${cautionBits.join(" • ")}`
     // Terpenes
     const terpeneBox = document.getElementById("terpeneBox");
     const TERPENES = [
-      { key:"MYRCENE", name:"Myrcene", hue:"168,112,255", hint:"Often heavy body, couchy, earthy/musky, blanket feel." },
-      { key:"CARYOPHYLLENE", name:"Caryophyllene", hue:"255,124,58", hint:"Often peppery/spicy, grounded body, steady feel." },
-      { key:"LIMONENE", name:"Limonene", hue:"255,214,74", hint:"Often citrus lift, brighter headspace." },
-      { key:"PINENE", name:"Pinene", hue:"78,214,120", hint:"Often pine/fresh air, sharper clarity." },
-      { key:"LINALOOL", name:"Linalool", hue:"124,196,255", hint:"Often floral/soft calm, smoother settle." },
-      { key:"TERPINOLENE", name:"Terpinolene", hue:"84,234,186", hint:"Often sweet/floral/herbal, airy." },
+      { key:"MYRCENE", name:"Myrcene", hue:"168,112,255", hint:"Earthy, musky or herbal; also found in hops." },
+      { key:"CARYOPHYLLENE", name:"Caryophyllene", hue:"255,124,58", hint:"Peppery or spicy; also found in black pepper." },
+      { key:"LIMONENE", name:"Limonene", hue:"255,214,74", hint:"Citrus-like; also found in citrus peel." },
+      { key:"PINENE", name:"Pinene", hue:"78,214,120", hint:"Pine-like or resinous; also found in pine needles." },
+      { key:"LINALOOL", name:"Linalool", hue:"124,196,255", hint:"Floral; also found in lavender." },
+      { key:"TERPINOLENE", name:"Terpinolene", hue:"84,234,186", hint:"Herbal, floral or pine-like; also found in some aromatic plants." },
     ];
     const PRESENCE = [
       { val:"", label:"—" },
@@ -6093,7 +6093,7 @@ ${cautionBits.join(" • ")}`
       const legend = document.createElement("div");
       legend.className = "laneLegend l4";
       legend.style.maxWidth = "420px";
-      legend.innerHTML = "<span>NP</span><span>BG</span><span>N</span><span>D</span>";
+      legend.innerHTML = "<span>—</span><span>BG</span><span>N</span><span>D</span>";
       terpeneBox.appendChild(legend);
 
       TERPENES.forEach(t => {
@@ -6118,11 +6118,13 @@ ${cautionBits.join(" • ")}`
           </div>
           <div style="display:none;">
             <input type="radio" name="terp_${t.key}" value="" checked/>
+            <input type="radio" name="terp_${t.key}" value="NOT_PRESENT"/>
             <input type="radio" name="terp_${t.key}" value="BACKGROUND"/>
             <input type="radio" name="terp_${t.key}" value="NOTICEABLE"/>
             <input type="radio" name="terp_${t.key}" value="DOMINANT"/>
           </div>
         `;
+        const absent=document.createElement('button'); absent.type='button'; absent.className='btn te-absent'; absent.textContent='Not perceived'; absent.dataset.laneBtn=''; absent.dataset.value='NOT_PRESENT'; row.append(absent);
         terpeneBox.appendChild(row);
       });
     }
@@ -6178,14 +6180,14 @@ ${cautionBits.join(" • ")}`
       buttons.forEach((btn, idx) => {
         const isNone = idx === 0 && String(btn.getAttribute("data-value") || "") === "";
         const isCurrent = String(btn.getAttribute("data-value") || "") === String(current || "");
-        const shouldBeActive = activeIndex <= 0 ? isNone : (!isNone && idx <= activeIndex);
+        const shouldBeActive = groupName.startsWith("terp_") && (current === "NOT_PRESENT" || btn.dataset.value === "NOT_PRESENT") ? isCurrent : activeIndex <= 0 ? isNone : (!isNone && idx <= activeIndex);
         btn.classList.toggle("active", shouldBeActive);
         btn.classList.toggle("current", isCurrent);
         btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
       });
       const valueEl = wrap.querySelector("[data-lane-value]");
       if (valueEl){
-        valueEl.textContent = laneDisplayLabel(current);
+        valueEl.textContent = groupName.startsWith("terp_") ? (current === "NOT_PRESENT" ? "Not perceived" : !current ? "Unrecorded" : laneDisplayLabel(current)) : laneDisplayLabel(current);
         valueEl.classList.toggle('live', Boolean(current));
         valueEl.style.setProperty('--lane-hue', hue);
       }
@@ -10025,5 +10027,5 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda05"></script></body>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda07"></script></body>
 </html>

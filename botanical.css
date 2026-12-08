@@ -158,3 +158,6 @@ html body #pageShowcase .uda-header img.uda-icon{width:auto!important;height:aut
  html body #pageStash .terp-graphic>div{min-width:0;flex:1 1 110px;overflow-wrap:break-word}
  html body #pageStash .terp-readout{box-sizing:border-box;max-width:100%}
 }
+
+/* UDA07: existing botanical visual language */
+.te-panel h2{display:flex;align-items:center;gap:10px}.te-panel h2 img{width:48px;height:48px;object-fit:contain}.te-fold{margin:10px 0;padding:12px;border:1px solid #59634b;border-radius:12px;background:#202822}.te-fold summary{color:#c79654;cursor:pointer;font-weight:600}.te-guide,.te-row,.te-compare{padding:10px 0;border-bottom:1px solid #ffffff18}.te-guide strong{padding-left:8px}.te-guide p{margin:5px 0}.te-row{display:grid;grid-template-columns:1fr auto;gap:5px}.te-row small{color:#c4c4b5}.te-bar{grid-column:1/-1;display:flex;height:12px;border-radius:5px;overflow:hidden;background:#111b16}.te-bar span{flex-basis:0}.te-compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;font-size:.85rem;overflow-wrap:anywhere}.te-absent{margin-top:8px;font-size:.8rem}.te-absent.current{border-color:#c79654;color:#e3c38e}.te-panel p{line-height:1.5}
