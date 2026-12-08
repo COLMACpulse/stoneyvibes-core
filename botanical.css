@@ -103,3 +103,21 @@ html body .fpCell:nth-child(3n+1) .fpBar.on{background-color:var(--pigment-gold)
 html body .fpCell:nth-child(3n+2) .fpBar.on{background-color:var(--pigment-berry)!important;}
 html body :is(.home04-preview,.rc13-graph,.atlas-demo-sky,.ask-authority-radar) svg text{fill:var(--pigment-salt);}
 html body :is(.home04-preview,.rc13-graph,.atlas-demo-sky,.ask-authority-radar) svg [stroke="#ffffff40"],html body :is(.home04-preview,.rc13-graph,.atlas-demo-sky,.ask-authority-radar) svg [stroke="#ffffff30"]{stroke:var(--pigment-grid);}
+/* Engraved visual authority: compact horizontal masthead and live instrument cards. */
+html body #pageHome:not([hidden]){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(min-content,1fr) auto auto!important;align-content:stretch!important;gap:12px!important;padding:12px 20px 6px!important;}
+html body #pageHome .lshero{grid-column:1!important;grid-row:1!important;display:flex!important;flex-direction:row!important;justify-content:center!important;gap:clamp(12px,3vw,48px)!important;}
+html body #pageHome .engraved-heading{min-width:0;flex:0 1 auto;}
+html body #pageHome .lshero img.botanical-main-art{width:clamp(95px,17vw,220px)!important;max-height:25dvh!important;margin:0!important;content:url(assets/botanical-hero-clear.webp?v=engraved01)!important;}
+html body #pageHome .lshero h2.botanical-title{font-size:clamp(22px,4.2vw,60px)!important;}
+html body #pageHome .lsactions{grid-column:1!important;grid-row:2!important;max-width:none!important;align-self:stretch!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;}
+html body #pageHome .lsactions button{display:grid!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.1fr) minmax(0,.85fr)!important;gap:10px!important;min-height:125px!important;padding:12px!important;border-color:var(--pigment)!important;background:repeating-linear-gradient(135deg,transparent 0 4px,#e8dfc508 4px 5px),linear-gradient(135deg,var(--wash),transparent),#151c13!important;}
+html body #pageHome .lsactions button>.ls-action-icon{width:100%!important;height:clamp(54px,10vw,140px)!important;}
+html body #pageHome .lsactions button>.ls-action-icon img{width:100%!important;height:100%!important;filter:none!important;object-fit:contain!important;}
+html body #pageHome .lsactions button>.home04-copy{align-items:start!important;text-align:left!important;border-left:1px solid var(--pigment);padding-left:10px!important;min-width:0;}
+html body #pageHome .lsactions .home04-copy .home-instrument-title{font-size:clamp(18px,2.4vw,32px)!important;text-align:left!important;}
+html body #pageHome .lsactions .home04-copy>span:not(.home-instrument-title){font-size:clamp(12px,1.3vw,17px)!important;text-align:left!important;}
+html body #pageHome .lsactions button>.home04-preview{border-left:1px solid var(--pigment)!important;padding-left:8px!important;max-height:none!important;min-width:0;}
+html body #pageHome .home04-preview svg{height:clamp(38px,6vw,80px)!important;max-height:none!important;}
+html body #pageHome .lsfoot{grid-row:3!important;grid-column:1!important;}html body #pageHome .colmac-signature{grid-row:4!important;grid-column:1!important;}
+html body .nav .ls-nav-icon img{width:100%!important;height:100%!important;object-fit:contain!important;}
+@media(max-width:699px){html body #pageHome:not([hidden]){grid-template-rows:auto auto auto auto!important;padding:10px!important;}html body #pageHome .lsactions{grid-template-columns:1fr!important;grid-template-rows:repeat(4,auto)!important;}html body #pageHome .lsactions button{min-height:100px!important;gap:6px!important;padding:8px!important;}html body #pageHome .lshero h2.botanical-title{font-size:clamp(19px,5.5vw,30px)!important;}html body #pageHome .lshero p.botanical-subtitle{font-size:8px!important;}html body #pageHome .lshero img.botanical-main-art{width:90px!important;}html body #pageHome .lsactions button>.ls-action-icon{height:70px!important;}}
