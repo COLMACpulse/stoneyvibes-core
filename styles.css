@@ -24,27 +24,27 @@
   --line-strong: rgba(236,237,239,0.28);
 
   /* ---- Accent: a warm, dignified amber. Not weed green. ---- */
-  --accent: #d6a55c;
-  --accent-2: #e8b970;
+  --accent: #c79654;
+  --accent-2: #c79654;
   --accent-soft: rgba(214,165,92,0.14);
   --accent-line: rgba(214,165,92,0.40);
 
   /* ---- Semantic ---- */
-  --ok: #7fd9a4;
+  --ok: #919e6e;
   --ok-soft: rgba(127,217,164,0.12);
-  --warn: #e9c46a;
-  --danger: #e26a6a;
+  --warn: #c79654;
+  --danger: #c79654;
   --danger-soft: rgba(226,106,106,0.12);
 
   /* ---- Effect-tag colors (used in chips) ---- */
-  --eff-calm: #7fd9a4;
-  --eff-clear: #9ec8ff;
-  --eff-creative: #d6a55c;
-  --eff-focus: #c5a3ff;
-  --eff-social: #f5a07a;
-  --eff-sleepy: #8ea4c8;
-  --eff-heavy: #b58a6a;
-  --eff-anxious: #e26a6a;
+  --eff-calm: #919e6e;
+  --eff-clear: #85a19c;
+  --eff-creative: #c79654;
+  --eff-focus: #a87a96;
+  --eff-social: #c79654;
+  --eff-sleepy: #85a19c;
+  --eff-heavy: #c79654;
+  --eff-anxious: #c79654;
   --eff-foggy: #9aa4ad;
 
   /* ---- Geometry ---- */
