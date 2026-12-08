@@ -76,3 +76,8 @@ Versioned alpha assets for eight Home images and five navigation images (shared 
 
 ## AGE GATE 01
 First-open 21+ confirmation screen, remembered per device (localStorage key ls_age_ok_v1). "No" shows a short message and keeps the app closed. Added after the body tag; no app, engine or layout changes. Headless Chromium checks at 390 and 1366 px: gate shows, No message, Yes removes it, reload stays open, app identical to before, no page errors. Custom domain liftedstates.com set (CNAME). Physical device not certified.
+
+## LANDING 01
+- New front door at / (index.html): what it is, four instruments, screens, privacy, install steps. Same botanical style as the app.
+- App moved to app.html, unchanged. Manifest start_url and the terpenes back link point to app.html.
+- Landing uses the same 21+ gate and key, so passing it once covers both.

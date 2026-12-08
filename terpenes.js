@@ -166,7 +166,7 @@
   // nav
   if (backBtn) {
     backBtn.onclick = () => {
-      window.location.href = "./index.html";
+      window.location.href = "./app.html";
     };
   }
 

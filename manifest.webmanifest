@@ -2,7 +2,7 @@
   "name": "Lifted States",
   "short_name": "Lifted",
   "description": "A private cannabis observation instrument. Local-only.",
-  "start_url": ".",
+  "start_url": "app.html",
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
