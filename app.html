@@ -2995,6 +2995,17 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
                 <option value="SAMPLED">SAMPLED / ARCHIVE</option>
               </select>
             </label>
+
+            <label class="field">
+              <span class="label">Type (optional)</span>
+              <select id="stashType" class="select">
+                <option value="">NOT SET</option>
+                <option value="INDICA">INDICA</option>
+                <option value="SATIVA">SATIVA</option>
+                <option value="HYBRID">HYBRID</option>
+                <option value="UNKNOWN">UNKNOWN</option>
+              </select>
+            </label>
           </div>
 
           <div class="row topgap">
@@ -4524,6 +4535,9 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
     const stashName = document.getElementById("stashName");
     const stashCategory = document.getElementById("stashCategory");
     const stashStatus = document.getElementById("stashStatus");
+    const stashType = document.getElementById("stashType");
+    const STASH_TYPES = ["INDICA","SATIVA","HYBRID","UNKNOWN"];
+    function normalizeStashType(v){ const t = String(v || "").trim().toUpperCase(); return STASH_TYPES.includes(t) ? t : ""; }
     const stashNotes = document.getElementById("stashNotes");
     const addStashBtn = document.getElementById("addStashBtn");
     const clearStashBtn = document.getElementById("clearStashBtn");
@@ -4786,7 +4800,7 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
               <div class="detailHeroText">
                 <p class="detailHeroKicker">Specimen record</p>
                 <h3 class="detailHeroName">${escapeHtml(stash.name || "Unnamed")}</h3>
-                <p class="detailHeroSub">${escapeHtml(stash.category || "FLOWER")}${stash.notes ? " — " + escapeHtml(stash.notes) : ""}</p>
+                <p class="detailHeroSub">${escapeHtml(stash.category || "FLOWER")}${normalizeStashType(stash.classification) ? " · " + normalizeStashType(stash.classification) : ""}${stash.notes ? " — " + escapeHtml(stash.notes) : ""}</p>
               </div>
               <div class="miniTags" style="justify-content:flex-end;">
                 ${categoryBadge(stash)}
@@ -4805,6 +4819,12 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
 
             <div class="row topgap" style="gap:8px; flex-wrap:wrap;">
               <button id="stashDetailToggleStatusBtn" class="btn btnTiny ${stash.status === "CURRENT" ? "statusCurrent" : "statusSampled"}" type="button">${stash.status === "CURRENT" ? "Move to sampled / archive" : "Move to current stash"}</button>
+              <label class="field" style="min-width:160px; margin:0;">
+                <span class="label">Type</span>
+                <select id="stashDetailTypeSelect" class="select">
+                  ${["", ...STASH_TYPES].map(t => `<option value="${t}" ${normalizeStashType(stash.classification) === t ? "selected" : ""}>${t || "NOT SET"}</option>`).join("")}
+                </select>
+              </label>
             </div>
 
             <div class="topgap">
@@ -4930,6 +4950,18 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
 
       if (stashDetailRemovePhotoBtn){
         stashDetailRemovePhotoBtn.onclick = () => updateStashPhotoById(stash.id, "");
+      }
+
+      const stashDetailTypeSelect = stashDetailBody.querySelector("#stashDetailTypeSelect");
+      if (stashDetailTypeSelect){
+        stashDetailTypeSelect.onchange = async () => {
+          const items = loadStash();
+          const target = items.find(x => x.id === stash.id);
+          if (!target) return;
+          const t = normalizeStashType(stashDetailTypeSelect.value);
+          if (t) target.classification = t; else delete target.classification;
+          if (await saveStash(items)) renderSelectedStashDetail();
+        };
       }
 
       const stashDetailToggleStatusBtn = stashDetailBody.querySelector("#stashDetailToggleStatusBtn");
@@ -5320,6 +5352,7 @@ ${cautionBits.join(" • ")}`
         id: uid("stash"),
         name,
         category: stashCategory.value,
+        ...(normalizeStashType(stashType.value) ? { classification: normalizeStashType(stashType.value) } : {}),
         status: normalizeStashStatus(stashStatus.value),
         sortOrder: sectionCount,
         notes: (stashNotes.value||"").trim(),
@@ -5335,6 +5368,7 @@ ${cautionBits.join(" • ")}`
       }
       stashName.value = "";
       stashStatus.value = "CURRENT";
+      stashType.value = "";
       stashNotes.value = "";
       stashVisualSet = new Set();
       stashVisualOther.value = "";
@@ -6775,6 +6809,7 @@ ${cautionBits.join(" • ")}`
         id: String(raw.id || uid("stash")),
         name: String(raw.name || `IMPORTED ${fallbackIndex + 1}`),
         category: String(raw.category || "FLOWER"),
+        ...(normalizeStashType(raw.classification) ? { classification: normalizeStashType(raw.classification) } : {}),
         status: normalizeStashStatus(raw.status || "CURRENT"),
         sortOrder: Number.isFinite(Number(raw.sortOrder)) ? Number(raw.sortOrder) : fallbackIndex,
         notes: String(raw.notes || ""),
