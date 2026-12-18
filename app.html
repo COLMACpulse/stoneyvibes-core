@@ -10349,12 +10349,12 @@ function forceRenderFingerprint(elId, blend){
       var profile = (h.profile.lean||'').toLowerCase() + '-leaning';
       if (h.profile.terps && h.profile.terps.length) profile += ' · ' + h.profile.terps.slice(0,2).join(', ');
       var seed = buildSeed(h);
-      return '<div class="harvestCard" data-idx="'+realIdx+'">'+
+      return '<div class="harvestCard" data-idx="'+realIdx+'" onclick="window.LS_REPORT&&LS_REPORT.open('+realIdx+')">'+
              '<div class="harvestCard__name">'+escapeHtml(h.name)+'</div>'+
              '<div class="harvestCard__profile">'+escapeHtml(profile)+'</div>'+
              '<div class="harvestCard__profile">'+escapeHtml((h.profile.smells||[]).slice(0,3).join(' · '))+'</div>'+
-             '<div class="harvestCard__date">'+dt+' · '+h.sessionCount+' sessions</div>'+
-             '<div class="seedBlock">'+escapeHtml(seed)+'<div class="seedBtn" onclick="LS_BUSH.copySeed(this,\''+escapeAttr(seed)+'\')">COPY SEED</div></div>'+
+             '<div class="harvestCard__date">'+dt+' · '+h.sessionCount+' sessions · <span class="harvestCard__open">tap to open report →</span></div>'+
+             '<div class="seedBlock" onclick="event.stopPropagation()">'+escapeHtml(seed)+'<div class="seedBtn" onclick="event.stopPropagation();LS_BUSH.copySeed(this,\''+escapeAttr(seed)+'\')">COPY SEED</div></div>'+
              '</div>';
     }).join('');
   }
@@ -10506,6 +10506,354 @@ function forceRenderFingerprint(elId, blend){
 })();
 </script>
 
+<style id="ls-report-styles">
+/* Signature Report overlay */
+#lsReportOverlay{position:fixed;inset:0;z-index:2147483100;background:rgba(10,13,10,0.92);overflow-y:auto;padding:40px 16px;animation:lsRepIn .3s ease-out}
+@keyframes lsRepIn{from{opacity:0}to{opacity:1}}
+.lsRep{max-width:720px;margin:0 auto;background:#121611 url(assets/botanical-paper.webp?v=03) repeat 0 0/480px 480px;border:1px solid #414634;border-radius:14px;overflow:hidden;color:#e8dfc9;font-family:ui-serif,Georgia,serif;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+.lsRep__close{position:absolute;top:14px;right:14px;background:rgba(0,0,0,0.4);border:0.5px solid #4a5033;color:#c5a93a;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:3}
+.lsRep__close:hover{background:rgba(214,190,133,0.2)}
+.lsRep__hdr{padding:32px 28px 20px;border-bottom:0.5px solid rgba(74,80,51,0.5);text-align:center;background:linear-gradient(180deg,rgba(74,95,58,0.12) 0%,transparent 100%)}
+.lsRep__kicker{font-size:10px;letter-spacing:0.32em;color:#c5a93a;margin-bottom:10px}
+.lsRep__name{font-size:30px;color:#f3d9a0;margin:0 0 6px;letter-spacing:0.04em;font-weight:500;font-family:Georgia,serif}
+.lsRep__sub{font-size:11px;letter-spacing:0.18em;color:#8a8f7e;font-style:italic}
+.lsRep__body{padding:26px 28px 32px;display:flex;flex-direction:column;gap:28px}
+.lsRep__sec{position:relative}
+.lsRep__sec-kicker{font-size:9px;letter-spacing:0.28em;color:#d6be85;margin-bottom:12px;padding-bottom:6px;border-bottom:0.5px dashed rgba(214,190,133,0.3)}
+.lsRep__class{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.lsRep__classBar{text-align:center}
+.lsRep__classBarLabel{font-size:9px;letter-spacing:0.22em;color:#8a8f7e;margin-bottom:4px}
+.lsRep__classBarMeter{height:6px;background:#2a2e21;border-radius:3px;overflow:hidden;margin-bottom:4px}
+.lsRep__classBarFill{height:100%;background:#c5a93a;transition:width 0.6s ease-out}
+.lsRep__classBarVal{font-size:11px;color:#c2c6b7;font-style:italic}
+.lsRep__classBar.dominant .lsRep__classBarFill{background:#e8c547}
+.lsRep__classBar.dominant .lsRep__classBarLabel{color:#e8c547}
+.lsRep__lean{margin-top:14px;padding:12px 14px;background:rgba(214,190,133,0.06);border:0.5px solid rgba(214,190,133,0.3);border-radius:6px;text-align:center}
+.lsRep__leanLabel{font-size:9px;letter-spacing:0.22em;color:#8a8f7e;margin-bottom:4px}
+.lsRep__leanVal{font-size:18px;color:#f3d9a0;font-style:italic;letter-spacing:0.04em}
+.lsRep__meter{display:grid;grid-template-columns:90px 1fr 40px;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;color:#c2c6b7}
+.lsRep__meterLabel{font-size:10px;letter-spacing:0.14em;color:#8a8f7e;text-transform:uppercase}
+.lsRep__meterBar{height:4px;background:#2a2e21;border-radius:2px;overflow:hidden}
+.lsRep__meterFill{height:100%;background:#6d8450}
+.lsRep__meterVal{font-size:10px;color:#8a8f7e;text-align:right;font-style:italic}
+.lsRep__tagRow{display:flex;flex-wrap:wrap;gap:6px}
+.lsRep__tag{display:inline-block;padding:3px 10px;font-size:10px;letter-spacing:0.14em;color:#c5a93a;border:0.5px solid rgba(197,169,58,0.4);border-radius:999px;font-family:Georgia,serif}
+.lsRep__patterns{display:flex;flex-direction:column;gap:12px}
+.lsRep__pattern{padding:12px 14px;background:rgba(74,95,58,0.1);border:0.5px solid rgba(74,95,58,0.3);border-radius:6px;font-size:12px;line-height:1.5;color:#c2c6b7;font-family:Georgia,serif;font-style:italic}
+.lsRep__patternMeta{display:flex;justify-content:space-between;font-size:9px;letter-spacing:0.18em;color:#8a8f7e;font-style:normal;margin-bottom:6px}
+.lsRep__seed{padding:14px;background:rgba(0,0,0,0.3);border:0.5px solid rgba(214,190,133,0.3);border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#d6be85;word-break:break-all;line-height:1.5;text-align:center;letter-spacing:0.02em}
+.lsRep__seedBtn{display:inline-block;margin-top:10px;padding:6px 14px;background:rgba(214,190,133,0.14);color:#d6be85;border:0.5px solid rgba(214,190,133,0.4);border-radius:3px;cursor:pointer;font-size:9px;letter-spacing:0.22em;font-family:Georgia,serif}
+.lsRep__seedBtn:hover{background:rgba(214,190,133,0.25)}
+.lsRep__locked{position:relative;padding:18px 20px;background:rgba(214,190,133,0.04);border:0.5px dashed rgba(214,190,133,0.5);border-radius:6px;text-align:center;color:#8a8f7e;font-style:italic;font-size:12px;line-height:1.6}
+.lsRep__lockedBadge{display:inline-block;padding:3px 10px;background:rgba(214,190,133,0.12);color:#d6be85;border-radius:3px;font-size:9px;letter-spacing:0.22em;margin-bottom:10px;font-style:normal}
+.lsRep__gate{margin-top:14px;padding:22px 20px;background:rgba(214,190,133,0.08);border:1px solid rgba(214,190,133,0.4);border-radius:8px;text-align:center}
+.lsRep__gateKicker{font-size:10px;letter-spacing:0.28em;color:#d6be85;margin-bottom:8px}
+.lsRep__gateTitle{font-size:18px;color:#f3d9a0;margin:0 0 6px;font-weight:400;font-family:Georgia,serif;letter-spacing:0.04em}
+.lsRep__gateBody{font-size:12px;color:#b5b9a6;margin-bottom:14px;line-height:1.55;font-style:italic;font-family:Georgia,serif}
+.lsRep__gateBtn{background:#c5a93a;color:#141811;border:0;padding:10px 20px;border-radius:4px;cursor:pointer;font-size:10px;letter-spacing:0.22em;font-weight:600;font-family:Georgia,serif}
+.lsRep__gateBtn:hover{background:#e8c547}
+.lsRep__gatePrice{display:block;margin-top:8px;font-size:9px;letter-spacing:0.18em;color:#8a8f7e;font-style:italic;font-family:Georgia,serif}
+.lsRep__blur{filter:blur(4px);opacity:0.5;pointer-events:none;user-select:none}
+@media (max-width:620px){
+  .lsRep__hdr{padding:26px 20px 16px}
+  .lsRep__name{font-size:24px}
+  .lsRep__body{padding:20px 20px 24px;gap:22px}
+  .lsRep__meter{grid-template-columns:70px 1fr 36px;gap:8px;font-size:11px}
+  .lsRep__class{grid-template-columns:1fr;gap:8px}
+}
+/* tappable harvest */
+.harvestCard__open{color:#c5a93a;letter-spacing:0.14em;font-family:ui-serif,Georgia,serif;text-transform:none;font-style:italic}
+/* banner tier toggle */
+.lsDemoTier{display:inline-flex;align-items:center;gap:4px;font-size:9px;letter-spacing:0.14em;color:#b5915a}
+.lsDemoTier button{background:transparent;color:#b5915a;border:0.5px solid rgba(240,180,90,0.3);padding:3px 7px;border-radius:3px;cursor:pointer;font-size:9px;letter-spacing:0.18em;font-family:Georgia,serif}
+.lsDemoTier button.on{background:#f0b45a;color:#2a1a0a;border-color:#f0b45a}
+</style>
+
+<script id="ls-report-script">
+/* Lifted States — Signature Report overlay */
+(function LS_REPORT(){
+  'use strict';
+  var HARVESTS_KEY = 'sv_harvests_v1';
+  var PRO_KEY = 'sv_pro_v1';
+  var DB_NAME = 'stoneyvibes_db_v1';
+  var DB_VERSION = 2;
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function pct(n){ return Math.round(n*100) + '%'; }
+  function isPro(){ return localStorage.getItem(PRO_KEY) === '1'; }
+
+  function openDB(){
+    return new Promise(function(res, rej){
+      var r = indexedDB.open(DB_NAME, DB_VERSION);
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error); };
+    });
+  }
+  function dbGetAllSessions(){
+    return openDB().then(function(db){
+      return new Promise(function(res, rej){
+        var tx = db.transaction('sessions','readonly');
+        var req = tx.objectStore('sessions').getAll();
+        req.onsuccess = function(){ res(req.result || []); };
+        req.onerror = function(){ rej(req.error); };
+      });
+    });
+  }
+  function loadHarvests(){ try { return JSON.parse(localStorage.getItem(HARVESTS_KEY)||'[]'); } catch(e){ return []; } }
+  function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
+
+  function classify(sessions, stash){
+    var byId = new Map(stash.map(function(s){ return [s.id, s]; }));
+    var counts = {INDICA:0, SATIVA:0, HYBRID:0, UNKNOWN:0};
+    sessions.forEach(function(s){
+      var it = byId.get(s.stashId);
+      var c = it && it.classification;
+      if (c === 'INDICA' || c === 'SATIVA' || c === 'HYBRID') counts[c]++;
+      else counts.UNKNOWN++;
+    });
+    var total = counts.INDICA + counts.SATIVA + counts.HYBRID;
+    var dominant = 'UNKNOWN';
+    if (total > 0){
+      dominant = 'INDICA';
+      if (counts.SATIVA > counts[dominant]) dominant = 'SATIVA';
+      if (counts.HYBRID > counts[dominant]) dominant = 'HYBRID';
+    }
+    var leanConf = total > 0 ? counts[dominant] / total : 0;
+    return { counts: counts, total: total, dominant: dominant, leanConf: leanConf };
+  }
+
+  function moodProfile(sessions){
+    var counts = {};
+    sessions.forEach(function(s){ (s.mood || []).forEach(function(m){ counts[m] = (counts[m]||0)+1; }); });
+    var total = Object.values(counts).reduce(function(a,b){ return a+b; }, 0);
+    return Object.keys(counts).map(function(k){
+      return { label: k, count: counts[k], share: total ? counts[k]/total : 0 };
+    }).sort(function(a,b){ return b.count - a.count; });
+  }
+
+  function smellProfile(sessions){
+    var counts = {};
+    sessions.forEach(function(s){ (s.smell || []).forEach(function(m){ counts[m] = (counts[m]||0)+1; }); });
+    return Object.keys(counts).map(function(k){ return { label: k.toLowerCase(), count: counts[k] }; })
+      .sort(function(a,b){ return b.count - a.count; });
+  }
+
+  function timeProfile(sessions){
+    var buckets = {morning:0, afternoon:0, evening:0, night:0};
+    sessions.forEach(function(s){
+      var h = new Date(Number(s.createdAt)||0).getHours();
+      if (h < 6 || h >= 22) buckets.night++;
+      else if (h < 12) buckets.morning++;
+      else if (h < 17) buckets.afternoon++;
+      else buckets.evening++;
+    });
+    var total = buckets.morning + buckets.afternoon + buckets.evening + buckets.night;
+    var order = ['morning','afternoon','evening','night'];
+    var dominant = order.slice().sort(function(a,b){ return buckets[b]-buckets[a]; })[0];
+    return { buckets: buckets, total: total, dominant: dominant, order: order };
+  }
+
+  function definingSessions(sessions, limit){
+    return sessions.slice().sort(function(a,b){
+      var ra = Number(a.rate||0), rb = Number(b.rate||0);
+      if (rb !== ra) return rb - ra;
+      return Number(b.createdAt||0) - Number(a.createdAt||0);
+    }).slice(0, limit||3);
+  }
+
+  function buildSeedText(h){
+    var slug = String(h.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    var lean = (h.profile.lean||'UNKNOWN').toLowerCase();
+    var terps = (h.profile.terps||[]).slice(0,3).map(function(t){ return t.slice(0,3); }).join('-') || 'none';
+    var smells = (h.profile.smells||[]).slice(0,2).join('-') || 'none';
+    var time = h.profile.time || 'any';
+    return slug+' :: '+lean+' :: '+terps+' :: '+smells+' :: '+time;
+  }
+
+  function renderClassificationBlock(cls){
+    var order = ['INDICA','SATIVA','HYBRID'];
+    var maxCount = Math.max.apply(null, order.map(function(k){ return cls.counts[k]; }));
+    var bars = order.map(function(k){
+      var share = cls.total ? cls.counts[k]/cls.total : 0;
+      var dom = (k === cls.dominant && cls.total > 0);
+      return '<div class="lsRep__classBar'+(dom?' dominant':'')+'">'+
+        '<div class="lsRep__classBarLabel">'+k+'</div>'+
+        '<div class="lsRep__classBarMeter"><div class="lsRep__classBarFill" style="width:'+pct(share)+'"></div></div>'+
+        '<div class="lsRep__classBarVal">'+cls.counts[k]+' session'+(cls.counts[k]===1?'':'s')+'</div>'+
+      '</div>';
+    }).join('');
+    var leanHtml = '';
+    if (cls.total > 0){
+      leanHtml = '<div class="lsRep__lean">'+
+        '<div class="lsRep__leanLabel">DOMINANT LEAN</div>'+
+        '<div class="lsRep__leanVal">'+cls.dominant.toLowerCase()+'-leaning · '+pct(cls.leanConf)+' confidence</div>'+
+        '</div>';
+    }
+    return '<div class="lsRep__sec">'+
+      '<div class="lsRep__sec-kicker">CLASSIFICATION · '+cls.total+' CLASSIFIED OF '+(cls.total + cls.counts.UNKNOWN)+'</div>'+
+      '<div class="lsRep__class">'+bars+'</div>'+
+      leanHtml+
+    '</div>';
+  }
+
+  function renderMoodBlock(mood){
+    var top = mood.slice(0,5);
+    var maxShare = top.length ? top[0].share : 1;
+    return '<div class="lsRep__sec">'+
+      '<div class="lsRep__sec-kicker">MOOD SIGNATURE</div>'+
+      top.map(function(m){
+        return '<div class="lsRep__meter">'+
+          '<span class="lsRep__meterLabel">'+esc(m.label)+'</span>'+
+          '<div class="lsRep__meterBar"><div class="lsRep__meterFill" style="width:'+pct(m.share/maxShare)+'"></div></div>'+
+          '<span class="lsRep__meterVal">'+m.count+'</span>'+
+        '</div>';
+      }).join('')+
+    '</div>';
+  }
+
+  function renderSmellBlock(smell){
+    if (!smell.length) return '';
+    return '<div class="lsRep__sec">'+
+      '<div class="lsRep__sec-kicker">AROMATIC PROFILE</div>'+
+      '<div class="lsRep__tagRow">'+
+        smell.slice(0,8).map(function(s){ return '<span class="lsRep__tag">'+esc(s.label)+(s.count>1?' ×'+s.count:'')+'</span>'; }).join('')+
+      '</div>'+
+    '</div>';
+  }
+
+  function renderTimeBlock(tp){
+    if (!tp.total) return '';
+    return '<div class="lsRep__sec">'+
+      '<div class="lsRep__sec-kicker">TIME SIGNATURE · '+esc(tp.dominant)+' DOMINANT</div>'+
+      tp.order.map(function(k){
+        var n = tp.buckets[k];
+        var share = tp.total ? n/tp.total : 0;
+        return '<div class="lsRep__meter">'+
+          '<span class="lsRep__meterLabel">'+k+'</span>'+
+          '<div class="lsRep__meterBar"><div class="lsRep__meterFill" style="width:'+pct(share)+';background:'+(k===tp.dominant?'#c5a93a':'#5a6b3f')+'"></div></div>'+
+          '<span class="lsRep__meterVal">'+n+'</span>'+
+        '</div>';
+      }).join('')+
+    '</div>';
+  }
+
+  function renderPatternsBlock(patterns){
+    if (!patterns.length) return '';
+    return '<div class="lsRep__sec">'+
+      '<div class="lsRep__sec-kicker">DEFINING SESSIONS · TOP '+patterns.length+'</div>'+
+      '<div class="lsRep__patterns">'+
+        patterns.map(function(s){
+          var dt = s.createdAt ? new Date(Number(s.createdAt)).toISOString().slice(0,10) : '';
+          var rate = s.rate ? ('★ '+s.rate+'/5') : '—';
+          return '<div class="lsRep__pattern">'+
+            '<div class="lsRep__patternMeta"><span>'+esc(dt)+' · '+esc(s.timeContext||'')+'</span><span>'+rate+'</span></div>'+
+            '"'+esc((s.transcriptText || '').slice(0, 180))+'"'+
+          '</div>';
+        }).join('')+
+      '</div>'+
+    '</div>';
+  }
+
+  function renderSeedBlock(seed){
+    return '<div class="lsRep__sec">'+
+      '<div class="lsRep__sec-kicker">SEED PHRASE · EXPORTABLE</div>'+
+      '<div class="lsRep__seed"><span class="lsRep__seedText">'+esc(seed)+'</span><br/><span class="lsRep__seedBtn" data-seed="'+esc(seed)+'" onclick="LS_REPORT.copySeed(this)">COPY SEED</span></div>'+
+    '</div>';
+  }
+  function copySeed(el){
+    var seed = el.getAttribute('data-seed') || '';
+    try { if (navigator.clipboard) navigator.clipboard.writeText(seed); } catch(e){}
+    el.textContent = 'COPIED';
+    setTimeout(function(){ el.textContent = 'COPY SEED'; }, 1400);
+  }
+
+  function renderFindBlock(){
+    return '<div class="lsRep__sec">'+
+      '<div class="lsRep__sec-kicker">CLOSEST KNOWN STRAIN</div>'+
+      '<div class="lsRep__locked">'+
+        '<div class="lsRep__lockedBadge">FIND · COMING SOON</div>'+
+        'matched against thousands of lineages.<br/>when your signature is stable, we find the strain closest to yours — by chemistry, by feel, by use.'+
+      '</div>'+
+    '</div>';
+  }
+
+  function renderGate(){
+    return '<div class="lsRep__gate">'+
+      '<div class="lsRep__gateKicker">— LIFTED STATES PRO —</div>'+
+      '<div class="lsRep__gateTitle">Unlock your full signature report</div>'+
+      '<div class="lsRep__gateBody">Classification plates, mood signatures, time dominance, defining sessions, aromatic profiles. Plus FIND (closest-known match) and GROW (dial in your next session) when they drop.</div>'+
+      '<button class="lsRep__gateBtn" type="button" onclick="document.getElementById(\'lsReportOverlay\')?.remove();window.open(\'https://colmacpulse.com\',\'_blank\')">GO PRO →</button>'+
+      '<span class="lsRep__gatePrice">launching soon · colmacpulse.com</span>'+
+    '</div>';
+  }
+
+  async function open(idx){
+    var harvests = loadHarvests();
+    var h = harvests[idx];
+    if (!h) return;
+    var stash = loadStash();
+    var allSessions = [];
+    try { allSessions = await dbGetAllSessions(); } catch(e){}
+    // Sessions that fed this harvest: everything created before the harvest timestamp
+    // Filter to sessions whose stash is of the dominant lean (or all if UNKNOWN dominant)
+    var cutoff = Number(h.harvestedAt) || Date.now();
+    var sessions = allSessions.filter(function(s){ return Number(s.createdAt||0) <= cutoff; });
+    // If a lean was set, restrict defining sessions to that lean
+    var byId = new Map(stash.map(function(s){ return [s.id, s]; }));
+    var inLean = sessions;
+    if (h.profile && h.profile.lean) {
+      inLean = sessions.filter(function(s){
+        var it = byId.get(s.stashId);
+        return it && it.classification === h.profile.lean;
+      });
+      if (!inLean.length) inLean = sessions;
+    }
+
+    var cls = classify(sessions, stash);
+    var mood = moodProfile(inLean);
+    var smell = smellProfile(inLean);
+    var tp = timeProfile(inLean);
+    var patterns = definingSessions(inLean, 3);
+    var seed = buildSeedText(h);
+    var dt = new Date(Number(h.harvestedAt)||Date.now()).toISOString().slice(0,10);
+
+    var pro = isPro();
+    var gatedSection = function(html){
+      return pro ? html : '<div class="lsRep__blur">'+html+'</div>';
+    };
+
+    var content = '<div class="lsRep">'+
+      '<button class="lsRep__close" onclick="document.getElementById(\'lsReportOverlay\')?.remove()">×</button>'+
+      '<div class="lsRep__hdr">'+
+        '<div class="lsRep__kicker">— SIGNATURE REPORT —</div>'+
+        '<h2 class="lsRep__name">'+esc(h.name)+'</h2>'+
+        '<div class="lsRep__sub">harvested '+esc(dt)+' · '+h.sessionCount+' sessions</div>'+
+      '</div>'+
+      '<div class="lsRep__body">'+
+        renderClassificationBlock(cls)+
+        (pro
+          ? (renderMoodBlock(mood) + renderSmellBlock(smell) + renderTimeBlock(tp) + renderPatternsBlock(patterns) + renderSeedBlock(seed) + renderFindBlock())
+          : (gatedSection(renderMoodBlock(mood)) + renderGate())
+        )+
+      '</div>'+
+    '</div>';
+
+    var overlay = document.getElementById('lsReportOverlay');
+    if (overlay) overlay.remove();
+    overlay = document.createElement('div');
+    overlay.id = 'lsReportOverlay';
+    overlay.innerHTML = content;
+    overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+    // ESC to close
+    var escListener = function(e){ if (e.key === 'Escape'){ overlay.remove(); document.removeEventListener('keydown', escListener); } };
+    document.addEventListener('keydown', escListener);
+  }
+
+  window.LS_REPORT = { open: open, copySeed: copySeed };
+})();
+</script>
+
 <style id="ls-demo-styles">
 #lsDemoBanner{position:sticky;top:0;z-index:50;background:#2a1a0a;color:#f0b45a;border-bottom:1px solid #4a2f0f;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:0.14em;font-family:Georgia,serif;gap:10px;flex-wrap:wrap}
 #lsDemoBanner strong{letter-spacing:0.18em}
@@ -10580,7 +10928,29 @@ function forceRenderFingerprint(elId, blend){
       notes:'Morning sativa. No crash.', ago: 25 },
     { stashId:'demo-sg', tag:'SOUR GLUE', time:'PM', rate:'4', mood:['MELLOW','SLEEPY'],
       smell:['GAS','EARTHY'], visuals:['GREEN','FROSTY'],
-      notes:'Keeper. Deeper than expected.', ago: 15 }
+      notes:'Keeper. Deeper than expected.', ago: 15 },
+    // +7 to reach 16 total — bush hits 15 threshold, NAME CTA glows
+    { stashId:'demo-km', tag:'KUSH MINTS', time:'PM', rate:'3', mood:['MELLOW','CALM'],
+      smell:['EARTHY','GAS'], visuals:['FROSTY','DARK_GREEN'],
+      notes:'Third round. Same pattern. Mellow comes in slow.', ago: 4 },
+    { stashId:'demo-km', tag:'KUSH MINTS', time:'PM', rate:'4', mood:['MELLOW'],
+      smell:['EARTHY','PINEY'], visuals:['FROSTY'],
+      notes:'Rated a 4 tonight. Food felt flavorful.', ago: 13 },
+    { stashId:'demo-km', tag:'KUSH MINTS', time:'NIGHT/SLEEP', rate:'3', mood:['SLEEPY','MELLOW'],
+      smell:['EARTHY','SWEET'], visuals:['FROSTY'],
+      notes:'Bedtime. Settled fast.', ago: 22 },
+    { stashId:'demo-zk', tag:'ZOOKIE', time:'MID-DAY', rate:'4', mood:['CREATIVE','FOCUSED'],
+      smell:['GAS','CITRUS'], visuals:['FROSTY'],
+      notes:'Solo session. Got into the Logic session.', ago: 3 },
+    { stashId:'demo-zk', tag:'ZOOKIE', time:'AM', rate:'4', mood:['CREATIVE','SOCIAL'],
+      smell:['GAS','SWEET'], visuals:['FROSTY'],
+      notes:'Morning hybrid. Zero fog.', ago: 18 },
+    { stashId:'demo-ss', tag:'SOUR SANGRIA', time:'PM', rate:'3', mood:['CALM','RELAXED'],
+      smell:['SWEET','BERRY'], visuals:['PURPLE'],
+      notes:'Softer than last time. Still calm.', ago: 11 },
+    { stashId:'demo-fk', tag:'FRIES KUSH', time:'AM', rate:'4', mood:['FOCUSED'],
+      smell:['PINEY'], visuals:['GREEN'],
+      notes:'Short morning session. Clean head.', ago: 1 }
   ];
 
   function openDB(){
@@ -10764,10 +11134,23 @@ function forceRenderFingerprint(elId, blend){
     if (document.querySelector('#lsDemoBanner')) return;
     var banner = document.createElement('div');
     banner.id = 'lsDemoBanner';
-    banner.innerHTML = '<span><strong>DEMO MODE</strong> &nbsp;·&nbsp; sample journal — nothing you do here is tied to your real data</span><button type="button" id="lsDemoClearBtn">CLEAR &amp; START MINE →</button>';
+    var tier = localStorage.getItem('sv_pro_v1') === '1' ? 'PRO' : 'FREE';
+    banner.innerHTML = '<span><strong>DEMO MODE</strong> &nbsp;·&nbsp; sample journal</span>' +
+      '<span class="lsDemoTier">preview as:&nbsp;<button type="button" data-tier="FREE" class="'+(tier==='FREE'?'on':'')+'">FREE</button><button type="button" data-tier="PRO" class="'+(tier==='PRO'?'on':'')+'">PRO</button></span>' +
+      '<button type="button" id="lsDemoClearBtn">CLEAR &amp; START MINE →</button>';
     document.body.insertBefore(banner, document.body.firstChild);
     var btn = document.getElementById('lsDemoClearBtn');
     if (btn) btn.onclick = clearDemo;
+    banner.querySelectorAll('[data-tier]').forEach(function(b){
+      b.onclick = function(){
+        var t = b.getAttribute('data-tier');
+        if (t === 'PRO') localStorage.setItem('sv_pro_v1','1');
+        else localStorage.removeItem('sv_pro_v1');
+        banner.querySelectorAll('[data-tier]').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-tier')===t); });
+        // close any open report so it re-renders with new tier
+        var ov = document.getElementById('lsReportOverlay'); if (ov) ov.remove();
+      };
+    });
   }
 
   function injectExploreBtn(){
@@ -10778,7 +11161,7 @@ function forceRenderFingerprint(elId, blend){
     card.innerHTML =
       '<div class="lsExplore__kicker">FIRST TIME HERE?</div>' +
       '<h3 class="lsExplore__title">See it with real sessions</h3>' +
-      '<p class="lsExplore__body">Nine sessions from an actual journal. Tap into strains, flip through sessions, watch your bush form at 9 of 15. Everything stays on this device — clear it any time.</p>' +
+      '<p class="lsExplore__body">A full journal — sixteen sessions across five strains. Enough to see pattern cards, tap into strain detail, and name your first signature strain. Everything stays on this device — clear it any time.</p>' +
       '<button type="button" id="lsExploreBtn">LOAD SAMPLE JOURNAL →</button>';
     var lsfoot = home.querySelector('.lsfoot');
     if (lsfoot) home.insertBefore(card, lsfoot); else home.appendChild(card);
