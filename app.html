@@ -10359,7 +10359,29 @@ function forceRenderFingerprint(elId, blend){
     if (!mount) return;
     var harvests = loadHarvests();
     if (!harvests.length) {
-      mount.outerHTML = '<div class="signaturesEmpty" id="signaturesGridMount">no signatures yet.<br/>your first one lands here<br/>when you name it at session 15.</div>';
+      // Pull the live bush progress so the empty state shows where the user actually is,
+      // not a generic 'when you name it at session 15' line.
+      computeSignature().then(function(sig){
+        var el = document.getElementById('signaturesGridMount');
+        if (!el) return;
+        var count = sig && sig.count || 0;
+        var threshold = sig && sig.threshold || MIN_SESSIONS;
+        var html;
+        if (count === 0) {
+          html = 'no signatures yet.<br/>log a session linked to a classified stash entry to plant your first bush.';
+        } else if (count < threshold) {
+          var remaining = threshold - count;
+          html = 'no signatures yet.<br/>your bush is at <strong>'+count+' of '+threshold+'</strong> \u2014 ' +
+                 (remaining === 1 ? 'one more session' : remaining + ' more sessions') +
+                 ' and you can name your first one.';
+        } else if (sig.classifiedPct < CLASSIFIED_THRESHOLD) {
+          html = 'no signatures yet.<br/>classify your stash entries so your bush can finish forming.';
+        } else {
+          html = 'no signatures yet.<br/>your bush is ready \u2014 tap <strong>NAME YOUR STRAIN</strong> on the HOME page to stamp your first one.';
+        }
+        el.innerHTML = html;
+      }).catch(function(){});
+      mount.outerHTML = '<div class="signaturesEmpty" id="signaturesGridMount">no signatures yet.<br/>your first one lands here when you name it at session '+MIN_SESSIONS+'.</div>';
       return;
     }
     mount.innerHTML = harvests.slice().reverse().map(function(h, idx){
