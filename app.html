@@ -10638,25 +10638,64 @@ function forceRenderFingerprint(elId, blend){
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function pct(n){ return Math.round(n*100) + '%'; }
   var LICENSE_KEY = 'sv_pro_license_v1';
+  var LICENSE_VERIFIED_KEY = 'sv_pro_verified_v1';
   // Live Stripe Checkout for LIFTED STATES PRO — $29 one-time
   // Stripe product: prod_VpkhvDuHg104Df · price: price_1Uo5CaI3kpkFkrvp3BphztEA
   var LS_CHECKOUT_URL = 'https://buy.stripe.com/dRmbJ1dLN65pdgf5rZcbC03';
+  // Public key that verifies the license worker's signatures. The matching
+  // private key lives in the lifted-states-license Cloudflare Worker's
+  // SIGNING_KEY secret and is never in source control.
+  var LS_PUB_JWK = {"kty":"EC","crv":"P-256","x":"-h2puxvBvDv64AuJ4yXVfdFjTA6CgL-PyP8WSyjU0Wc","y":"NX7MW-8V9ZJCOW4RBHoLGdym64Eni7MK4k3YjxC5srQ"};
+  var LS_PRODUCT = 'LIFTED-STATES';
+
+  function b64uDecode(s){
+    s = String(s).replace(/-/g,'+').replace(/_/g,'/');
+    while (s.length % 4) s += '=';
+    var raw = atob(s);
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function parseClaims(token){
+    try {
+      var parts = String(token||'').trim().split('.');
+      if (parts.length !== 2) return null;
+      var jsonBytes = b64uDecode(parts[0]);
+      var claims = JSON.parse(new TextDecoder().decode(jsonBytes));
+      if (claims.product !== LS_PRODUCT) return null;
+      if (claims.expiresAt && Number(claims.expiresAt) < Date.now()) return null;
+      return claims;
+    } catch(e) { return null; }
+  }
   function isPro(){
     if (localStorage.getItem(PRO_KEY) === '1') return true;
-    var k = (localStorage.getItem(LICENSE_KEY) || '').trim();
-    return k.length >= 8;
+    if (localStorage.getItem(LICENSE_VERIFIED_KEY) !== '1') return false;
+    // Lightweight structural check on every call — catches tampered or expired tokens
+    return !!parseClaims(localStorage.getItem(LICENSE_KEY) || '');
   }
-  function activateLicense(key){
+  async function verifyLicenseSignature(token){
+    try {
+      var parts = String(token||'').trim().split('.');
+      if (parts.length !== 2) return false;
+      var key = await crypto.subtle.importKey('jwk', LS_PUB_JWK, { name:'ECDSA', namedCurve:'P-256' }, false, ['verify']);
+      var sig = b64uDecode(parts[1]);
+      var data = new TextEncoder().encode(parts[0]);
+      return await crypto.subtle.verify({ name:'ECDSA', hash:'SHA-256' }, key, sig, data);
+    } catch(e) { return false; }
+  }
+  async function activateLicense(key){
     var k = String(key || '').trim();
-    if (k.length < 8) return false;
-    // TODO: replace with real Lemon Squeezy license verification (POST to
-    // https://api.lemonsqueezy.com/v1/licenses/activate with license_key + instance_name).
-    // For now any 8+ char key unlocks locally.
+    var claims = parseClaims(k);
+    if (!claims) return false;
+    var ok = await verifyLicenseSignature(k);
+    if (!ok) return false;
     localStorage.setItem(LICENSE_KEY, k);
+    localStorage.setItem(LICENSE_VERIFIED_KEY, '1');
     return true;
   }
   function clearLicense(){
     localStorage.removeItem(LICENSE_KEY);
+    localStorage.removeItem(LICENSE_VERIFIED_KEY);
     localStorage.removeItem(PRO_KEY);
   }
 
@@ -11010,18 +11049,21 @@ function forceRenderFingerprint(elId, blend){
       '<div class="lsRep__license">'+
         '<div class="lsRep__licenseKicker">already bought? paste your license key</div>'+
         '<div class="lsRep__licenseRow">'+
-          '<input class="lsRep__licenseInput" id="lsLicenseInput" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="64" />'+
+          '<input class="lsRep__licenseInput" id="lsLicenseInput" placeholder="paste the license from your email" maxlength="300" />'+
           '<button class="lsRep__licenseBtn" type="button" onclick="LS_REPORT.activateFromInput()">ACTIVATE</button>'+
         '</div>'+
       '</div>'+
     '</div>';
   }
-  function activateFromInput(){
+  async function activateFromInput(){
     var input = document.getElementById('lsLicenseInput');
     if (!input) return;
     var k = input.value.trim();
-    if (activateLicense(k)){
-      // re-open report with PRO view
+    var btn = input.parentNode && input.parentNode.querySelector('button');
+    if (btn){ btn.disabled = true; btn.textContent = 'CHECKING…'; }
+    var ok = await activateLicense(k);
+    if (btn){ btn.disabled = false; btn.textContent = 'ACTIVATE'; }
+    if (ok){
       var overlay = document.getElementById('lsReportOverlay');
       var currentIdx = overlay ? Number(overlay.getAttribute('data-idx')) : 0;
       if (overlay) overlay.remove();
@@ -11029,8 +11071,8 @@ function forceRenderFingerprint(elId, blend){
     } else {
       input.style.borderColor = '#b55';
       input.value = '';
-      input.placeholder = 'need at least 8 characters';
-      setTimeout(function(){ input.style.borderColor = ''; input.placeholder = 'XXXX-XXXX-XXXX-XXXX'; }, 2200);
+      input.placeholder = 'invalid license — check and retry';
+      setTimeout(function(){ input.style.borderColor = ''; input.placeholder = 'paste the license from your email'; }, 2600);
     }
   }
 

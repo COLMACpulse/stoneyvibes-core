@@ -1,0 +1,17 @@
+name = "lifted-states-license"
+main = "worker.js"
+compatibility_date = "2026-12-18"
+
+# Live mode — flip to false and set test keys for sandbox testing.
+[vars]
+MODE = "live"
+PRICE_OWN = "price_1Uo5CaI3kpkFkrvp3BphztEA"
+
+# Secrets to set after first deploy (do NOT commit values here):
+#   wrangler secret put STRIPE_SECRET_KEY
+#   wrangler secret put SIGNING_KEY
+
+# Optional: custom route on liftedstates.com (requires the domain to be on your
+# Cloudflare account). Uncomment and adjust after you add license.liftedstates.com
+# as a route in the Cloudflare dashboard.
+# routes = [{ pattern = "license.liftedstates.com/*", custom_domain = true }]
