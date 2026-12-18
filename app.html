@@ -10505,5 +10505,309 @@ function forceRenderFingerprint(elId, blend){
   else setTimeout(init, 400);
 })();
 </script>
+
+<style id="ls-demo-styles">
+#lsDemoBanner{position:sticky;top:0;z-index:50;background:#2a1a0a;color:#f0b45a;border-bottom:1px solid #4a2f0f;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:0.14em;font-family:Georgia,serif;gap:10px;flex-wrap:wrap}
+#lsDemoBanner strong{letter-spacing:0.18em}
+#lsDemoClearBtn{background:transparent;color:#f0b45a;border:0.5px solid rgba(240,180,90,0.4);padding:4px 10px;border-radius:3px;cursor:pointer;font-size:9px;letter-spacing:0.18em;font-family:Georgia,serif}
+#lsDemoClearBtn:hover{background:rgba(240,180,90,0.15)}
+#lsExploreCard{margin:16px 14px 20px;padding:18px 20px;background:#141811;border:1px solid #3a4030;border-radius:10px;text-align:center}
+.lsExplore__kicker{font-size:9px;letter-spacing:0.28em;color:#c5a93a;margin-bottom:8px;font-family:Georgia,serif}
+.lsExplore__title{margin:0 0 10px;font-size:17px;color:#e8c547;font-family:Georgia,serif;font-weight:400;letter-spacing:0.06em}
+.lsExplore__body{margin:0 0 14px;font-size:13px;color:#b5b9a6;font-family:Georgia,serif;line-height:1.55;font-style:italic}
+#lsExploreBtn{background:#c5a93a;color:#141811;border:0;padding:10px 18px;border-radius:4px;cursor:pointer;font-size:10px;letter-spacing:0.22em;font-weight:600;font-family:Georgia,serif}
+#lsExploreBtn:hover{background:#e8c547}
+#lsExploreBtn:disabled{opacity:0.5;cursor:wait}
+</style>
+
+<script id="ls-demo-script">
+/* Lifted States — Explore Mode (demo-journal loader) */
+(function LS_DEMO(){
+  'use strict';
+  var DEMO_KEY = 'sv_demo_v1';
+  var STASH_KEY = 'sv_stash_v1';
+  var DB_NAME = 'stoneyvibes_db_v1';
+  var DB_VERSION = 2;
+
+  var PHOTO_MAP = {
+    'demo-km':'assets/demo/kush-mints.jpg',
+    'demo-zk':'assets/demo/zookie.jpg',
+    'demo-ss':'assets/demo/sour-sangria.jpg',
+    'demo-fk':'assets/demo/fries-kush.jpg',
+    'demo-sg':'assets/demo/sour-glue.jpg'
+  };
+
+  function now(){ return Date.now(); }
+  function daysAgo(n){ return now() - n*24*60*60*1000; }
+
+  var STASH = [
+    { id:'demo-km', name:'KUSH MINTS', category:'ADULT_USE', status:'CURRENT', classification:'INDICA',
+      visual:['DARK_GREEN','FROSTY'], notes:'Darker green. Resinous. PM.', sortOrder:0, createdAt: daysAgo(18) },
+    { id:'demo-zk', name:'ZOOKIE', category:'ADULT_USE', status:'CURRENT', classification:'HYBRID',
+      visual:['GREEN','FROSTY'], notes:'Ranch staple. Strong hybrid.', sortOrder:1, createdAt: daysAgo(24) },
+    { id:'demo-ss', name:'SOUR SANGRIA', category:'ADULT_USE', status:'CURRENT', classification:'INDICA',
+      visual:['PURPLE','FROSTY'], notes:'Dispensary indoor.', sortOrder:2, createdAt: daysAgo(30) },
+    { id:'demo-fk', name:'FRIES KUSH', category:'ADULT_USE', status:'CURRENT', classification:'SATIVA',
+      visual:['GREEN'], notes:'Creative.', sortOrder:3, createdAt: daysAgo(40) },
+    { id:'demo-sg', name:'SOUR GLUE', category:'ADULT_USE', status:'SAMPLED', classification:'HYBRID',
+      visual:['GREEN','FROSTY'], notes:'Keeper.', sortOrder:0, createdAt: daysAgo(55) }
+  ];
+
+  var SESSION_SEED = [
+    { stashId:'demo-km', tag:'KUSH MINTS', time:'PM', rate:'3', mood:['MELLOW','CALM'],
+      smell:['EARTHY','PINEY','GAS'], visuals:['FROSTY','DARK_GREEN'],
+      notes:'Second time. Held the pattern. Peppery on the inhale.', ago: 2 },
+    { stashId:'demo-km', tag:'KUSH MINTS', time:'PM', rate:'3', mood:['MELLOW'],
+      smell:['EARTHY','SWEET'], visuals:['FROSTY'],
+      notes:'First time. Jar note holds.', ago: 10 },
+    { stashId:'demo-zk', tag:'ZOOKIE', time:'MID-DAY', rate:'5', mood:['CREATIVE','SOCIAL','FOCUSED'],
+      smell:['GAS','SWEET','CITRUS'], visuals:['FROSTY'],
+      notes:'Ranch staple. Lifted and chatty.', ago: 5 },
+    { stashId:'demo-zk', tag:'ZOOKIE', time:'MID-DAY', rate:'5', mood:['CREATIVE','SOCIAL'],
+      smell:['GAS','SWEET'], visuals:['FROSTY'],
+      notes:'Second session confirms. Strong hybrid.', ago: 12 },
+    { stashId:'demo-ss', tag:'SOUR SANGRIA', time:'PM', rate:'4', mood:['CALM','RELAXED'],
+      smell:['SWEET','FLORAL','BERRY'], visuals:['PURPLE','FROSTY'],
+      notes:'Smooth descent. Purple tones hold the berry nose.', ago: 7 },
+    { stashId:'demo-ss', tag:'SOUR SANGRIA', time:'NIGHT/SLEEP', rate:'4', mood:['SLEEPY','CALM'],
+      smell:['SWEET','FLORAL'], visuals:['PURPLE'],
+      notes:'Good into bed.', ago: 20 },
+    { stashId:'demo-fk', tag:'FRIES KUSH', time:'MID-DAY', rate:'4', mood:['CREATIVE','FOCUSED'],
+      smell:['PINEY','EARTHY'], visuals:['GREEN'],
+      notes:'Clean focus. Two hours of writing without checking the phone.', ago: 9 },
+    { stashId:'demo-fk', tag:'FRIES KUSH', time:'AM', rate:'4', mood:['FOCUSED','CREATIVE'],
+      smell:['PINEY','GAS'], visuals:['GREEN'],
+      notes:'Morning sativa. No crash.', ago: 25 },
+    { stashId:'demo-sg', tag:'SOUR GLUE', time:'PM', rate:'4', mood:['MELLOW','SLEEPY'],
+      smell:['GAS','EARTHY'], visuals:['GREEN','FROSTY'],
+      notes:'Keeper. Deeper than expected.', ago: 15 }
+  ];
+
+  function openDB(){
+    return new Promise(function(res, rej){
+      var r = indexedDB.open(DB_NAME, DB_VERSION);
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error); };
+    });
+  }
+  function dbPutMany(storeName, items){
+    return openDB().then(function(db){
+      return new Promise(function(res, rej){
+        var tx = db.transaction(storeName, 'readwrite');
+        var store = tx.objectStore(storeName);
+        items.forEach(function(it){ store.put(it); });
+        tx.oncomplete = function(){ res(); };
+        tx.onerror = function(){ rej(tx.error); };
+      });
+    });
+  }
+  function dbClearStore(storeName){
+    return openDB().then(function(db){
+      return new Promise(function(res, rej){
+        var tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).clear();
+        tx.oncomplete = function(){ res(); };
+        tx.onerror = function(){ rej(tx.error); };
+      });
+    });
+  }
+  function fetchAsDataUrl(path){
+    return fetch(path).then(function(r){
+      if (!r.ok) throw new Error('fetch ' + path + ' -> ' + r.status);
+      return r.blob();
+    }).then(function(b){
+      return new Promise(function(res, rej){
+        var fr = new FileReader();
+        fr.onload = function(){ res(fr.result); };
+        fr.onerror = function(){ rej(fr.error); };
+        fr.readAsDataURL(b);
+      });
+    });
+  }
+  function buildSession(s, idx){
+    var hour = s.time === 'AM' ? 9 : s.time === 'MID-DAY' ? 14 : s.time === 'PM' ? 20 : 23;
+    return {
+      id: 'demo-sess-' + idx,
+      createdAt: daysAgo(s.ago),
+      timeContext: s.time,
+      localHour: hour,
+      stashId: s.stashId,
+      stashName: s.tag + ' (ADULT_USE)',
+      tag: s.tag,
+      consumptionMode: 'FLOWER',
+      consumptionNote: '',
+      vapeProfile: '',
+      vapeHardware: '',
+      sleep: s.time === 'NIGHT/SLEEP' ? '4' : '',
+      mood: s.mood,
+      moodOther: '',
+      feelingSnapshot: {},
+      visualGaugeFrost: s.visuals.indexOf('FROSTY') >= 0 ? '3' : '1',
+      visualGaugeDensity: '2',
+      visualGaugeHairs: '1',
+      visuals: s.visuals,
+      visualOther: '',
+      passiveSmellIntensity: '3',
+      activatedSmellIntensity: '4',
+      smellDelta: 1,
+      smellFlags: [],
+      rate: s.rate,
+      smell: s.smell,
+      smellOther: '',
+      terpenes: {},
+      photoDataUrl: '',
+      transcriptMode: 'TEXT',
+      transcriptText: s.notes,
+      mimeType: '',
+      audioBlob: null,
+      smellMimeType: '',
+      smellAudioBlob: null
+    };
+  }
+
+  async function loadDemo(){
+    var btn = document.getElementById('lsExploreBtn');
+    if (btn){ btn.disabled = true; btn.textContent = 'LOADING…'; }
+    try {
+      var existing = [];
+      try { existing = JSON.parse(localStorage.getItem(STASH_KEY) || '[]'); } catch(e) {}
+      if (existing.length){
+        if (!confirm('You already have ' + existing.length + ' stash item(s). Load the sample anyway? Your items will stay.')) {
+          if (btn){ btn.disabled = false; btn.textContent = 'LOAD SAMPLE JOURNAL →'; }
+          return;
+        }
+      }
+      // Merge stash (preserve any real items)
+      var merged = existing.slice();
+      STASH.forEach(function(s){
+        if (!merged.some(function(x){ return x.id === s.id; })) merged.push(s);
+      });
+      localStorage.setItem(STASH_KEY, JSON.stringify(merged));
+      // Sessions
+      var sessions = SESSION_SEED.map(buildSession);
+      await dbPutMany('sessions', sessions);
+      // Photos
+      var photoRecords = [];
+      for (var sid in PHOTO_MAP){
+        try {
+          var du = await fetchAsDataUrl(PHOTO_MAP[sid]);
+          photoRecords.push({ id: sid, dataUrl: du });
+        } catch(e){ console.warn('demo photo', sid, 'failed', e); }
+      }
+      if (photoRecords.length) await dbPutMany('stashPhotos', photoRecords);
+      localStorage.setItem(DEMO_KEY, '1');
+      location.reload();
+    } catch(e) {
+      alert('Could not load the sample: ' + (e && e.message || e));
+      console.error(e);
+      if (btn){ btn.disabled = false; btn.textContent = 'LOAD SAMPLE JOURNAL →'; }
+    }
+  }
+
+  async function clearDemo(){
+    if (!confirm('Clear the sample journal and start your own? This removes the sample stash and sessions.')) return;
+    try {
+      // Wipe only demo records from stash, keep real ones
+      var kept = [];
+      try {
+        var items = JSON.parse(localStorage.getItem(STASH_KEY) || '[]');
+        kept = items.filter(function(it){ return !String(it.id || '').startsWith('demo-'); });
+      } catch(e) {}
+      if (kept.length) localStorage.setItem(STASH_KEY, JSON.stringify(kept));
+      else localStorage.removeItem(STASH_KEY);
+      localStorage.removeItem(DEMO_KEY);
+      // Wipe demo sessions and photos from IDB
+      var db = await openDB();
+      await new Promise(function(res, rej){
+        var tx = db.transaction('sessions', 'readwrite');
+        var store = tx.objectStore('sessions');
+        var req = store.openCursor();
+        req.onsuccess = function(e){
+          var cur = e.target.result;
+          if (cur){
+            if (String(cur.value.id || '').startsWith('demo-')) cur.delete();
+            cur.continue();
+          }
+        };
+        tx.oncomplete = function(){ res(); };
+        tx.onerror = function(){ rej(tx.error); };
+      });
+      await new Promise(function(res, rej){
+        var tx = db.transaction('stashPhotos', 'readwrite');
+        var store = tx.objectStore('stashPhotos');
+        var req = store.openCursor();
+        req.onsuccess = function(e){
+          var cur = e.target.result;
+          if (cur){
+            if (String(cur.value.id || '').startsWith('demo-')) cur.delete();
+            cur.continue();
+          }
+        };
+        tx.oncomplete = function(){ res(); };
+        tx.onerror = function(){ rej(tx.error); };
+      });
+      location.reload();
+    } catch(e) {
+      alert('Could not clear the sample: ' + (e && e.message || e));
+      console.error(e);
+    }
+  }
+
+  function isStashEmpty(){
+    try {
+      var s = JSON.parse(localStorage.getItem(STASH_KEY) || '[]');
+      return s.length === 0;
+    } catch(e){ return true; }
+  }
+
+  function injectBanner(){
+    if (document.querySelector('#lsDemoBanner')) return;
+    var banner = document.createElement('div');
+    banner.id = 'lsDemoBanner';
+    banner.innerHTML = '<span><strong>DEMO MODE</strong> &nbsp;·&nbsp; sample journal — nothing you do here is tied to your real data</span><button type="button" id="lsDemoClearBtn">CLEAR &amp; START MINE →</button>';
+    document.body.insertBefore(banner, document.body.firstChild);
+    var btn = document.getElementById('lsDemoClearBtn');
+    if (btn) btn.onclick = clearDemo;
+  }
+
+  function injectExploreBtn(){
+    var home = document.getElementById('pageHome');
+    if (!home || home.querySelector('#lsExploreCard')) return;
+    var card = document.createElement('div');
+    card.id = 'lsExploreCard';
+    card.innerHTML =
+      '<div class="lsExplore__kicker">FIRST TIME HERE?</div>' +
+      '<h3 class="lsExplore__title">See it with real sessions</h3>' +
+      '<p class="lsExplore__body">Nine sessions from an actual journal. Tap into strains, flip through sessions, watch your bush form at 9 of 15. Everything stays on this device — clear it any time.</p>' +
+      '<button type="button" id="lsExploreBtn">LOAD SAMPLE JOURNAL →</button>';
+    var lsfoot = home.querySelector('.lsfoot');
+    if (lsfoot) home.insertBefore(card, lsfoot); else home.appendChild(card);
+    var btn = document.getElementById('lsExploreBtn');
+    if (btn) btn.onclick = loadDemo;
+  }
+
+  function removeExploreBtn(){
+    var c = document.getElementById('lsExploreCard');
+    if (c && c.parentNode) c.parentNode.removeChild(c);
+  }
+
+  function render(){
+    if (localStorage.getItem(DEMO_KEY) === '1'){
+      removeExploreBtn();
+      injectBanner();
+    } else if (isStashEmpty()){
+      injectExploreBtn();
+    } else {
+      removeExploreBtn();
+    }
+  }
+
+  window.LS_DEMO = { load: loadDemo, clear: clearDemo, render: render };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(render, 600); });
+  else setTimeout(render, 600);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) render(); });
+})();
+</script>
 </body>
 </html>
