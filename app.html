@@ -10187,16 +10187,20 @@ function forceRenderFingerprint(elId, blend){
     var byId = new Map(stash.map(function(s){ return [s.id, s]; }));
 
     var count = sessions.length;
+    // UNKNOWN is a conscious choice too — a strain with no public lineage data
+    // (think: a buddy's clone from a 90s San Diego dispensary) is legitimately
+    // UNKNOWN, and the user picked that chip. Any of the four counts as classified.
+    var VALID = ['INDICA','SATIVA','HYBRID','UNKNOWN'];
     var classified = sessions.filter(function(s){
       var it = byId.get(s.stashId);
-      return it && ['INDICA','SATIVA','HYBRID'].indexOf(it.classification) !== -1;
+      return it && VALID.indexOf(it.classification) !== -1;
     });
     var classifiedPct = count > 0 ? (classified.length / count) : 0;
 
-    var leanCounts = {INDICA:0,SATIVA:0,HYBRID:0};
+    var leanCounts = {INDICA:0,SATIVA:0,HYBRID:0,UNKNOWN:0};
     classified.forEach(function(s){ var it = byId.get(s.stashId); if (it && leanCounts[it.classification] !== undefined) leanCounts[it.classification]++; });
     var dominantLean = Object.keys(leanCounts).sort(function(a,b){ return leanCounts[b]-leanCounts[a]; })[0];
-    var leanTotal = leanCounts.INDICA + leanCounts.SATIVA + leanCounts.HYBRID;
+    var leanTotal = leanCounts.INDICA + leanCounts.SATIVA + leanCounts.HYBRID + leanCounts.UNKNOWN;
     var leanConf = leanTotal > 0 ? leanCounts[dominantLean]/leanTotal : 0;
 
     var moodCounts = {};
@@ -10283,13 +10287,19 @@ function forceRenderFingerprint(elId, blend){
       cta = '<div class="bushCard__cta" onclick="(function(){var p=document.getElementById(\'pages\'),s=document.getElementById(\'pageStash\');if(p&&s)p.scrollTo({left:s.offsetLeft,behavior:\'smooth\'});})()">OPEN STASH →</div>';
     } else if (sig.canHarvest) {
       kicker = 'READY TO HARVEST · '+pct+'% CLASSIFIED';
-      var profile = (sig.dominantLean||'').toLowerCase() + '-leaning' + (sig.dominantTerps.length ? ' · ' + sig.dominantTerps.join(', ') : '');
+      var isUnknown = sig.dominantLean === 'UNKNOWN';
+      var profile = isUnknown
+        ? 'undocumented · the signature is yours'
+        : (sig.dominantLean||'').toLowerCase() + '-leaning' + (sig.dominantTerps.length ? ' · ' + sig.dominantTerps.join(', ') : '');
       title = profile;
       line = (sig.dominantSmells.join(' · ') || 'no dominant nose yet') + ' · ' + sig.dominantTime;
       cta = '<div class="bushCard__cta ready" onclick="LS_BUSH.openNameCeremony()">NAME YOUR STRAIN →</div>';
     } else {
       kicker = sig.count+' / '+MIN_SESSIONS+' SESSIONS · '+pct+'% CLASSIFIED';
-      title = (sig.dominantLean||'').toLowerCase() + '-leaning, still forming.';
+      var formingIsUnknown = sig.dominantLean === 'UNKNOWN';
+      title = formingIsUnknown
+        ? 'undocumented, still forming.'
+        : (sig.dominantLean||'').toLowerCase() + '-leaning, still forming.';
       line = (sig.dominantSmells.length?sig.dominantSmells.join(' · '):'nose forming') + ' · ' + (sig.dominantTime||'time forming');
       cta = '';
     }
@@ -10385,9 +10395,13 @@ function forceRenderFingerprint(elId, blend){
       if (!sig.canHarvest) return;
       var modal = document.createElement('div');
       modal.className = 'lsNameModal';
-      var names = ["BMAC'S ATTACK","DAD'S CHAIR","LONG HAUL","RED ZONE","HOME GAME","BENCH PRESS","QUIET HOUR","SOFT LAUNCH"];
+      var names = ["BMAC'S ATTACK","DAD'S CHAIR","LONG HAUL","RED ZONE","HOME GAME","BENCH PRESS","QUIET HOUR","SOFT LAUNCH","FRIES KUSH"];
       var placeholderName = names[Math.floor(Math.random() * names.length)];
-      modal.innerHTML = '<div class="lsNameModal__card"><div class="lsNameModal__kicker">— NAME YOUR STRAIN —</div><div class="lsNameModal__title">session 15. the mark is yours.</div><div class="lsNameModal__sub">'+((sig.dominantLean||'').toLowerCase())+'-leaning · '+(sig.dominantTerps.slice(0,2).join(', ')||'')+' · '+sig.dominantTime+'</div><input class="lsNameModal__input" id="lsNameInput" maxlength="40" placeholder="'+placeholderName+'" autofocus /><div class="lsNameModal__btns"><button class="lsNameModal__btn" id="lsNameCancel">later</button><button class="lsNameModal__btn primary" id="lsNameConfirm">STAMP IT</button></div></div>';
+      var isUnknownLean = sig.dominantLean === 'UNKNOWN';
+      var subLean = isUnknownLean ? 'undocumented' : (sig.dominantLean||'').toLowerCase() + '-leaning';
+      var subTerps = sig.dominantTerps.slice(0,2).filter(Boolean).join(', ');
+      var subParts = [subLean, subTerps, sig.dominantTime].filter(Boolean);
+      modal.innerHTML = '<div class="lsNameModal__card"><div class="lsNameModal__kicker">— NAME YOUR STRAIN —</div><div class="lsNameModal__title">session 15. the mark is yours.</div><div class="lsNameModal__sub">'+subParts.join(' · ')+'</div><input class="lsNameModal__input" id="lsNameInput" maxlength="40" placeholder="'+placeholderName+'" autofocus /><div class="lsNameModal__btns"><button class="lsNameModal__btn" id="lsNameCancel">later</button><button class="lsNameModal__btn primary" id="lsNameConfirm">STAMP IT</button></div></div>';
       document.body.appendChild(modal);
       document.getElementById('lsNameCancel').onclick = function(){ modal.remove(); };
       document.getElementById('lsNameConfirm').onclick = function(){
@@ -10522,7 +10536,11 @@ function forceRenderFingerprint(elId, blend){
 .lsRep__body{padding:26px 28px 32px;display:flex;flex-direction:column;gap:28px}
 .lsRep__sec{position:relative}
 .lsRep__sec-kicker{font-size:9px;letter-spacing:0.28em;color:#d6be85;margin-bottom:12px;padding-bottom:6px;border-bottom:0.5px dashed rgba(214,190,133,0.3)}
-.lsRep__class{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.lsRep__class{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lsRep__class.four{grid-template-columns:repeat(4,1fr)}
+.lsRep__classBar.unknown .lsRep__classBarFill{background:#b18c9e}
+.lsRep__classBar.unknown.dominant .lsRep__classBarFill{background:#d6a6b8}
+.lsRep__classBar.unknown.dominant .lsRep__classBarLabel{color:#d6a6b8}
 .lsRep__classBar{text-align:center}
 .lsRep__classBarLabel{font-size:9px;letter-spacing:0.22em;color:#8a8f7e;margin-bottom:4px}
 .lsRep__classBarMeter{height:6px;background:#2a2e21;border-radius:3px;overflow:hidden;margin-bottom:4px}
@@ -10567,6 +10585,11 @@ function forceRenderFingerprint(elId, blend){
 .lsRep__findTags{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .lsRep__findLab{font-size:8px;letter-spacing:0.22em;color:#8a8f7e;margin-right:4px;text-transform:uppercase}
 .lsRep__findTerp{display:inline-block;padding:2px 8px;font-size:9px;letter-spacing:0.08em;color:#b18c9e;border:0.5px solid rgba(177,140,158,0.4);border-radius:3px;font-family:ui-monospace,Menlo,monospace}
+/* UNKNOWN / undocumented variant */
+.lsRep__findUnknown{padding:20px;background:rgba(177,140,158,0.08);border:0.5px solid rgba(214,166,184,0.4);border-radius:8px;text-align:center}
+.lsRep__findUnknownKicker{font-size:9px;letter-spacing:0.28em;color:#d6a6b8;margin-bottom:10px}
+.lsRep__findUnknownTitle{font-family:Georgia,serif;font-size:19px;color:#f3d9a0;letter-spacing:0.04em;font-style:italic;margin-bottom:12px}
+.lsRep__findUnknownBody{font-size:12px;color:#c2c6b7;line-height:1.6;font-family:Georgia,serif;font-style:italic}
 .lsRep__findAlts{margin-top:12px;padding-top:10px;border-top:0.5px dashed rgba(214,190,133,0.25)}
 .lsRep__findAltsKicker{font-size:9px;letter-spacing:0.22em;color:#8a8f7e;margin-bottom:6px}
 .lsRep__findAlt{display:flex;justify-content:space-between;padding:4px 0;font-size:12px;color:#c2c6b7;font-family:Georgia,serif;font-style:italic}
@@ -10593,7 +10616,7 @@ function forceRenderFingerprint(elId, blend){
   .lsRep__name{font-size:24px}
   .lsRep__body{padding:20px 20px 24px;gap:22px}
   .lsRep__meter{grid-template-columns:70px 1fr 36px;gap:8px;font-size:11px}
-  .lsRep__class{grid-template-columns:1fr;gap:8px}
+  .lsRep__class,.lsRep__class.four{grid-template-columns:1fr 1fr;gap:8px}
 }
 /* tappable harvest */
 .harvestCard__open{color:#c5a93a;letter-spacing:0.14em;font-family:ui-serif,Georgia,serif;text-transform:none;font-style:italic}
@@ -10662,16 +10685,12 @@ function forceRenderFingerprint(elId, blend){
     sessions.forEach(function(s){
       var it = byId.get(s.stashId);
       var c = it && it.classification;
-      if (c === 'INDICA' || c === 'SATIVA' || c === 'HYBRID') counts[c]++;
+      if (c === 'INDICA' || c === 'SATIVA' || c === 'HYBRID' || c === 'UNKNOWN') counts[c]++;
       else counts.UNKNOWN++;
     });
-    var total = counts.INDICA + counts.SATIVA + counts.HYBRID;
-    var dominant = 'UNKNOWN';
-    if (total > 0){
-      dominant = 'INDICA';
-      if (counts.SATIVA > counts[dominant]) dominant = 'SATIVA';
-      if (counts.HYBRID > counts[dominant]) dominant = 'HYBRID';
-    }
+    var all = ['INDICA','SATIVA','HYBRID','UNKNOWN'];
+    var total = counts.INDICA + counts.SATIVA + counts.HYBRID + counts.UNKNOWN;
+    var dominant = all.slice().sort(function(a,b){ return counts[b]-counts[a]; })[0];
     var leanConf = total > 0 ? counts[dominant] / total : 0;
     return { counts: counts, total: total, dominant: dominant, leanConf: leanConf };
   }
@@ -10725,12 +10744,13 @@ function forceRenderFingerprint(elId, blend){
   }
 
   function renderClassificationBlock(cls){
-    var order = ['INDICA','SATIVA','HYBRID'];
-    var maxCount = Math.max.apply(null, order.map(function(k){ return cls.counts[k]; }));
+    // UNKNOWN only renders as a fourth bar when there's a real UNKNOWN signal
+    var hasUnknown = cls.counts.UNKNOWN > 0;
+    var order = hasUnknown ? ['INDICA','SATIVA','HYBRID','UNKNOWN'] : ['INDICA','SATIVA','HYBRID'];
     var bars = order.map(function(k){
       var share = cls.total ? cls.counts[k]/cls.total : 0;
       var dom = (k === cls.dominant && cls.total > 0);
-      return '<div class="lsRep__classBar'+(dom?' dominant':'')+'">'+
+      return '<div class="lsRep__classBar'+(dom?' dominant':'')+(k==='UNKNOWN'?' unknown':'')+'">'+
         '<div class="lsRep__classBarLabel">'+k+'</div>'+
         '<div class="lsRep__classBarMeter"><div class="lsRep__classBarFill" style="width:'+pct(share)+'"></div></div>'+
         '<div class="lsRep__classBarVal">'+cls.counts[k]+' session'+(cls.counts[k]===1?'':'s')+'</div>'+
@@ -10738,14 +10758,17 @@ function forceRenderFingerprint(elId, blend){
     }).join('');
     var leanHtml = '';
     if (cls.total > 0){
+      var leanTxt = cls.dominant === 'UNKNOWN'
+        ? 'undocumented · ' + pct(cls.leanConf) + ' of sessions'
+        : cls.dominant.toLowerCase() + '-leaning · ' + pct(cls.leanConf) + ' confidence';
       leanHtml = '<div class="lsRep__lean">'+
         '<div class="lsRep__leanLabel">DOMINANT LEAN</div>'+
-        '<div class="lsRep__leanVal">'+cls.dominant.toLowerCase()+'-leaning · '+pct(cls.leanConf)+' confidence</div>'+
+        '<div class="lsRep__leanVal">'+leanTxt+'</div>'+
         '</div>';
     }
     return '<div class="lsRep__sec">'+
-      '<div class="lsRep__sec-kicker">CLASSIFICATION · '+cls.total+' CLASSIFIED OF '+(cls.total + cls.counts.UNKNOWN)+'</div>'+
-      '<div class="lsRep__class">'+bars+'</div>'+
+      '<div class="lsRep__sec-kicker">CLASSIFICATION · '+cls.total+' CLASSIFIED</div>'+
+      '<div class="lsRep__class'+(hasUnknown?' four':'')+'">'+bars+'</div>'+
       leanHtml+
     '</div>';
   }
@@ -10911,6 +10934,21 @@ function forceRenderFingerprint(elId, blend){
   }
 
   function renderFindBlock(h, sessions){
+    // UNKNOWN-dominant signatures aren't in any catalog by definition. Don't fake a match.
+    var hLean = (h.profile.lean || '').toUpperCase();
+    if (hLean === 'UNKNOWN'){
+      return '<div class="lsRep__sec">'+
+        '<div class="lsRep__sec-kicker">FIND · UNDOCUMENTED SIGNATURE</div>'+
+        '<div class="lsRep__findUnknown">'+
+          '<div class="lsRep__findUnknownKicker">NO CATALOG MATCH</div>'+
+          '<div class="lsRep__findUnknownTitle">This signature is uniquely yours.</div>'+
+          '<div class="lsRep__findUnknownBody">'+
+            'No published lineage. No breeder sheet. A buddy\'s clone, a dispensary jar from a decade back, or a phenotype that never made the registry. '+
+            'Your '+h.sessionCount+' sessions are the only record that exists. Keep logging — the signature becomes more defensible every time.'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+    }
     var result = findClosest(h, sessions);
     var matches = result.matches;
     if (!matches.length) return '';
@@ -10942,7 +10980,8 @@ function forceRenderFingerprint(elId, blend){
 
   // ---- GROW: dial-in prescription for next session ----
   function renderGrowBlock(h, sessions, mood, tp){
-    var lean = (h.profile.lean || 'UNKNOWN').toLowerCase();
+    var hLean = (h.profile.lean || '').toUpperCase();
+    var leanTxt = hLean === 'UNKNOWN' ? 'a jar matching the nose below' : hLean.toLowerCase();
     var topMood = mood[0] ? mood[0].label.toLowerCase() : 'this mood';
     var topTime = tp.dominant || 'evening';
     var topSmells = (h.profile.smells || []).slice(0,2).join(' and ') || 'the dominant aromatics';
@@ -10951,7 +10990,7 @@ function forceRenderFingerprint(elId, blend){
     return '<div class="lsRep__sec">'+
       '<div class="lsRep__sec-kicker">GROW · DIAL IN YOUR NEXT SESSION</div>'+
       '<div class="lsRep__grow">'+
-        '<div class="lsRep__growRow"><span class="lsRep__growK">LOOK FOR</span><span>'+esc(lean)+' · '+esc(topSmells)+'</span></div>'+
+        '<div class="lsRep__growRow"><span class="lsRep__growK">LOOK FOR</span><span>'+esc(leanTxt)+' · '+esc(topSmells)+'</span></div>'+
         '<div class="lsRep__growRow"><span class="lsRep__growK">WHEN</span><span>'+esc(periodCopy)+'</span></div>'+
         '<div class="lsRep__growRow"><span class="lsRep__growK">AIM FOR</span><span>'+esc(topMood)+'</span></div>'+
         (avoidMood ? '<div class="lsRep__growRow"><span class="lsRep__growK">AVOID</span><span>'+esc(avoidMood.toLowerCase())+' outcomes — note it in your transcript if it shows</span></div>' : '')+
