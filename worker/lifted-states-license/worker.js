@@ -72,7 +72,7 @@ const page = (title, body, status = 200) => new Response(
   `button:hover{background:#e8c547}p{color:var(--muted);line-height:1.6}p.note{font-size:12px;color:#8a8f7e;font-style:italic;margin-top:24px;padding-top:16px;border-top:0.5px dashed rgba(214,190,133,0.3)}` +
   `a{color:var(--gold)}code{font-family:ui-monospace,Menlo,monospace;background:#0f130c;padding:2px 6px;border-radius:3px;font-size:11px;color:#f3d9a0}` +
   `.err{padding:12px 14px;background:rgba(170,80,80,0.12);border:0.5px solid rgba(220,120,120,0.4);border-radius:6px;color:#f1c4c4}</style></head>` +
-  `<body><main>${body}<p class="note">Private by design. Your records stay on your device. · <a href="mailto:col@colmacpulse.com">col@colmacpulse.com</a></p></main></body></html>`,
+  `<body><main>${body}<p class="note">Private by design. Your records stay on your device. · <a href="mailto:hello@colmacpulse.com">hello@colmacpulse.com</a></p></main></body></html>`,
   { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' } }
 );
 
@@ -86,7 +86,7 @@ export default {
     try {
       let token;
       if (url.pathname === '/claim') token = await claim(env, url.searchParams.get('session_id'), now);
-      else return page('Not found', '<div class="kicker">— LIFTED STATES PRO —</div><h1>Nothing here.</h1><p>If you just bought the PRO upgrade and you were redirected here without a session ID, email <a href="mailto:col@colmacpulse.com">col@colmacpulse.com</a> with your Stripe receipt.</p>', 404);
+      else return page('Not found', '<div class="kicker">— LIFTED STATES PRO —</div><h1>Nothing here.</h1><p>If you just bought the PRO upgrade and you were redirected here without a session ID, email <a href="mailto:hello@colmacpulse.com">hello@colmacpulse.com</a> with your Stripe receipt.</p>', 404);
       if (json) return Response.json({ license: token }, { headers: { 'cache-control': 'no-store', 'access-control-allow-origin': '*' } });
       return page('Your license',
         `<div class="kicker">— LIFTED STATES PRO —</div>` +
@@ -99,7 +99,7 @@ export default {
       );
     } catch (e) {
       const status = e instanceof Fail ? e.status : 500;
-      const msg = e instanceof Fail ? e.message : 'Something went wrong on our side. Email col@colmacpulse.com with your Stripe receipt.';
+      const msg = e instanceof Fail ? e.message : 'Something went wrong on our side. Email hello@colmacpulse.com with your Stripe receipt.';
       if (json) return Response.json({ error: msg }, { status, headers: { 'cache-control': 'no-store', 'access-control-allow-origin': '*' } });
       return page('License problem',
         `<div class="kicker">— LIFTED STATES PRO —</div>` +
