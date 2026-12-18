@@ -10638,8 +10638,9 @@ function forceRenderFingerprint(elId, blend){
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function pct(n){ return Math.round(n*100) + '%'; }
   var LICENSE_KEY = 'sv_pro_license_v1';
-  // TODO: swap for the real Lemon Squeezy checkout URL when the product is live
-  var LS_CHECKOUT_URL = 'https://colmacpulse.lemonsqueezy.com/buy/lifted-states-pro';
+  // Live Stripe Checkout for LIFTED STATES PRO — $29 one-time
+  // Stripe product: prod_VpkhvDuHg104Df · price: price_1Uo5CaI3kpkFkrvp3BphztEA
+  var LS_CHECKOUT_URL = 'https://buy.stripe.com/dRmbJ1dLN65pdgf5rZcbC03';
   function isPro(){
     if (localStorage.getItem(PRO_KEY) === '1') return true;
     var k = (localStorage.getItem(LICENSE_KEY) || '').trim();
@@ -11004,8 +11005,8 @@ function forceRenderFingerprint(elId, blend){
       '<div class="lsRep__gateKicker">— LIFTED STATES PRO —</div>'+
       '<div class="lsRep__gateTitle">Unlock your full signature report</div>'+
       '<div class="lsRep__gateBody">Classification plates, mood signatures, time dominance, defining sessions, aromatic profiles. Plus FIND (closest-known strain) and GROW (dial in your next session).</div>'+
-      '<button class="lsRep__gateBtn" type="button" onclick="window.open(\''+LS_CHECKOUT_URL+'\',\'_blank\')">GO PRO →</button>'+
-      '<span class="lsRep__gatePrice">one-time purchase · yours forever · offline</span>'+
+      '<button class="lsRep__gateBtn" type="button" onclick="window.open(\''+LS_CHECKOUT_URL+'\',\'_blank\')">GO PRO · $29 →</button>'+
+      '<span class="lsRep__gatePrice">$29 one-time · yours forever · no subscription</span>'+
       '<div class="lsRep__license">'+
         '<div class="lsRep__licenseKicker">already bought? paste your license key</div>'+
         '<div class="lsRep__licenseRow">'+
