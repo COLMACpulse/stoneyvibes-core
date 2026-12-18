@@ -119,6 +119,16 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 .rsDots{display:flex;gap:3px;flex-wrap:wrap}
 .rsDot{display:inline-block;width:6px;height:6px;border-radius:50%;border:0.5px solid var(--gold);opacity:0.4}
 .rsDot.on{background:var(--gold);border-color:var(--gold);opacity:1}
+/* Undocumented section */
+.undocBody{font-family:Georgia,serif;font-size:14px;color:#c2c6b7;line-height:1.65;margin:10px 0}
+.undocBody em{color:#d6be85;font-style:italic}
+.undocChip{display:inline-block;padding:1px 8px;font-size:10px;letter-spacing:0.18em;color:#d6a6b8;border:0.5px solid rgba(214,166,184,0.5);border-radius:3px;font-family:Georgia,serif;margin:0 2px;vertical-align:1px}
+.undocBlock{padding:22px 24px;background:#171b13;border:0.5px solid rgba(214,166,184,0.25);border-radius:10px}
+.undocCard{padding:26px 24px;background:rgba(177,140,158,0.07);border:0.5px solid rgba(214,166,184,0.4);border-radius:10px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.undocKicker{font-size:10px;letter-spacing:0.28em;color:#d6a6b8;margin-bottom:10px;font-family:Georgia,serif}
+.undocH3{margin:0 0 14px;font-weight:400;font-size:19px;letter-spacing:0.06em;color:#f3d9a0;font-family:Georgia,serif}
+.undocBadge{display:inline-block;padding:4px 12px;font-size:9px;letter-spacing:0.28em;color:#d6a6b8;background:rgba(214,166,184,0.1);border:0.5px solid rgba(214,166,184,0.4);border-radius:3px;margin:4px 0 14px}
+.undocTitle{font-family:Georgia,serif;font-size:20px;color:#f3d9a0;font-style:italic;letter-spacing:0.04em;margin:0 0 12px;line-height:1.3}
 @media (max-width:760px){
  .rsShelf{grid-template-columns:repeat(2,1fr)}
  .rsDuo{grid-template-columns:1fr}
@@ -261,6 +271,26 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
         </div>
       </div>
       <div class="rsCall">Six more sessions. Then you name it. That becomes your signature.</div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="h-undoc" id="undoc">
+  <h2 id="h-undoc">When the catalog can't help you</h2>
+  <p class="kicker">Some strains have no breeder sheet, no lineage, no public record.</p>
+  <div class="rsDuo">
+    <div class="undocBlock">
+      <div class="undocKicker">THE CASE FOR UNKNOWN</div>
+      <h3 class="undocH3">Not every strain is in the catalog.</h3>
+      <p class="undocBody">A buddy's clone. A dispensary jar from a decade ago. A phenotype that never made the registry. You tag it <span class="undocChip">UNKNOWN</span> at stash — a conscious choice, not a fallback — and keep logging.</p>
+      <p class="undocBody">Your sessions become the only record that exists. Over fifteen of them, your bush names itself <em>"undocumented · the signature is yours"</em> and FIND stops trying to match a catalog that can't help.</p>
+      <p class="undocBody" style="font-size:12px;color:#8a8f7e;font-style:italic;margin-top:14px">Case in point: FRIES KUSH. No data anywhere. A San Diego dispensary jar from the 90s. The only record of that strain is the one you build.</p>
+    </div>
+    <div class="undocCard">
+      <div class="undocKicker">FIND · UNDOCUMENTED SIGNATURE</div>
+      <div class="undocBadge">NO CATALOG MATCH</div>
+      <div class="undocTitle">This signature is uniquely yours.</div>
+      <div class="undocBody" style="font-style:italic;margin:0">No published lineage. No breeder sheet. Your sessions are the only record that exists. Keep logging — the signature becomes more defensible every time.</div>
     </div>
   </div>
 </section>
