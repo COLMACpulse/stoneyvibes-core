@@ -10385,7 +10385,9 @@ function forceRenderFingerprint(elId, blend){
       if (!sig.canHarvest) return;
       var modal = document.createElement('div');
       modal.className = 'lsNameModal';
-      modal.innerHTML = '<div class="lsNameModal__card"><div class="lsNameModal__kicker">— NAME YOUR STRAIN —</div><div class="lsNameModal__title">session 15. the mark is yours.</div><div class="lsNameModal__sub">'+((sig.dominantLean||'').toLowerCase())+'-leaning · '+(sig.dominantTerps.slice(0,2).join(', ')||'')+' · '+sig.dominantTime+'</div><input class="lsNameModal__input" id="lsNameInput" maxlength="40" placeholder="BMAC\'S ATTACK" autofocus /><div class="lsNameModal__btns"><button class="lsNameModal__btn" id="lsNameCancel">later</button><button class="lsNameModal__btn primary" id="lsNameConfirm">STAMP IT</button></div></div>';
+      var names = ["BMAC'S ATTACK","DAD'S CHAIR","LONG HAUL","RED ZONE","HOME GAME","BENCH PRESS","QUIET HOUR","SOFT LAUNCH"];
+      var placeholderName = names[Math.floor(Math.random() * names.length)];
+      modal.innerHTML = '<div class="lsNameModal__card"><div class="lsNameModal__kicker">— NAME YOUR STRAIN —</div><div class="lsNameModal__title">session 15. the mark is yours.</div><div class="lsNameModal__sub">'+((sig.dominantLean||'').toLowerCase())+'-leaning · '+(sig.dominantTerps.slice(0,2).join(', ')||'')+' · '+sig.dominantTime+'</div><input class="lsNameModal__input" id="lsNameInput" maxlength="40" placeholder="'+placeholderName+'" autofocus /><div class="lsNameModal__btns"><button class="lsNameModal__btn" id="lsNameCancel">later</button><button class="lsNameModal__btn primary" id="lsNameConfirm">STAMP IT</button></div></div>';
       document.body.appendChild(modal);
       document.getElementById('lsNameCancel').onclick = function(){ modal.remove(); };
       document.getElementById('lsNameConfirm').onclick = function(){
@@ -10554,6 +10556,34 @@ function forceRenderFingerprint(elId, blend){
 .lsRep__gateBtn:hover{background:#e8c547}
 .lsRep__gatePrice{display:block;margin-top:8px;font-size:9px;letter-spacing:0.18em;color:#8a8f7e;font-style:italic;font-family:Georgia,serif}
 .lsRep__blur{filter:blur(4px);opacity:0.5;pointer-events:none;user-select:none}
+/* FIND */
+.lsRep__find{padding:14px 16px;background:rgba(74,95,58,0.1);border:0.5px solid rgba(197,169,58,0.4);border-radius:8px}
+.lsRep__findTop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.lsRep__findName{font-family:Georgia,serif;font-size:19px;color:#f3d9a0;letter-spacing:0.04em}
+.lsRep__findScore{font-size:10px;letter-spacing:0.18em;color:#c5a93a;font-style:italic;white-space:nowrap}
+.lsRep__findLineage{font-size:11px;letter-spacing:0.08em;color:#8a8f7e;margin-bottom:10px;font-style:italic;font-family:Georgia,serif}
+.lsRep__findTags{display:flex;flex-wrap:wrap;gap:5px}
+.lsRep__findAlts{margin-top:12px;padding-top:10px;border-top:0.5px dashed rgba(214,190,133,0.25)}
+.lsRep__findAltsKicker{font-size:9px;letter-spacing:0.22em;color:#8a8f7e;margin-bottom:6px}
+.lsRep__findAlt{display:flex;justify-content:space-between;padding:4px 0;font-size:12px;color:#c2c6b7;font-family:Georgia,serif;font-style:italic}
+.lsRep__findAlt span:last-child{font-size:10px;letter-spacing:0.14em;color:#8a8f7e}
+.lsRep__findNote{margin-top:10px;font-size:9px;letter-spacing:0.14em;color:#6a6e5c;font-style:italic;font-family:Georgia,serif;text-align:center}
+/* GROW */
+.lsRep__grow{padding:14px 16px;background:rgba(0,0,0,0.25);border:0.5px solid rgba(214,190,133,0.3);border-radius:8px;display:flex;flex-direction:column;gap:9px}
+.lsRep__growRow{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:baseline;font-size:12px;color:#c2c6b7;font-family:Georgia,serif;line-height:1.5}
+.lsRep__growK{font-size:9px;letter-spacing:0.22em;color:#c5a93a;font-family:Georgia,serif;font-style:normal;text-transform:uppercase}
+/* license activation inside gate */
+.lsRep__license{margin-top:14px;padding-top:12px;border-top:0.5px dashed rgba(214,190,133,0.3)}
+.lsRep__licenseKicker{font-size:9px;letter-spacing:0.22em;color:#8a8f7e;margin-bottom:6px;text-transform:uppercase}
+.lsRep__licenseRow{display:flex;gap:6px}
+.lsRep__licenseInput{flex:1;background:rgba(0,0,0,0.3);border:0.5px solid rgba(214,190,133,0.4);color:#f3d9a0;padding:7px 10px;border-radius:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.04em}
+.lsRep__licenseInput:focus{outline:none;border-color:#c5a93a}
+.lsRep__licenseBtn{background:rgba(214,190,133,0.14);color:#d6be85;border:0.5px solid rgba(214,190,133,0.4);padding:7px 14px;border-radius:3px;cursor:pointer;font-size:10px;letter-spacing:0.18em;font-family:Georgia,serif;white-space:nowrap}
+.lsRep__licenseBtn:hover{background:rgba(214,190,133,0.25)}
+@media (max-width:620px){
+  .lsRep__findTop{flex-direction:column;align-items:flex-start;gap:2px}
+  .lsRep__growRow{grid-template-columns:1fr;gap:2px}
+}
 @media (max-width:620px){
   .lsRep__hdr{padding:26px 20px 16px}
   .lsRep__name{font-size:24px}
@@ -10580,7 +10610,27 @@ function forceRenderFingerprint(elId, blend){
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function pct(n){ return Math.round(n*100) + '%'; }
-  function isPro(){ return localStorage.getItem(PRO_KEY) === '1'; }
+  var LICENSE_KEY = 'sv_pro_license_v1';
+  // TODO: swap for the real Lemon Squeezy checkout URL when the product is live
+  var LS_CHECKOUT_URL = 'https://colmacpulse.lemonsqueezy.com/buy/lifted-states-pro';
+  function isPro(){
+    if (localStorage.getItem(PRO_KEY) === '1') return true;
+    var k = (localStorage.getItem(LICENSE_KEY) || '').trim();
+    return k.length >= 8;
+  }
+  function activateLicense(key){
+    var k = String(key || '').trim();
+    if (k.length < 8) return false;
+    // TODO: replace with real Lemon Squeezy license verification (POST to
+    // https://api.lemonsqueezy.com/v1/licenses/activate with license_key + instance_name).
+    // For now any 8+ char key unlocks locally.
+    localStorage.setItem(LICENSE_KEY, k);
+    return true;
+  }
+  function clearLicense(){
+    localStorage.removeItem(LICENSE_KEY);
+    localStorage.removeItem(PRO_KEY);
+  }
 
   function openDB(){
     return new Promise(function(res, rej){
@@ -10767,12 +10817,104 @@ function forceRenderFingerprint(elId, blend){
     setTimeout(function(){ el.textContent = 'COPY SEED'; }, 1400);
   }
 
-  function renderFindBlock(){
+  // ---- STRAIN CATALOG (general-knowledge classifications, verify with source) ----
+  var STRAIN_CATALOG = [
+    { name:"Northern Lights",      lean:"INDICA",  smells:["earthy","piney","sweet"],         moods:["MELLOW","SLEEPY","CALM"],       parentage:"Afghani × Thai × Shiva Skunk" },
+    { name:"Granddaddy Purple",    lean:"INDICA",  smells:["sweet","berry","grape"],          moods:["SLEEPY","MELLOW","RELAXED"],    parentage:"Purple Urkle × Big Bud" },
+    { name:"Afghan Kush",          lean:"INDICA",  smells:["earthy","piney","gas"],           moods:["MELLOW","SLEEPY","CALM"],       parentage:"Afghani landrace" },
+    { name:"Bubba Kush",           lean:"INDICA",  smells:["earthy","sweet","piney"],         moods:["MELLOW","SLEEPY","RELAXED"],    parentage:"OG Kush × unknown Northern Lights phenotype" },
+    { name:"Purple Punch",         lean:"INDICA",  smells:["sweet","berry","grape"],          moods:["SLEEPY","MELLOW","CALM"],       parentage:"Larry OG × Granddaddy Purple" },
+    { name:"Zkittlez",             lean:"INDICA",  smells:["sweet","citrus","berry"],         moods:["CALM","RELAXED","MELLOW"],      parentage:"Grape Ape × Grapefruit" },
+    { name:"Do-Si-Dos",            lean:"INDICA",  smells:["earthy","sweet","floral"],        moods:["MELLOW","SLEEPY","RELAXED"],    parentage:"Girl Scout Cookies × Face Off OG" },
+    { name:"OG Kush",              lean:"HYBRID",  smells:["earthy","piney","citrus"],        moods:["MELLOW","CALM","CREATIVE"],     parentage:"unknown (Chemdawg × Hindu Kush suspected)" },
+    { name:"Girl Scout Cookies",   lean:"HYBRID",  smells:["sweet","earthy","mint"],          moods:["CREATIVE","MELLOW","FOCUSED"],  parentage:"OG Kush × Durban Poison" },
+    { name:"Wedding Cake",         lean:"HYBRID",  smells:["sweet","earthy","vanilla"],       moods:["MELLOW","CALM","CREATIVE"],     parentage:"Triangle Kush × Animal Mints" },
+    { name:"Gelato",               lean:"HYBRID",  smells:["sweet","citrus","floral"],        moods:["CREATIVE","MELLOW","FOCUSED"],  parentage:"Sunset Sherbet × Thin Mint GSC" },
+    { name:"Runtz",                lean:"HYBRID",  smells:["sweet","berry","citrus"],         moods:["CREATIVE","SOCIAL","MELLOW"],    parentage:"Zkittlez × Gelato" },
+    { name:"GG4 / Gorilla Glue",   lean:"HYBRID",  smells:["earthy","piney","gas"],           moods:["MELLOW","FOCUSED","CREATIVE"],  parentage:"Chem's Sister × Sour Dubb × Chocolate Diesel" },
+    { name:"Chemdawg",             lean:"HYBRID",  smells:["gas","earthy","piney"],           moods:["FOCUSED","CREATIVE","MELLOW"],  parentage:"unknown (Chem lineage)" },
+    { name:"Blue Dream",           lean:"HYBRID",  smells:["sweet","berry","piney"],          moods:["CREATIVE","FOCUSED","SOCIAL"],  parentage:"Blueberry × Haze" },
+    { name:"Pineapple Express",    lean:"HYBRID",  smells:["sweet","citrus","piney"],         moods:["CREATIVE","SOCIAL","FOCUSED"],  parentage:"Trainwreck × Hawaiian" },
+    { name:"Sour Diesel",          lean:"SATIVA",  smells:["gas","citrus","earthy"],          moods:["CREATIVE","FOCUSED","SOCIAL"],  parentage:"Chemdawg 91 × Super Skunk" },
+    { name:"Durban Poison",        lean:"SATIVA",  smells:["sweet","citrus","piney"],         moods:["FOCUSED","CREATIVE","SOCIAL"],  parentage:"South African landrace" },
+    { name:"Jack Herer",           lean:"SATIVA",  smells:["piney","earthy","citrus"],        moods:["FOCUSED","CREATIVE","SOCIAL"],  parentage:"Haze × Northern Lights #5 × Shiva Skunk" },
+    { name:"Green Crack",          lean:"SATIVA",  smells:["citrus","sweet","piney"],         moods:["FOCUSED","CREATIVE","SOCIAL"],  parentage:"Skunk #1 × unknown" },
+    { name:"Super Lemon Haze",     lean:"SATIVA",  smells:["citrus","sweet","piney"],         moods:["CREATIVE","FOCUSED","SOCIAL"],  parentage:"Lemon Skunk × Super Silver Haze" }
+  ];
+
+  function findClosest(h, sessions){
+    // Build a compact signature vector from the harvest + its sessions
+    var hSmells = (h.profile.smells||[]).map(function(s){ return s.toLowerCase(); });
+    var hMoods = h.profile.moods || [];
+    var hLean = (h.profile.lean || '').toUpperCase();
+    // Enrich smell set with aromatic tags from sessions (lowercased)
+    var smellBag = new Set(hSmells);
+    sessions.forEach(function(s){ (s.smell||[]).forEach(function(x){ smellBag.add(String(x).toLowerCase()); }); });
+    // Enrich mood set
+    var moodBag = new Set(hMoods);
+    sessions.forEach(function(s){ (s.mood||[]).forEach(function(x){ moodBag.add(String(x).toUpperCase()); }); });
+
+    function overlap(a, b){
+      if (!a.size || !b.length) return 0;
+      var hit = 0; b.forEach(function(x){ if (a.has(x)) hit++; });
+      return hit / Math.max(a.size, b.length);
+    }
+    function leanScore(sLean){
+      if (!hLean || hLean === 'UNKNOWN') return 0.35;
+      if (sLean === hLean) return 1;
+      if (sLean === 'HYBRID' || hLean === 'HYBRID') return 0.55;
+      return 0;
+    }
+    var scored = STRAIN_CATALOG.map(function(strain){
+      var sm = overlap(smellBag, strain.smells);
+      var mo = overlap(moodBag, strain.moods);
+      var le = leanScore(strain.lean);
+      var score = le * 0.42 + sm * 0.33 + mo * 0.25;
+      return { strain: strain, score: score, sm: sm, mo: mo, le: le };
+    }).sort(function(a,b){ return b.score - a.score; });
+    return scored.slice(0, 3);
+  }
+
+  function renderFindBlock(h, sessions){
+    var matches = findClosest(h, sessions);
+    if (!matches.length) return '';
+    var top = matches[0];
+    var rest = matches.slice(1);
     return '<div class="lsRep__sec">'+
-      '<div class="lsRep__sec-kicker">CLOSEST KNOWN STRAIN</div>'+
-      '<div class="lsRep__locked">'+
-        '<div class="lsRep__lockedBadge">FIND · COMING SOON</div>'+
-        'matched against thousands of lineages.<br/>when your signature is stable, we find the strain closest to yours — by chemistry, by feel, by use.'+
+      '<div class="lsRep__sec-kicker">FIND · CLOSEST KNOWN STRAIN</div>'+
+      '<div class="lsRep__find">'+
+        '<div class="lsRep__findTop">'+
+          '<div class="lsRep__findName">'+esc(top.strain.name)+'</div>'+
+          '<div class="lsRep__findScore">'+pct(top.score)+' match</div>'+
+        '</div>'+
+        '<div class="lsRep__findLineage">'+esc(top.strain.lean.toLowerCase())+' · '+esc(top.strain.parentage)+'</div>'+
+        '<div class="lsRep__findTags">'+
+          top.strain.smells.map(function(s){ return '<span class="lsRep__tag">'+esc(s)+'</span>'; }).join('')+
+        '</div>'+
+      '</div>'+
+      (rest.length ? '<div class="lsRep__findAlts"><div class="lsRep__findAltsKicker">RELATED SIGNATURES</div>'+
+        rest.map(function(r){ return '<div class="lsRep__findAlt"><span>'+esc(r.strain.name)+'</span><span>'+pct(r.score)+'</span></div>'; }).join('')+
+      '</div>' : '')+
+      '<div class="lsRep__findNote">general classifications. verify with your source before purchase.</div>'+
+    '</div>';
+  }
+
+  // ---- GROW: dial-in prescription for next session ----
+  function renderGrowBlock(h, sessions, mood, tp){
+    var lean = (h.profile.lean || 'UNKNOWN').toLowerCase();
+    var topMood = mood[0] ? mood[0].label.toLowerCase() : 'this mood';
+    var topTime = tp.dominant || 'evening';
+    var topSmells = (h.profile.smells || []).slice(0,2).join(' and ') || 'the dominant aromatics';
+    var periodCopy = {morning:'morning', afternoon:'afternoon', evening:'evening', night:'night-before-bed'}[topTime] || topTime;
+    var avoidMood = ({MELLOW:'WIRED', CALM:'WIRED', SLEEPY:'FOCUSED', RELAXED:'HEAVY', FOCUSED:'MELLOW', CREATIVE:'HEAVY', SOCIAL:'QUIET', HAPPY:'HEAVY'})[mood[0]?.label] || '';
+    return '<div class="lsRep__sec">'+
+      '<div class="lsRep__sec-kicker">GROW · DIAL IN YOUR NEXT SESSION</div>'+
+      '<div class="lsRep__grow">'+
+        '<div class="lsRep__growRow"><span class="lsRep__growK">LOOK FOR</span><span>'+esc(lean)+' · '+esc(topSmells)+'</span></div>'+
+        '<div class="lsRep__growRow"><span class="lsRep__growK">WHEN</span><span>'+esc(periodCopy)+'</span></div>'+
+        '<div class="lsRep__growRow"><span class="lsRep__growK">AIM FOR</span><span>'+esc(topMood)+'</span></div>'+
+        (avoidMood ? '<div class="lsRep__growRow"><span class="lsRep__growK">AVOID</span><span>'+esc(avoidMood.toLowerCase())+' outcomes — note it in your transcript if it shows</span></div>' : '')+
+        '<div class="lsRep__growRow"><span class="lsRep__growK">LOG TO CONFIRM</span><span>the signal holds across '+Math.max(3, Math.ceil((h.sessionCount||15)/5))+' more sessions, or drifts.</span></div>'+
       '</div>'+
     '</div>';
   }
@@ -10781,10 +10923,34 @@ function forceRenderFingerprint(elId, blend){
     return '<div class="lsRep__gate">'+
       '<div class="lsRep__gateKicker">— LIFTED STATES PRO —</div>'+
       '<div class="lsRep__gateTitle">Unlock your full signature report</div>'+
-      '<div class="lsRep__gateBody">Classification plates, mood signatures, time dominance, defining sessions, aromatic profiles. Plus FIND (closest-known match) and GROW (dial in your next session) when they drop.</div>'+
-      '<button class="lsRep__gateBtn" type="button" onclick="document.getElementById(\'lsReportOverlay\')?.remove();window.open(\'https://colmacpulse.com\',\'_blank\')">GO PRO →</button>'+
-      '<span class="lsRep__gatePrice">launching soon · colmacpulse.com</span>'+
+      '<div class="lsRep__gateBody">Classification plates, mood signatures, time dominance, defining sessions, aromatic profiles. Plus FIND (closest-known strain) and GROW (dial in your next session).</div>'+
+      '<button class="lsRep__gateBtn" type="button" onclick="window.open(\''+LS_CHECKOUT_URL+'\',\'_blank\')">GO PRO →</button>'+
+      '<span class="lsRep__gatePrice">one-time purchase · yours forever · offline</span>'+
+      '<div class="lsRep__license">'+
+        '<div class="lsRep__licenseKicker">already bought? paste your license key</div>'+
+        '<div class="lsRep__licenseRow">'+
+          '<input class="lsRep__licenseInput" id="lsLicenseInput" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="64" />'+
+          '<button class="lsRep__licenseBtn" type="button" onclick="LS_REPORT.activateFromInput()">ACTIVATE</button>'+
+        '</div>'+
+      '</div>'+
     '</div>';
+  }
+  function activateFromInput(){
+    var input = document.getElementById('lsLicenseInput');
+    if (!input) return;
+    var k = input.value.trim();
+    if (activateLicense(k)){
+      // re-open report with PRO view
+      var overlay = document.getElementById('lsReportOverlay');
+      var currentIdx = overlay ? Number(overlay.getAttribute('data-idx')) : 0;
+      if (overlay) overlay.remove();
+      open(currentIdx);
+    } else {
+      input.style.borderColor = '#b55';
+      input.value = '';
+      input.placeholder = 'need at least 8 characters';
+      setTimeout(function(){ input.style.borderColor = ''; input.placeholder = 'XXXX-XXXX-XXXX-XXXX'; }, 2200);
+    }
   }
 
   async function open(idx){
@@ -10832,7 +10998,7 @@ function forceRenderFingerprint(elId, blend){
       '<div class="lsRep__body">'+
         renderClassificationBlock(cls)+
         (pro
-          ? (renderMoodBlock(mood) + renderSmellBlock(smell) + renderTimeBlock(tp) + renderPatternsBlock(patterns) + renderSeedBlock(seed) + renderFindBlock())
+          ? (renderMoodBlock(mood) + renderSmellBlock(smell) + renderTimeBlock(tp) + renderPatternsBlock(patterns) + renderFindBlock(h, inLean) + renderGrowBlock(h, inLean, mood, tp) + renderSeedBlock(seed))
           : (gatedSection(renderMoodBlock(mood)) + renderGate())
         )+
       '</div>'+
@@ -10842,6 +11008,7 @@ function forceRenderFingerprint(elId, blend){
     if (overlay) overlay.remove();
     overlay = document.createElement('div');
     overlay.id = 'lsReportOverlay';
+    overlay.setAttribute('data-idx', String(idx));
     overlay.innerHTML = content;
     overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.remove(); });
     document.body.appendChild(overlay);
@@ -10850,7 +11017,7 @@ function forceRenderFingerprint(elId, blend){
     document.addEventListener('keydown', escListener);
   }
 
-  window.LS_REPORT = { open: open, copySeed: copySeed };
+  window.LS_REPORT = { open: open, copySeed: copySeed, activateFromInput: activateFromInput, activateLicense: activateLicense, clearLicense: clearLicense, isPro: isPro };
 })();
 </script>
 
@@ -11145,7 +11312,7 @@ function forceRenderFingerprint(elId, blend){
       b.onclick = function(){
         var t = b.getAttribute('data-tier');
         if (t === 'PRO') localStorage.setItem('sv_pro_v1','1');
-        else localStorage.removeItem('sv_pro_v1');
+        else { localStorage.removeItem('sv_pro_v1'); localStorage.removeItem('sv_pro_license_v1'); }
         banner.querySelectorAll('[data-tier]').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-tier')===t); });
         // close any open report so it re-renders with new tier
         var ov = document.getElementById('lsReportOverlay'); if (ov) ov.remove();
