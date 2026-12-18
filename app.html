@@ -10562,7 +10562,11 @@ function forceRenderFingerprint(elId, blend){
 .lsRep__findName{font-family:Georgia,serif;font-size:19px;color:#f3d9a0;letter-spacing:0.04em}
 .lsRep__findScore{font-size:10px;letter-spacing:0.18em;color:#c5a93a;font-style:italic;white-space:nowrap}
 .lsRep__findLineage{font-size:11px;letter-spacing:0.08em;color:#8a8f7e;margin-bottom:10px;font-style:italic;font-family:Georgia,serif}
-.lsRep__findTags{display:flex;flex-wrap:wrap;gap:5px}
+.lsRep__findAroma{font-size:12px;color:#c2c6b7;line-height:1.5;margin:8px 0 10px;font-family:Georgia,serif;font-style:italic}
+.lsRep__findTerps{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:8px}
+.lsRep__findTags{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.lsRep__findLab{font-size:8px;letter-spacing:0.22em;color:#8a8f7e;margin-right:4px;text-transform:uppercase}
+.lsRep__findTerp{display:inline-block;padding:2px 8px;font-size:9px;letter-spacing:0.08em;color:#b18c9e;border:0.5px solid rgba(177,140,158,0.4);border-radius:3px;font-family:ui-monospace,Menlo,monospace}
 .lsRep__findAlts{margin-top:12px;padding-top:10px;border-top:0.5px dashed rgba(214,190,133,0.25)}
 .lsRep__findAltsKicker{font-size:9px;letter-spacing:0.22em;color:#8a8f7e;margin-bottom:6px}
 .lsRep__findAlt{display:flex;justify-content:space-between;padding:4px 0;font-size:12px;color:#c2c6b7;font-family:Georgia,serif;font-style:italic}
@@ -10817,29 +10821,46 @@ function forceRenderFingerprint(elId, blend){
     setTimeout(function(){ el.textContent = 'COPY SEED'; }, 1400);
   }
 
-  // ---- STRAIN CATALOG (general-knowledge classifications, verify with source) ----
+  // ---- STRAIN CATALOG — 36 cultivars from the 2026 General Cannabis Strain Catalog ----
+  // Covers 2026 Leafly nominees, dispensary sales leaders, and heritage genetics.
+  // Each strain is tagged with lean + terpenes + smells + moods for similarity matching.
   var STRAIN_CATALOG = [
-    { name:"Northern Lights",      lean:"INDICA",  smells:["earthy","piney","sweet"],         moods:["MELLOW","SLEEPY","CALM"],       parentage:"Afghani × Thai × Shiva Skunk" },
-    { name:"Granddaddy Purple",    lean:"INDICA",  smells:["sweet","berry","grape"],          moods:["SLEEPY","MELLOW","RELAXED"],    parentage:"Purple Urkle × Big Bud" },
-    { name:"Afghan Kush",          lean:"INDICA",  smells:["earthy","piney","gas"],           moods:["MELLOW","SLEEPY","CALM"],       parentage:"Afghani landrace" },
-    { name:"Bubba Kush",           lean:"INDICA",  smells:["earthy","sweet","piney"],         moods:["MELLOW","SLEEPY","RELAXED"],    parentage:"OG Kush × unknown Northern Lights phenotype" },
-    { name:"Purple Punch",         lean:"INDICA",  smells:["sweet","berry","grape"],          moods:["SLEEPY","MELLOW","CALM"],       parentage:"Larry OG × Granddaddy Purple" },
-    { name:"Zkittlez",             lean:"INDICA",  smells:["sweet","citrus","berry"],         moods:["CALM","RELAXED","MELLOW"],      parentage:"Grape Ape × Grapefruit" },
-    { name:"Do-Si-Dos",            lean:"INDICA",  smells:["earthy","sweet","floral"],        moods:["MELLOW","SLEEPY","RELAXED"],    parentage:"Girl Scout Cookies × Face Off OG" },
-    { name:"OG Kush",              lean:"HYBRID",  smells:["earthy","piney","citrus"],        moods:["MELLOW","CALM","CREATIVE"],     parentage:"unknown (Chemdawg × Hindu Kush suspected)" },
-    { name:"Girl Scout Cookies",   lean:"HYBRID",  smells:["sweet","earthy","mint"],          moods:["CREATIVE","MELLOW","FOCUSED"],  parentage:"OG Kush × Durban Poison" },
-    { name:"Wedding Cake",         lean:"HYBRID",  smells:["sweet","earthy","vanilla"],       moods:["MELLOW","CALM","CREATIVE"],     parentage:"Triangle Kush × Animal Mints" },
-    { name:"Gelato",               lean:"HYBRID",  smells:["sweet","citrus","floral"],        moods:["CREATIVE","MELLOW","FOCUSED"],  parentage:"Sunset Sherbet × Thin Mint GSC" },
-    { name:"Runtz",                lean:"HYBRID",  smells:["sweet","berry","citrus"],         moods:["CREATIVE","SOCIAL","MELLOW"],    parentage:"Zkittlez × Gelato" },
-    { name:"GG4 / Gorilla Glue",   lean:"HYBRID",  smells:["earthy","piney","gas"],           moods:["MELLOW","FOCUSED","CREATIVE"],  parentage:"Chem's Sister × Sour Dubb × Chocolate Diesel" },
-    { name:"Chemdawg",             lean:"HYBRID",  smells:["gas","earthy","piney"],           moods:["FOCUSED","CREATIVE","MELLOW"],  parentage:"unknown (Chem lineage)" },
-    { name:"Blue Dream",           lean:"HYBRID",  smells:["sweet","berry","piney"],          moods:["CREATIVE","FOCUSED","SOCIAL"],  parentage:"Blueberry × Haze" },
-    { name:"Pineapple Express",    lean:"HYBRID",  smells:["sweet","citrus","piney"],         moods:["CREATIVE","SOCIAL","FOCUSED"],  parentage:"Trainwreck × Hawaiian" },
-    { name:"Sour Diesel",          lean:"SATIVA",  smells:["gas","citrus","earthy"],          moods:["CREATIVE","FOCUSED","SOCIAL"],  parentage:"Chemdawg 91 × Super Skunk" },
-    { name:"Durban Poison",        lean:"SATIVA",  smells:["sweet","citrus","piney"],         moods:["FOCUSED","CREATIVE","SOCIAL"],  parentage:"South African landrace" },
-    { name:"Jack Herer",           lean:"SATIVA",  smells:["piney","earthy","citrus"],        moods:["FOCUSED","CREATIVE","SOCIAL"],  parentage:"Haze × Northern Lights #5 × Shiva Skunk" },
-    { name:"Green Crack",          lean:"SATIVA",  smells:["citrus","sweet","piney"],         moods:["FOCUSED","CREATIVE","SOCIAL"],  parentage:"Skunk #1 × unknown" },
-    { name:"Super Lemon Haze",     lean:"SATIVA",  smells:["citrus","sweet","piney"],         moods:["CREATIVE","FOCUSED","SOCIAL"],  parentage:"Lemon Skunk × Super Silver Haze" }
+    { name:"Black Maple", lean:"INDICA", split:"INDICA HYB", parentage:"Dulce de Uva × Sherbanger", terps:["CARYOPHYLLENE", "MYRCENE", "HUMULENE"], smells:["sweet", "berry", "gas"], moods:["MELLOW", "SLEEPY", "CALM"], aroma:"Maple syrup, dark grape, gas; heavy evening calm" },
+    { name:"Blue Lobster", lean:"INDICA", split:"INDICA HYB", parentage:"Apples & Bananas × Eye Candy", terps:["LIMONENE", "CARYOPHYLLENE", "MYRCENE"], smells:["sweet", "berry", "gas"], moods:["CALM", "MELLOW"], aroma:"Sweet berry candy, cream, light fuel; soothing" },
+    { name:"Dante's Inferno", lean:"INDICA", split:"INDICA HYB", parentage:"Oreoz × Devil Driver", terps:["CARYOPHYLLENE", "LIMONENE", "LINALOOL"], smells:["sweet", "berry", "spicy"], moods:["HEAVY", "MELLOW"], aroma:"Sweet strawberry cream, black pepper; high potency" },
+    { name:"Glitter Bomb", lean:"INDICA", split:"INDICA HYB", parentage:"Grape Gas #10 × OGKB Blueberry Headband", terps:["MYRCENE", "CARYOPHYLLENE", "LINALOOL"], smells:["berry", "gas", "earthy"], moods:["MELLOW", "RELAXED", "SLEEPY"], aroma:"Candied blueberry, diesel, earth; deeply relaxing" },
+    { name:"Sub Zero", lean:"INDICA", split:"INDICA HYB", parentage:"Oreoz × Super Boof", terps:["CARYOPHYLLENE", "LIMONENE", "MYRCENE"], smells:["sweet", "citrus", "gas"], moods:["CALM", "MELLOW"], aroma:"Frosted citrus, chocolate dough, fuel; tranquil" },
+    { name:"Ice Cream Cake", lean:"INDICA", split:"INDICA HYB", parentage:"Wedding Cake × Gelato #33", terps:["CARYOPHYLLENE", "LIMONENE", "MYRCENE"], smells:["sweet", "gas"], moods:["SLEEPY", "MELLOW"], aroma:"Vanilla frosting, sweet dough, gas; sedating" },
+    { name:"Granddaddy Purple", lean:"INDICA", split:"INDICA", parentage:"Purple Urkle × Big Bud", terps:["MYRCENE", "PINENE", "CARYOPHYLLENE"], smells:["berry", "earthy"], moods:["SLEEPY", "MELLOW"], aroma:"Classic grape, wild berry, earth; nighttime rest" },
+    { name:"White Truffle", lean:"INDICA", split:"INDICA HYB", parentage:"Gorilla Butter (GG4 × Peanut Butter Breath)", terps:["CARYOPHYLLENE", "LIMONENE", "HUMULENE"], smells:["earthy"], moods:["MELLOW", "QUIET", "RELAXED"], aroma:"Savory earth, garlic-nut, skunk; quiet body melt" },
+    { name:"Northern Lights", lean:"INDICA", split:"PURE INDICA", parentage:"Afghani × Thai Landrace", terps:["MYRCENE", "CARYOPHYLLENE", "PINENE"], smells:["sweet", "piney", "spicy", "earthy"], moods:["SLEEPY"], aroma:"Sweet pine, warm spice, earth; classic sedation" },
+    { name:"Bubba Kush", lean:"INDICA", split:"INDICA", parentage:"OG Kush × Northern Lights (unconfirmed)", terps:["CARYOPHYLLENE", "LIMONENE", "MYRCENE"], smells:["earthy", "sweet"], moods:["CALM", "MELLOW", "SLEEPY", "HEAVY"], aroma:"Roasted coffee, dark cocoa, hash; heavy tranquilizer" },
+    { name:"Brownie Scout", lean:"INDICA", split:"INDICA HYB", parentage:"Platinum GSC × Kosher Kush", terps:["CARYOPHYLLENE", "LIMONENE", "MYRCENE"], smells:["sweet", "earthy", "spicy"], moods:["SLEEPY", "HEAVY"], aroma:"Chocolate brownie, earth, spice; couch-lock potency" },
+    { name:"Banana Kush", lean:"INDICA", split:"INDICA HYB", parentage:"Ghost OG × Skunk Haze", terps:["LIMONENE", "MYRCENE", "CARYOPHYLLENE"], smells:["sweet"], moods:["MELLOW", "HAPPY"], aroma:"Ripe banana, sweet tropical kush; mellow euphoria" },
+    { name:"Permanent Marker", lean:"HYBRID", split:"HYBRID", parentage:"(Biscotti × Jealousy) × Sherb Bx", terps:["MYRCENE", "LIMONENE", "CARYOPHYLLENE"], smells:["floral", "sweet", "gas"], moods:["CREATIVE"], aroma:"Pungent ink/solvent, soapy candy, gas; tingly" },
+    { name:"Super Boof", lean:"HYBRID", split:"50/50 HYB", parentage:"Black Cherry Punch × Tropicana Cookies", terps:["MYRCENE", "CARYOPHYLLENE", "LIMONENE"], smells:["citrus", "berry", "earthy"], moods:["HAPPY", "SOCIAL"], aroma:"Sour cherry, blood orange, funk; giggly & upbeat" },
+    { name:"Lemon Cherry Gelato", lean:"HYBRID", split:"HYBRID", parentage:"Sunset Sherbert × Girl Scout Cookies", terps:["CARYOPHYLLENE", "LIMONENE", "LINALOOL"], smells:["citrus", "sweet", "berry"], moods:["FOCUSED", "SOCIAL", "CLEAR"], aroma:"Tart lemon, sweet cherry, cream; balanced lift" },
+    { name:"Runtz", lean:"HYBRID", split:"50/50 HYB", parentage:"Zkittlez × Gelato", terps:["CARYOPHYLLENE", "LIMONENE", "LINALOOL"], smells:["sweet"], moods:["SOCIAL", "HAPPY", "CREATIVE"], aroma:"Sugary tropical fruit candy; euphoric & talkative" },
+    { name:"Zoap", lean:"HYBRID", split:"HYBRID", parentage:"Rainbow Sherbet × Pink Guava", terps:["CARYOPHYLLENE", "LIMONENE", "HUMULENE"], smells:["floral", "sweet", "citrus", "earthy"], moods:["HAPPY", "RELAXED"], aroma:"Floral soap, sweet citrus, earth; giggly & relaxed" },
+    { name:"Lantz", lean:"HYBRID", split:"HYBRID", parentage:"Green Lantern × Ridgeline Runtz", terps:["LIMONENE", "CARYOPHYLLENE", "MYRCENE"], smells:["sweet", "citrus", "piney", "gas"], moods:["FOCUSED", "SOCIAL"], aroma:"Sweet lime candy, pine, gas; vibrant head-body balance" },
+    { name:"Moroccan Peaches", lean:"HYBRID", split:"HYBRID", parentage:"Spanish Barbara × Lemon Tree", terps:["MYRCENE", "LIMONENE", "PINENE"], smells:["sweet", "citrus", "earthy"], moods:["FOCUSED", "CLEAR"], aroma:"Ripe fuzzy peach, citrus zest, hash; smooth uplift" },
+    { name:"Toad Venom", lean:"HYBRID", split:"HYBRID", parentage:"Animal Face × SinMint Cookies", terps:["CARYOPHYLLENE", "LIMONENE", "MYRCENE"], smells:["spicy", "gas", "sweet", "earthy"], moods:["HEAVY", "MELLOW"], aroma:"Sharp mint gas, cookie dough, earth; heavy-hitting" },
+    { name:"Wedding Cake", lean:"HYBRID", split:"HYBRID", parentage:"Triangle Kush × Animal Mints", terps:["CARYOPHYLLENE", "LIMONENE", "MYRCENE"], smells:["sweet", "spicy", "earthy"], moods:["MELLOW", "CALM"], aroma:"Rich vanilla icing, pepper, earth; warm relaxation" },
+    { name:"Gelato", lean:"HYBRID", split:"HYBRID", parentage:"Sunset Sherbert × Thin Mint GSC", terps:["CARYOPHYLLENE", "LIMONENE", "HUMULENE"], smells:["sweet", "berry", "floral", "gas"], moods:["CALM", "MELLOW"], aroma:"Sweet berry cream, lavender, gas; versatile calm" },
+    { name:"GG4", lean:"HYBRID", split:"HYBRID", parentage:"Chem's Sister × Sour Dubb × Chocolate Diesel", terps:["CARYOPHYLLENE", "MYRCENE", "LIMONENE"], smells:["gas", "piney", "citrus", "earthy"], moods:["SLEEPY", "MELLOW", "HEAVY"], aroma:"Pungent diesel, pine, sour earth; heavy body glue" },
+    { name:"OG Kush", lean:"HYBRID", split:"HYBRID", parentage:"Chemdawg × Lemon Thai × Hindu Kush", terps:["MYRCENE", "LIMONENE", "CARYOPHYLLENE"], smells:["gas", "earthy"], moods:["MELLOW", "CREATIVE"], aroma:"Lemon-pine fuel, earthy skunk; classic head-and-body" },
+    { name:"MAC 1", lean:"HYBRID", split:"50/50 HYB", parentage:"Alien Cookies × (Columbian × Starfighter)", terps:["LIMONENE", "PINENE", "CARYOPHYLLENE"], smells:["citrus", "floral", "spicy", "gas"], moods:["FOCUSED", "HAPPY", "CLEAR"], aroma:"Creamy orange, floral spice, diesel; clear euphoria" },
+    { name:"Gary Payton", lean:"HYBRID", split:"HYBRID", parentage:"The Y × Snowman", terps:["CARYOPHYLLENE", "LIMONENE", "LINALOOL"], smells:["sweet", "gas", "spicy"], moods:["FOCUSED", "CALM", "CLEAR"], aroma:"Apricot gas, black pepper, herbal; alert yet grounded" },
+    { name:"Chimera", lean:"SATIVA", split:"SATIVA HYB", parentage:"White Truffle × The Creature", terps:["LIMONENE", "CARYOPHYLLENE", "LINALOOL"], smells:["sweet", "citrus"], moods:["FOCUSED", "CREATIVE", "CLEAR"], aroma:"Sweet port wine, caramel, citrus; bright cerebral" },
+    { name:"Blue Dream", lean:"SATIVA", split:"SATIVA HYB", parentage:"Blueberry × Super Silver Haze", terps:["MYRCENE", "PINENE", "CARYOPHYLLENE"], smells:["sweet", "berry", "spicy"], moods:["CREATIVE", "MELLOW"], aroma:"Sweet blueberry, herbal haze; creative & smooth" },
+    { name:"Sour Diesel", lean:"SATIVA", split:"SATIVA HYB", parentage:"Chemdawg 91 × Super Skunk", terps:["CARYOPHYLLENE", "MYRCENE", "LIMONENE"], smells:["gas", "citrus", "earthy"], moods:["FOCUSED", "SOCIAL", "WIRED"], aroma:"Sharp fuel, sour lemon, skunk; fast-acting energy" },
+    { name:"Jack Herer", lean:"SATIVA", split:"SATIVA HYB", parentage:"Haze × (Northern Lights #5 × Shiva Skunk)", terps:["TERPINOLENE", "CARYOPHYLLENE", "PINENE"], smells:["piney", "spicy", "citrus"], moods:["FOCUSED", "CLEAR"], aroma:"Fresh pine, spicy cedar, citrus; clear-headed focus" },
+    { name:"Durban Poison", lean:"SATIVA", split:"PURE SATIVA", parentage:"South African Landrace (Durban)", terps:["TERPINOLENE", "MYRCENE", "OCIMENE"], smells:["sweet", "spicy", "piney", "earthy"], moods:["FOCUSED", "SOCIAL", "CLEAR"], aroma:"Sweet anise, pine, earthy spice; pure daytime drive" },
+    { name:"Pineapple Express", lean:"SATIVA", split:"SATIVA HYB", parentage:"Trainwreck × Hawaiian", terps:["CARYOPHYLLENE", "LIMONENE", "PINENE"], smells:["sweet", "piney"], moods:["SOCIAL", "HAPPY"], aroma:"Fresh pineapple, cedar, mango; upbeat & social" },
+    { name:"Tangie", lean:"SATIVA", split:"SATIVA HYB", parentage:"California Orange × Skunk #1", terps:["MYRCENE", "PINENE", "TERPINOLENE"], smells:["citrus", "sweet"], moods:["CREATIVE", "CLEAR"], aroma:"Fresh-peeled tangerine, sweet citrus; creative lift" },
+    { name:"Tropicana Cookies", lean:"SATIVA", split:"SATIVA HYB", parentage:"Girl Scout Cookies × Tangie", terps:["CARYOPHYLLENE", "LIMONENE", "HUMULENE"], smells:["citrus", "spicy"], moods:["SOCIAL", "HAPPY", "CLEAR"], aroma:"Sour orange juice, cookie spice; energizing mood boost" },
+    { name:"Green Crack", lean:"SATIVA", split:"SATIVA HYB", parentage:"Skunk #1 × Afghani", terps:["MYRCENE", "CARYOPHYLLENE", "PINENE"], smells:["citrus", "sweet", "earthy"], moods:["FOCUSED", "CLEAR"], aroma:"Tangy mango, citrus, sweet earth; sharp daytime focus" },
+    { name:"Super Lemon Haze", lean:"SATIVA", split:"SATIVA HYB", parentage:"Lemon Skunk × Super Silver Haze", terps:["TERPINOLENE", "CARYOPHYLLENE", "OCIMENE"], smells:["citrus", "sweet", "spicy"], moods:["SOCIAL", "FOCUSED", "WIRED"], aroma:"Zesty lemon candy, haze spice; lively & energetic" }
   ];
 
   function findClosest(h, sessions){
@@ -10853,6 +10874,15 @@ function forceRenderFingerprint(elId, blend){
     // Enrich mood set
     var moodBag = new Set(hMoods);
     sessions.forEach(function(s){ (s.mood||[]).forEach(function(x){ moodBag.add(String(x).toUpperCase()); }); });
+    // Terpene signal — only if the user has recorded any NOTICEABLE or DOMINANT levels
+    var terpBag = new Set();
+    sessions.forEach(function(s){
+      var t = s.terpenes || {};
+      Object.keys(t).forEach(function(k){
+        if (t[k] === 'NOTICEABLE' || t[k] === 'DOMINANT') terpBag.add(String(k).toUpperCase());
+      });
+    });
+    var hasTerpSignal = terpBag.size > 0;
 
     function overlap(a, b){
       if (!a.size || !b.length) return 0;
@@ -10865,21 +10895,30 @@ function forceRenderFingerprint(elId, blend){
       if (sLean === 'HYBRID' || hLean === 'HYBRID') return 0.55;
       return 0;
     }
+    // When the user has terpene data, weight it; otherwise its share goes to smell.
+    var weights = hasTerpSignal
+      ? { lean: 0.36, smell: 0.24, mood: 0.20, terp: 0.20 }
+      : { lean: 0.42, smell: 0.33, mood: 0.25, terp: 0.00 };
     var scored = STRAIN_CATALOG.map(function(strain){
       var sm = overlap(smellBag, strain.smells);
       var mo = overlap(moodBag, strain.moods);
       var le = leanScore(strain.lean);
-      var score = le * 0.42 + sm * 0.33 + mo * 0.25;
-      return { strain: strain, score: score, sm: sm, mo: mo, le: le };
+      var te = hasTerpSignal ? overlap(terpBag, strain.terps || []) : 0;
+      var score = le * weights.lean + sm * weights.smell + mo * weights.mood + te * weights.terp;
+      return { strain: strain, score: score, sm: sm, mo: mo, le: le, te: te };
     }).sort(function(a,b){ return b.score - a.score; });
-    return scored.slice(0, 3);
+    return { matches: scored.slice(0, 3), hasTerpSignal: hasTerpSignal };
   }
 
   function renderFindBlock(h, sessions){
-    var matches = findClosest(h, sessions);
+    var result = findClosest(h, sessions);
+    var matches = result.matches;
     if (!matches.length) return '';
     var top = matches[0];
     var rest = matches.slice(1);
+    var terpChips = (top.strain.terps||[]).slice(0,3).map(function(t){
+      return '<span class="lsRep__findTerp">'+esc(t.toLowerCase())+'</span>';
+    }).join('');
     return '<div class="lsRep__sec">'+
       '<div class="lsRep__sec-kicker">FIND · CLOSEST KNOWN STRAIN</div>'+
       '<div class="lsRep__find">'+
@@ -10887,15 +10926,17 @@ function forceRenderFingerprint(elId, blend){
           '<div class="lsRep__findName">'+esc(top.strain.name)+'</div>'+
           '<div class="lsRep__findScore">'+pct(top.score)+' match</div>'+
         '</div>'+
-        '<div class="lsRep__findLineage">'+esc(top.strain.lean.toLowerCase())+' · '+esc(top.strain.parentage)+'</div>'+
-        '<div class="lsRep__findTags">'+
+        '<div class="lsRep__findLineage">'+esc(top.strain.split.toLowerCase())+' · '+esc(top.strain.parentage)+'</div>'+
+        '<div class="lsRep__findAroma">"'+esc(top.strain.aroma)+'"</div>'+
+        '<div class="lsRep__findTerps"><span class="lsRep__findLab">DOMINANT TERPENES</span>'+terpChips+'</div>'+
+        '<div class="lsRep__findTags"><span class="lsRep__findLab">AROMATIC MATCH</span>'+
           top.strain.smells.map(function(s){ return '<span class="lsRep__tag">'+esc(s)+'</span>'; }).join('')+
         '</div>'+
       '</div>'+
       (rest.length ? '<div class="lsRep__findAlts"><div class="lsRep__findAltsKicker">RELATED SIGNATURES</div>'+
         rest.map(function(r){ return '<div class="lsRep__findAlt"><span>'+esc(r.strain.name)+'</span><span>'+pct(r.score)+'</span></div>'; }).join('')+
       '</div>' : '')+
-      '<div class="lsRep__findNote">general classifications. verify with your source before purchase.</div>'+
+      '<div class="lsRep__findNote">cross-breeder reference catalog, 2026. chemotype stacks vary by phenotype, cultivation, and cure — verify with your source\'s COA.</div>'+
     '</div>';
   }
 
