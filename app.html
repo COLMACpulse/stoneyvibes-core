@@ -2997,14 +2997,29 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
             </label>
 
             <label class="field">
-              <span class="label">Type (optional)</span>
-              <select id="stashType" class="select">
+              <span class="label">Classification</span>
+              <div class="row chipRow" id="stashTypeChips" style="gap:6px; margin-top:2px; flex-wrap:wrap;">
+                <button type="button" class="btn btnTiny chip" data-stash-type="INDICA">INDICA</button>
+                <button type="button" class="btn btnTiny chip" data-stash-type="SATIVA">SATIVA</button>
+                <button type="button" class="btn btnTiny chip" data-stash-type="HYBRID">HYBRID</button>
+                <button type="button" class="btn btnTiny chip" data-stash-type="UNKNOWN">UNKNOWN</button>
+              </div>
+              <select id="stashType" class="select" hidden aria-hidden="true">
                 <option value="">NOT SET</option>
                 <option value="INDICA">INDICA</option>
                 <option value="SATIVA">SATIVA</option>
                 <option value="HYBRID">HYBRID</option>
                 <option value="UNKNOWN">UNKNOWN</option>
               </select>
+              <script>
+              (function(){
+                var chips = document.querySelectorAll('#stashTypeChips [data-stash-type]');
+                var sel = document.getElementById('stashType');
+                function sync(){ var v = sel.value; chips.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-stash-type') === v); }); }
+                chips.forEach(function(b){ b.addEventListener('click', function(){ var v = b.getAttribute('data-stash-type'); sel.value = (sel.value === v) ? '' : v; sel.dispatchEvent(new Event('change', {bubbles:true})); sync(); }); });
+                sel.addEventListener('change', sync); sync();
+              })();
+              </script>
             </label>
           </div>
 
