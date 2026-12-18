@@ -10124,17 +10124,17 @@ function forceRenderFingerprint(elId, blend){
 @keyframes bushPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,190,133,0.6)}50%{box-shadow:0 0 0 10px rgba(214,190,133,0)}}
 @media (max-width:520px){.bushCard{grid-template-columns:100px 1fr;padding:14px 12px;gap:12px}.bushCard__stage svg{width:92px;height:118px}}
 
-#pageGarden .page_inner{padding:12px 12px 24px}
-.gardenHero{text-align:center;padding:16px 10px 10px}
-.gardenHero__title{font-family:ui-serif,Georgia,serif;font-size:22px;color:#f3d9a0;letter-spacing:0.04em}
-.gardenHero__sub{font-style:italic;font-size:12px;color:#8a8f7e;margin-top:4px;font-family:ui-serif,Georgia,serif}
-.gardenGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
+#pageSignatures .page_inner{padding:12px 12px 24px}
+.signaturesHero{text-align:center;padding:16px 10px 10px}
+.signaturesHero__title{font-family:ui-serif,Georgia,serif;font-size:22px;color:#f3d9a0;letter-spacing:0.04em}
+.signaturesHero__sub{font-style:italic;font-size:12px;color:#8a8f7e;margin-top:4px;font-family:ui-serif,Georgia,serif}
+.signaturesGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
 .harvestCard{background:#171b13;border:0.5px solid #414634;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .2s}
 .harvestCard:hover{border-color:#d6be85}
 .harvestCard__name{font-family:ui-serif,Georgia,serif;font-size:15px;color:#f3d9a0;letter-spacing:0.04em;font-weight:500}
 .harvestCard__profile{font-size:11px;color:#c2c6b7;font-family:ui-serif,Georgia,serif;line-height:1.4;font-style:italic}
 .harvestCard__date{font-size:9px;letter-spacing:0.18em;color:#8a8f7e;margin-top:auto;padding-top:6px}
-.gardenEmpty{text-align:center;padding:40px 20px;color:#8a8f7e;font-family:ui-serif,Georgia,serif;font-style:italic;font-size:13px;line-height:1.6}
+.signaturesEmpty{text-align:center;padding:40px 20px;color:#8a8f7e;font-family:ui-serif,Georgia,serif;font-style:italic;font-size:13px;line-height:1.6}
 
 .lsNameModal{position:fixed;inset:0;background:rgba(10,13,10,0.86);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
 .lsNameModal__card{background:#12170f;border:1px solid #d6be85;border-radius:12px;padding:28px 24px;max-width:420px;width:100%;text-align:center}
@@ -10324,23 +10324,23 @@ function forceRenderFingerprint(elId, blend){
     if (countMount) countMount.textContent = sig.count+' / '+MIN_SESSIONS+' REVEALED';
   }
 
-  function injectGardenPage(){
+  function injectSignaturesPage(){
     var pages = document.getElementById('pages');
-    if (!pages || document.getElementById('pageGarden')) return;
+    if (!pages || document.getElementById('pageSignatures')) return;
     var g = document.createElement('section');
     g.className = 'page';
-    g.id = 'pageGarden';
-    g.innerHTML = '<div class="page_inner"><div class="gardenHero"><div class="gardenHero__title">GARDEN</div><div class="gardenHero__sub">named strains you grew.</div></div><div class="gardenGrid" id="gardenGridMount"></div></div>';
+    g.id = 'pageSignatures';
+    g.innerHTML = '<div class="page_inner"><div class="signaturesHero"><div class="signaturesHero__title">SIGNATURES</div><div class="signaturesHero__sub">the strains you named.</div></div><div class="signaturesGrid" id="signaturesGridMount"></div></div>';
     pages.appendChild(g);
   }
 
-  function renderGarden(){
-    injectGardenPage();
-    var mount = document.getElementById('gardenGridMount');
+  function renderSignatures(){
+    injectSignaturesPage();
+    var mount = document.getElementById('signaturesGridMount');
     if (!mount) return;
     var harvests = loadHarvests();
     if (!harvests.length) {
-      mount.outerHTML = '<div class="gardenEmpty" id="gardenGridMount">no harvests yet.<br/>your first bush will land here<br/>when you name it at session 15.</div>';
+      mount.outerHTML = '<div class="signaturesEmpty" id="signaturesGridMount">no signatures yet.<br/>your first one lands here<br/>when you name it at session 15.</div>';
       return;
     }
     mount.innerHTML = harvests.slice().reverse().map(function(h, idx){
@@ -10409,11 +10409,11 @@ function forceRenderFingerprint(elId, blend){
     saveHarvests(harvests);
     setAnchor(Date.now());
     renderBush();
-    renderGarden();
+    renderSignatures();
     try {
       var pages = document.getElementById('pages');
-      var garden = document.getElementById('pageGarden');
-      if (pages && garden) pages.scrollTo({ left: garden.offsetLeft, behavior: 'smooth' });
+      var sig = document.getElementById('pageSignatures');
+      if (pages && sig) pages.scrollTo({ left: sig.offsetLeft, behavior: 'smooth' });
     } catch(e){}
   }
 
@@ -10486,20 +10486,20 @@ function forceRenderFingerprint(elId, blend){
 
   function init(){
     injectBushWidget();
-    injectGardenPage();
+    injectSignaturesPage();
     renderBush();
-    renderGarden();
+    renderSignatures();
     renderCombine();
     ['tabHome','tabAsk','tabStash','tabSessions'].forEach(function(id){
       var el = document.getElementById(id);
       if (!el) return;
       var orig = el.onclick;
-      el.onclick = function(ev){ if (orig) orig.call(this, ev); setTimeout(function(){ renderBush(); renderGarden(); renderCombine(); }, 100); };
+      el.onclick = function(ev){ if (orig) orig.call(this, ev); setTimeout(function(){ renderBush(); renderSignatures(); renderCombine(); }, 100); };
     });
-    document.addEventListener('visibilitychange', function(){ if (!document.hidden){ renderBush(); renderGarden(); renderCombine(); } });
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden){ renderBush(); renderSignatures(); renderCombine(); } });
   }
 
-  window.LS_BUSH = { renderBush: renderBush, renderGarden: renderGarden, openNameCeremony: openNameCeremony, computeSignature: computeSignature, copySeed: copySeed, MIN_SESSIONS: MIN_SESSIONS };
+  window.LS_BUSH = { renderBush: renderBush, renderSignatures: renderSignatures, openNameCeremony: openNameCeremony, computeSignature: computeSignature, copySeed: copySeed, MIN_SESSIONS: MIN_SESSIONS };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else setTimeout(init, 400);
