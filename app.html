@@ -10221,12 +10221,21 @@ function forceRenderFingerprint(elId, blend){
     var dominantSmells = Object.keys(smellCounts).sort(function(a,b){ return smellCounts[b]-smellCounts[a]; }).slice(0,3).map(function(x){ return x.toLowerCase(); });
 
     var timeBuckets = {morning:0,afternoon:0,evening:0,night:0};
+    var TC_TO_BUCKET = {'AM':'morning','MID-DAY':'afternoon','PM':'evening','NIGHT/SLEEP':'night'};
     sessions.forEach(function(s){
-      var h = new Date(Number(s.createdAt)||0).getHours();
-      if (h < 6 || h >= 22) timeBuckets.night++;
-      else if (h < 12) timeBuckets.morning++;
-      else if (h < 17) timeBuckets.afternoon++;
-      else timeBuckets.evening++;
+      // Prefer the user's declared time-of-experience (timeContext), then the
+      // captured localHour, and only fall back to the save timestamp.
+      var b = TC_TO_BUCKET[String(s.timeContext||'').toUpperCase()];
+      if (!b) {
+        var h = Number.isInteger(s.localHour) && s.localHour >= 0 && s.localHour <= 23
+          ? s.localHour
+          : new Date(Number(s.createdAt)||0).getHours();
+        if (h < 6 || h >= 22) b = 'night';
+        else if (h < 12) b = 'morning';
+        else if (h < 17) b = 'afternoon';
+        else b = 'evening';
+      }
+      timeBuckets[b]++;
     });
     var dominantTime = Object.keys(timeBuckets).sort(function(a,b){ return timeBuckets[b]-timeBuckets[a]; })[0];
 
@@ -10753,12 +10762,21 @@ function forceRenderFingerprint(elId, blend){
 
   function timeProfile(sessions){
     var buckets = {morning:0, afternoon:0, evening:0, night:0};
+    var TC_TO_BUCKET = {'AM':'morning','MID-DAY':'afternoon','PM':'evening','NIGHT/SLEEP':'night'};
     sessions.forEach(function(s){
-      var h = new Date(Number(s.createdAt)||0).getHours();
-      if (h < 6 || h >= 22) buckets.night++;
-      else if (h < 12) buckets.morning++;
-      else if (h < 17) buckets.afternoon++;
-      else buckets.evening++;
+      // Prefer the user's declared time-of-experience (timeContext), then the
+      // captured localHour, and only fall back to the save timestamp.
+      var b = TC_TO_BUCKET[String(s.timeContext||'').toUpperCase()];
+      if (!b) {
+        var h = Number.isInteger(s.localHour) && s.localHour >= 0 && s.localHour <= 23
+          ? s.localHour
+          : new Date(Number(s.createdAt)||0).getHours();
+        if (h < 6 || h >= 22) b = 'night';
+        else if (h < 12) b = 'morning';
+        else if (h < 17) b = 'afternoon';
+        else b = 'evening';
+      }
+      buckets[b]++;
     });
     var total = buckets.morning + buckets.afternoon + buckets.evening + buckets.night;
     var order = ['morning','afternoon','evening','night'];
@@ -11014,7 +11032,7 @@ function forceRenderFingerprint(elId, blend){
       (rest.length ? '<div class="lsRep__findAlts"><div class="lsRep__findAltsKicker">RELATED SIGNATURES</div>'+
         rest.map(function(r){ return '<div class="lsRep__findAlt"><span>'+esc(r.strain.name)+'</span><span>'+pct(r.score)+'</span></div>'; }).join('')+
       '</div>' : '')+
-      '<div class="lsRep__findNote">cross-breeder reference catalog, 2026. chemotype stacks vary by phenotype, cultivation, and cure — verify with your source\'s COA.</div>'+
+      '<div class="lsRep__findNote">source: 2026 General Cannabis Strain Reference Catalog (cross-breeder compilation of 36 market-defining cultivars). Chemotype stacks vary by phenotype, cultivation, and cure — verify with your source\'s COA.</div>'+
     '</div>';
   }
 
