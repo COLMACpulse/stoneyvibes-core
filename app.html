@@ -10188,8 +10188,8 @@ function forceRenderFingerprint(elId, blend){
 
     var count = sessions.length;
     // UNKNOWN is a conscious choice too — a strain with no public lineage data
-    // (think: a buddy's clone from a 90s San Diego dispensary) is legitimately
-    // UNKNOWN, and the user picked that chip. Any of the four counts as classified.
+    // (think: a phenotype grown from a 90s film-canister mystery seed) is
+    // legitimately UNKNOWN, and the user picked that chip. Any of the four counts.
     var VALID = ['INDICA','SATIVA','HYBRID','UNKNOWN'];
     var classified = sessions.filter(function(s){
       var it = byId.get(s.stashId);
@@ -11023,7 +11023,7 @@ function forceRenderFingerprint(elId, blend){
           '<div class="lsRep__findUnknownKicker">NO CATALOG MATCH</div>'+
           '<div class="lsRep__findUnknownTitle">This signature is uniquely yours.</div>'+
           '<div class="lsRep__findUnknownBody">'+
-            'No published lineage. No breeder sheet. A buddy\'s clone, a dispensary jar from a decade back, or a phenotype that never made the registry. '+
+            'No published lineage. No breeder sheet. A mystery seed from a film canister, a clone three hands downstream, or a phenotype that never made the registry. '+
             'Your '+h.sessionCount+' sessions are the only record that exists. Keep logging — the signature becomes more defensible every time.'+
           '</div>'+
         '</div>'+
