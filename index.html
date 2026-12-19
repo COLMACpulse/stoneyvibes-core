@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LIFTED STATES · Personal Observation Journal</title>
-<meta name="description" content="A private journal for how cannabis actually lands on you. Record sessions by voice, photo or notes. Your records stay on your device. Free. No account. For adults 21+.">
+<title>LIFTED STATES · Personal Cannabis Observation System</title>
+<meta name="description" content="Observe. Classify by chemistry, not by label. Navigate the five canonical states by what's actually on your shelf. 108 cultivars, 8 lab-verified, local-only. Free. No account. 21+.">
 <meta name="theme-color" content="#151a12">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="canonical" href="https://liftedstates.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://liftedstates.com/">
-<meta property="og:title" content="LIFTED STATES · Personal Observation Journal">
-<meta property="og:description" content="A private journal for how cannabis actually lands on you. Local only. No accounts. No tracking.">
+<meta property="og:title" content="LIFTED STATES · Personal Cannabis Observation System">
+<meta property="og:description" content="Observe. Classify by chemistry, not by label. Navigate the five canonical states by what's on your shelf. Local-only. No accounts.">
 <meta property="og:image" content="https://liftedstates.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -142,6 +142,53 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
  .rsShelf{grid-template-columns:1fr 1fr}
 }
 
+/* Hero constellation preview */
+.heroConstellation{margin:28px auto 0;max-width:720px;padding:14px;background:radial-gradient(ellipse at center,rgba(21,26,18,0.6) 0%,rgba(9,12,9,0.95) 100%);border:0.5px solid rgba(217,183,93,0.18);border-radius:14px}
+.heroConstellation svg{width:100%;height:auto;display:block}
+.heroConstellationCaption{text-align:center;font-family:Georgia,serif;font-style:italic;font-size:12px;color:#8a8f7e;letter-spacing:0.08em;margin-top:10px}
+
+/* New instrument tier structure */
+.heroInstruments{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0 24px}
+.heroInst{padding:20px 22px;background:#171b13;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.heroInst::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,currentColor,transparent);opacity:0.6}
+.heroInst--navigate{border-color:rgba(126,92,179,0.4);color:#b89cde}
+.heroInst--navigate h3{color:#c9b3e8}
+.heroInst--compass{border-color:rgba(138,176,96,0.4);color:#a8c88a}
+.heroInst--compass h3{color:#b8d49c}
+.heroInst--lenses{border-color:rgba(184,70,70,0.5);color:#d08080}
+.heroInst--lenses h3{color:#dfa0a0}
+.heroInstKicker{font-size:10px;letter-spacing:0.3em;font-family:Georgia,serif;opacity:0.85}
+.heroInst h3{margin:0;font-weight:400;font-size:17px;font-family:Georgia,serif;letter-spacing:0.02em;line-height:1.3}
+.heroInst p{margin:0;font-family:Georgia,serif;font-size:13px;color:#c5c2ae;line-height:1.55}
+.heroInstTags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.heroInstTags span{font-size:9px;letter-spacing:0.22em;padding:2px 8px;border:0.5px solid currentColor;border-radius:999px;font-family:Georgia,serif;opacity:0.75}
+
+/* Core instruments subsection */
+.coreInstruments{margin-top:10px;padding:16px 18px;background:rgba(23,27,19,0.6);border:0.5px dashed rgba(217,183,93,0.25);border-radius:10px}
+.coreInstKicker{font-size:10px;letter-spacing:0.3em;color:var(--gold);font-family:Georgia,serif;margin-bottom:12px;text-align:center}
+.coreInstGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px}
+.coreInst{display:flex;flex-direction:column;gap:2px;padding:6px 0}
+.coreInst strong{font-family:Georgia,serif;font-weight:400;font-size:12px;letter-spacing:0.28em;color:var(--gold)}
+.coreInst em{font-family:Georgia,serif;font-style:italic;font-size:12px;color:#a7a894;line-height:1.4}
+
+/* What's in the system */
+.capsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0 18px}
+.capCard{padding:22px 20px;background:#171b13;border:0.5px solid var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.capNum{font-family:Georgia,serif;font-size:42px;color:var(--gold);line-height:1;font-style:italic}
+.capLab{font-size:9px;letter-spacing:0.28em;color:#8a8f7e;font-family:Georgia,serif}
+.capBody{font-family:Georgia,serif;font-size:12.5px;color:#c5c2ae;line-height:1.55;margin-top:4px}
+.capsFootnote{text-align:center;margin-top:18px;font-family:Georgia,serif;font-size:13px;color:#8a8f7e;letter-spacing:0.04em}
+
+@media (max-width:900px){
+ .heroInstruments{grid-template-columns:1fr}
+ .capsGrid{grid-template-columns:repeat(2,1fr)}
+ .coreInstGrid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:540px){
+ .capsGrid{grid-template-columns:1fr}
+ .coreInstGrid{grid-template-columns:1fr}
+}
+
 /* 21+ gate: same as the app, same key */
 #lsAgeGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:#090c09 url(assets/botanical-paper.webp?v=03) repeat 0 0/480px 480px}
 #lsAgeGate .box{max-width:420px;width:100%;text-align:center;padding:30px 24px}
@@ -169,28 +216,124 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
   <div class="hero-top">
     <div>
       <h1>LIFTED STATES</h1>
-      <div class="sub caps">Personal Observation Journal</div>
+      <div class="sub caps">Personal Cannabis Observation System</div>
       <div class="rule" aria-hidden="true"><i></i><b></b><i></i></div>
     </div>
     <div class="sigil-stage" aria-hidden="true">
       <img class="sigil" src="assets/lunar-ascension-cutout.webp" alt="" width="676" height="700">
     </div>
   </div>
-  <p class="tag">A private journal for how cannabis actually lands on you.</p>
+  <p class="tag">Observe. Classify by chemistry, not by label. Navigate the five states by what's on your shelf.</p>
   <a class="btn" href="app.html">Open Lifted States</a>
   <div class="fine">Free · No account · Your records stay on your device</div>
+
+  <!-- Landing constellation preview -->
+  <div class="heroConstellation" aria-hidden="true">
+    <svg viewBox="0 0 640 260" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <radialGradient id="hc-cre" cx="50%" cy="20%" r="30%"><stop offset="0%" stop-color="#e8c547" stop-opacity="0.35"/><stop offset="60%" stop-color="#e8c547" stop-opacity="0.05"/><stop offset="100%" stop-color="#e8c547" stop-opacity="0"/></radialGradient>
+        <radialGradient id="hc-soc" cx="88%" cy="50%" r="30%"><stop offset="0%" stop-color="#aacfe6" stop-opacity="0.35"/><stop offset="60%" stop-color="#aacfe6" stop-opacity="0.05"/><stop offset="100%" stop-color="#aacfe6" stop-opacity="0"/></radialGradient>
+        <radialGradient id="hc-sle" cx="72%" cy="90%" r="30%"><stop offset="0%" stop-color="#7e5cb3" stop-opacity="0.35"/><stop offset="60%" stop-color="#7e5cb3" stop-opacity="0.05"/><stop offset="100%" stop-color="#7e5cb3" stop-opacity="0"/></radialGradient>
+        <radialGradient id="hc-bod" cx="28%" cy="90%" r="30%"><stop offset="0%" stop-color="#d6a480" stop-opacity="0.35"/><stop offset="60%" stop-color="#d6a480" stop-opacity="0.05"/><stop offset="100%" stop-color="#d6a480" stop-opacity="0"/></radialGradient>
+        <radialGradient id="hc-cal" cx="12%" cy="50%" r="30%"><stop offset="0%" stop-color="#8ab060" stop-opacity="0.35"/><stop offset="60%" stop-color="#8ab060" stop-opacity="0.05"/><stop offset="100%" stop-color="#8ab060" stop-opacity="0"/></radialGradient>
+        <linearGradient id="hc-center" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f3d9a0"/><stop offset="100%" stop-color="#c5a93a"/></linearGradient>
+        <filter id="hc-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <rect width="640" height="260" fill="url(#hc-cre)"/>
+      <rect width="640" height="260" fill="url(#hc-soc)"/>
+      <rect width="640" height="260" fill="url(#hc-sle)"/>
+      <rect width="640" height="260" fill="url(#hc-bod)"/>
+      <rect width="640" height="260" fill="url(#hc-cal)"/>
+      <!-- Pentagon connectors -->
+      <path d="M320 50 L563 130 L461 236 L179 236 L77 130 Z" fill="none" stroke="#666b50" stroke-width="0.8" opacity="0.35"/>
+      <!-- Center sigil -->
+      <circle cx="320" cy="140" r="26" fill="none" stroke="url(#hc-center)" stroke-width="1" opacity="0.5"/>
+      <circle cx="320" cy="140" r="14" fill="url(#hc-center)" filter="url(#hc-glow)" opacity="0.92"/>
+      <text x="320" y="145" fill="#151a12" font-size="11" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.18em" font-weight="700">LS</text>
+      <!-- Anchor stars -->
+      <circle cx="320" cy="50" r="10" fill="#e8c547" filter="url(#hc-glow)"/><text x="320" y="30" fill="#e8c547" font-size="11" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.28em">CREATIVE</text>
+      <circle cx="563" cy="130" r="10" fill="#aacfe6" filter="url(#hc-glow)"/><text x="563" y="112" fill="#aacfe6" font-size="11" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.28em">SOCIAL</text>
+      <circle cx="461" cy="236" r="10" fill="#7e5cb3" filter="url(#hc-glow)"/><text x="461" y="256" fill="#7e5cb3" font-size="11" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.28em">SLEEP</text>
+      <circle cx="179" cy="236" r="10" fill="#d6a480" filter="url(#hc-glow)"/><text x="179" y="256" fill="#d6a480" font-size="11" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.28em">BODY</text>
+      <circle cx="77" cy="130" r="10" fill="#8ab060" filter="url(#hc-glow)"/><text x="77" y="112" fill="#8ab060" font-size="11" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.28em">CALM</text>
+    </svg>
+    <div class="heroConstellationCaption">Five canonical states · Your stash charts its own path between them</div>
+  </div>
 </header>
 
 <main>
 <section class="wrap" aria-labelledby="h-inst">
-  <h2 id="h-inst">Four instruments</h2>
+  <h2 id="h-inst">Three instruments, one engine</h2>
   <p class="kicker">Observation before classification. Experience before expectation.</p>
-  <div class="grid">
-    <div class="card inst p-gold"><img src="assets/track_icon-alpha02.png" alt=""><div><h3>TRACK</h3><p>Record an experience. Voice, photo or typed notes.</p></div></div>
-    <div class="card inst p-sage"><img src="assets/tune_icon-alpha02.png" alt=""><div><h3>TUNE</h3><p>Log state, senses and terpenes. Explore your own data.</p></div></div>
-    <div class="card inst p-berry"><img src="assets/blend_icon-alpha02.png" alt=""><div><h3>BLEND</h3><p>Explore a pairing from your recorded stash.</p></div></div>
-    <div class="card inst p-salt"><img src="assets/learn_icon-alpha02.png" alt=""><div><h3>LEARN</h3><p>Review the patterns your records actually show.</p></div></div>
+  <div class="heroInstruments">
+    <div class="card heroInst heroInst--navigate">
+      <div class="heroInstKicker">NAVIGATE</div>
+      <h3>You are here. Where do you want to go?</h3>
+      <p>Pick a destination state. The engine reads your stash and finds the best single strain or blend to reach it, with guardrails for fog, edge, sleep or heavy body.</p>
+      <div class="heroInstTags"><span>CREATIVE</span><span>SOCIAL</span><span>CALM</span><span>BODY</span><span>SLEEP</span></div>
+    </div>
+    <div class="card heroInst heroInst--compass">
+      <div class="heroInstKicker">COMPASS</div>
+      <h3>Where you are. Where you can go.</h3>
+      <p>Pick a strain you love and find more like it. See strains adjacent to your go-to pattern. Find quadrants you haven't visited. Design a terpene accord and search the catalog for the closest match.</p>
+      <div class="heroInstTags"><span>REPLICATE</span><span>ADJACENT</span><span>HORIZON</span><span>ACCORD</span></div>
+    </div>
+    <div class="card heroInst heroInst--lenses">
+      <div class="heroInstKicker">LENSES</div>
+      <h3>Score your stash against a doctrine.</h3>
+      <p>Frozen rubrics with gates and auto-cull flags. Pick a lens and your stash + catalog are scored KEEPER or CULLED with reasons. This is the only tool that says NO.</p>
+      <div class="heroInstTags"><span>IRON BLOOM</span><span>HOLD FAST</span></div>
+    </div>
   </div>
+  <div class="coreInstruments">
+    <div class="coreInstKicker">PLUS THE FUNDAMENTALS</div>
+    <div class="coreInstGrid">
+      <div class="coreInst"><strong>TRACK</strong><em>Log a session — voice, photo or notes.</em></div>
+      <div class="coreInst"><strong>STASH</strong><em>Your specimen library with photos and tags.</em></div>
+      <div class="coreInst"><strong>PATTERNS</strong><em>Constellation · sleep triangle · coverage score.</em></div>
+      <div class="coreInst"><strong>BLEND</strong><em>Explore pairings from your recorded stash.</em></div>
+      <div class="coreInst"><strong>EDIBLE</strong><em>Formula scoring + onset/peak/comedown timer.</em></div>
+      <div class="coreInst"><strong>BUDTENDER</strong><em>Share card with QR — match at the shop.</em></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="h-capabilities">
+  <h2 id="h-capabilities">What's in the system</h2>
+  <p class="kicker">Local-first. Private. No account. The data stays on your device.</p>
+  <div class="capsGrid">
+    <div class="capCard">
+      <div class="capNum">5</div>
+      <div class="capLab">CANONICAL STATES</div>
+      <div class="capBody">SLEEP · BODY · CALM · SOCIAL · CREATIVE — the locked V1 state-engine kernel plots every strain on a 7-dimensional terpene vector and projects into the field.</div>
+    </div>
+    <div class="capCard">
+      <div class="capNum">108</div>
+      <div class="capLab">CATALOG CULTIVARS</div>
+      <div class="capBody">Modern dessert, heritage kush, classic sativa, loud new runtz. 8 of them carry lab-verified batch COA data; the rest are ranked estimates. Tier badges show the confidence everywhere.</div>
+    </div>
+    <div class="capCard">
+      <div class="capNum">4</div>
+      <div class="capLab">EVIDENCE TIERS</div>
+      <div class="capBody">MEASURED · REPORTED · ESTIMATED · UNKNOWN. Missing data is never treated as zero. The math honestly tells you what it's standing on.</div>
+    </div>
+    <div class="capCard">
+      <div class="capNum">7</div>
+      <div class="capLab">TERPENE KEYBOARD</div>
+      <div class="capBody">Myrcene · Caryophyllene · Limonene · Pinene · Linalool · Terpinolene · Humulene — mapped to 6 color archetypes (PURPLE · YELLOW · RED · BLUE · GREEN · ORANGE) and 6 state profiles.</div>
+    </div>
+    <div class="capCard">
+      <div class="capNum">40</div>
+      <div class="capLab">SEED BANK</div>
+      <div class="capBody">A personal inventory record, user-annotated, historical rankings preserved as unverified — honored, not overstated. Live-in-stash highlighting when you're growing one.</div>
+    </div>
+    <div class="capCard">
+      <div class="capNum">3</div>
+      <div class="capLab">CALIBRATION LENSES</div>
+      <div class="capBody">IRON BLOOM for heavy / OHQ. HOLD FAST for regulated / build / steady. Frozen rubrics with gates, scales, weights and auto-cull flags. KEEPER verdicts with human-readable reasons.</div>
+    </div>
+  </div>
+  <div class="capsFootnote"><em>Observation before classification. Experience before expectation. UNKNOWN never equals zero. The math is overlap, not prediction.</em></div>
 </section>
 
 <section class="wrap" aria-labelledby="h-real" id="real">
@@ -306,10 +449,10 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
     <div class="card panel p-gold">
       <h3>What it is</h3>
       <ul>
-        <li>A record of how cannabis affects you. Not a strain review site.</li>
-        <li>No recommendations, no feed, no marketplace.</li>
-        <li>No strain name needed. Unknown samples count too.</li>
-        <li>Patterns build as your journal grows.</li>
+        <li>A navigation instrument for how cannabis actually lands on you. Not a strain review site.</li>
+        <li>No recommendations, no feed, no marketplace, no algorithm pushing anything.</li>
+        <li>No strain name needed. UNKNOWN samples count — tagged, never zeroed.</li>
+        <li>The constellation sharpens as your journal grows. The engine learns your voice, not the catalog's.</li>
       </ul>
     </div>
     <div class="card panel p-sage">
