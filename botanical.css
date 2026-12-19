@@ -194,3 +194,14 @@ html body #pageShowcase .uda-header img.uda-icon{width:auto!important;height:aut
  html body #pageStash .stash06-layout .stash-disc .terp-columns span{overflow-wrap:normal;word-break:normal}
 }
 
+/* UDA10 — MY DAILY PROFILE cards: fix letterbox distortion on desktop.
+   At mobile widths the cards are narrow and the 80px fixed image height is fine
+   (~2:1 aspect). At desktop the cards become 400–700px wide, so a 100% width ×
+   80px image becomes a 7:1 to 9:1 slit that violently crops standard 4:3 bud
+   photos. Reads as blur even though source resolution is up to 960px.
+   Fix: at desktop, swap the fixed height for a 3:2 aspect ratio with a sensible
+   max-height cap so the image stays photo-shaped. */
+@media(min-width:850px){
+ html body .temporalCard img{height:auto;aspect-ratio:3/2;max-height:260px;object-fit:cover}
+}
+
