@@ -4033,7 +4033,7 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
         <button class="tab" id="tabSessions" type="button" aria-label="Session"><span class="ls-nav-icon" aria-hidden="true">◉</span><span>Session</span></button>
         <button class="tab" id="tabAsk" type="button" aria-label="Ask"><span class="ls-nav-icon" aria-hidden="true">◇</span><span>ASK</span></button>
         <button class="tab" id="tabAbout" type="button" aria-label="More"><span class="ls-nav-icon" aria-hidden="true">☰</span><span>More</span></button>
-<button class="tab" id="tabShowcase" type="button"><span class="ls-nav-icon" aria-hidden="true"><img src="assets/session-flower-r06.webp" alt=""></span><span>ABOUT</span></button>
+<button class="tab" id="tabShowcase" type="button"><span class="ls-nav-icon" aria-hidden="true"><img src="assets/session-flower-r07.webp" alt=""></span><span>ABOUT</span></button>
         
       </div>
 
@@ -10169,7 +10169,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda07"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
@@ -10199,6 +10199,15 @@ function forceRenderFingerprint(elId, blend){
 .harvestCard__profile{font-size:11px;color:#c2c6b7;font-family:ui-serif,Georgia,serif;line-height:1.4;font-style:italic}
 .harvestCard__date{font-size:9px;letter-spacing:0.18em;color:#8a8f7e;margin-top:auto;padding-top:6px}
 .signaturesEmpty{text-align:center;padding:40px 20px;color:#8a8f7e;font-family:ui-serif,Georgia,serif;font-style:italic;font-size:13px;line-height:1.6}
+/* HOME page persistent signatures/budtender card */
+.lsHomeBudCard{margin:18px 14px 20px;padding:20px 20px 22px;background:linear-gradient(135deg,#1a1f17,#121714);border:1px solid #6a5a2a;border-radius:10px;text-align:center;box-shadow:0 2px 20px rgba(197,169,58,0.06)}
+.lsHomeBud__kicker{font-size:9px;letter-spacing:0.3em;color:#c5a93a;margin-bottom:10px;font-family:Georgia,serif}
+.lsHomeBud__title{margin:0 0 10px;font-size:18px;color:#f3d9a0;font-family:ui-serif,Georgia,serif;font-weight:400;letter-spacing:0.03em;line-height:1.35}
+.lsHomeBud__title em{color:#e8c547;font-style:italic;letter-spacing:0.02em}
+.lsHomeBud__body{margin:0 0 16px;font-size:13px;color:#b5b9a6;font-family:ui-serif,Georgia,serif;line-height:1.55;font-style:italic}
+.lsHomeBud__btn{background:#c5a93a;color:#141811;border:0;padding:11px 20px;border-radius:4px;cursor:pointer;font-size:10px;letter-spacing:0.24em;font-weight:600;font-family:Georgia,serif;transition:background 0.15s}
+.lsHomeBud__btn:hover{background:#e8c547}
+
 .signaturesDemoRow{margin:22px auto 0;max-width:360px;padding-top:20px;border-top:1px dashed #2a3028}
 .signaturesDemoBtn{background:transparent;color:#c5a93a;border:1px solid #6a5a2a;padding:9px 16px;font-size:10px;letter-spacing:0.24em;font-family:Georgia,serif;cursor:pointer;border-radius:3px;transition:background 0.15s,color 0.15s}
 .signaturesDemoBtn:hover{background:#c5a93a;color:#141811}
@@ -10581,6 +10590,7 @@ function forceRenderFingerprint(elId, blend){
     });
     var colors = ['#c5a93a','#8ab060','#aacfe6','#c89ad6','#d6a480','#F4E8A8','#6d8450','#5A2233'];
     var i = 0;
+    var placedLabels = []; // [{x,y,w,h}] for collision tracking
     scores.forEach(function(e, id){
       var item = byId.get(id);
       if (!item || !e._n) return;
@@ -10593,7 +10603,23 @@ function forceRenderFingerprint(elId, blend){
       var sx = cx + (ap.x - cx) * strength, sy = cy + (ap.y - cy) * strength;
       var color = colors[i % colors.length];
       svg += '<circle cx="'+sx+'" cy="'+sy+'" r="'+(3 + strength*3)+'" fill="'+color+'" opacity="'+(0.5 + strength*0.5)+'"/>';
-      svg += '<text x="'+sx+'" y="'+(sy-8)+'" fill="#e8dfc9" font-size="9" text-anchor="middle" font-family="ui-serif,Georgia,serif" font-style="italic">'+escapeHtml(item.name.slice(0,14))+'</text>';
+      // Label collision: if a label is already near this (sx, sy-8), push it up by 11px per overlap
+      var label = escapeHtml(item.name.slice(0,14));
+      var labelW = label.length * 5.2 + 4;
+      var ly = sy - 8;
+      var attempts = 0;
+      while (attempts < 8 && placedLabels.some(function(p){
+        return Math.abs(p.x - sx) < (p.w + labelW)/2 && Math.abs(p.y - ly) < 11;
+      })){
+        ly -= 11;
+        attempts++;
+      }
+      // Connector line from star to pushed-up label (if displaced)
+      if (ly < sy - 10) {
+        svg += '<line x1="'+sx+'" y1="'+(sy-4)+'" x2="'+sx+'" y2="'+(ly+3)+'" stroke="'+color+'" stroke-width="0.4" opacity="0.4"/>';
+      }
+      svg += '<text x="'+sx+'" y="'+ly+'" fill="#e8dfc9" font-size="9" text-anchor="middle" font-family="ui-serif,Georgia,serif" font-style="italic">'+label+'</text>';
+      placedLabels.push({ x: sx, y: ly, w: labelW, h: 11 });
       i++;
     });
     if (i === 0) {
@@ -11636,7 +11662,65 @@ function forceRenderFingerprint(elId, blend){
     btns.forEach(function(b){ if (b.textContent === 'COPY LINK'){ var o = b.textContent; b.textContent = 'COPIED'; setTimeout(function(){ b.textContent = o; }, 1400); } });
   }
 
-  window.LS_REPORT = { open: open, copySeed: copySeed, activateFromInput: activateFromInput, activateLicense: activateLicense, clearLicense: clearLicense, isPro: isPro, openBudtender: openBudtender, openBudtenderDemo: openBudtenderDemo, openBudtenderFromStash: openBudtenderFromStash, printBudtender: printBudtender, copyMatchUrl: copyMatchUrl };
+  // Persistent HOME-page entry point for signatures & budtender card.
+  // Adapts copy: if user has harvests, opens the most recent signature; else
+  // opens the sample so new users see what the feature does.
+  function injectHomeBudtenderCard(){
+    var home = document.getElementById('pageHome');
+    if (!home) return;
+    if (home.querySelector('#lsHomeBudCard')) return;
+    var harvests = loadHarvests();
+    var hasReal = harvests.length > 0;
+    var card = document.createElement('div');
+    card.id = 'lsHomeBudCard';
+    card.className = 'lsHomeBudCard';
+    card.innerHTML =
+      '<div class="lsHomeBud__kicker">— SIGNATURES &middot; BUDTENDER —</div>'+
+      '<h3 class="lsHomeBud__title">'+(hasReal
+        ? ('Your signature for <em>'+esc(harvests[harvests.length-1].name)+'</em>')
+        : 'Share with your budtender')+'</h3>'+
+      '<p class="lsHomeBud__body">'+(hasReal
+        ? 'Open the card. QR, printout or link &mdash; take it into a shop and they&rsquo;ll match the closest strain on their shelf.'
+        : 'When a strain earns its name, Lifted States builds a card you can hand your budtender &mdash; QR code, printout or link. Tap to see one.')+'</p>'+
+      '<button type="button" class="lsHomeBud__btn" id="lsHomeBudBtn">'+(hasReal ? 'OPEN YOUR CARD &rarr;' : 'SEE A SAMPLE CARD &rarr;')+'</button>';
+    // Insert right before the COLMAC PULSE signature footer, else before lsfoot, else append
+    var sig = home.querySelector(':scope > .colmac-signature');
+    var lsfoot = home.querySelector('.lsfoot');
+    if (sig) home.insertBefore(card, sig);
+    else if (lsfoot) home.insertBefore(card, lsfoot);
+    else home.appendChild(card);
+    var btn = document.getElementById('lsHomeBudBtn');
+    if (btn) btn.onclick = function(){
+      if (hasReal) {
+        // open the latest signature report, then the budtender view from it
+        open(harvests.length - 1);
+        setTimeout(function(){ openBudtender(); }, 220);
+      } else {
+        openBudtenderDemo();
+      }
+    };
+  }
+
+  // Keep it fresh: refresh when harvests change
+  function refreshHomeBudtenderCard(){
+    var c = document.getElementById('lsHomeBudCard');
+    if (c && c.parentNode) c.parentNode.removeChild(c);
+    injectHomeBudtenderCard();
+  }
+
+  // Run on load; keep in sync with page visibility
+  function bootHomeBudCard(){ injectHomeBudtenderCard(); }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(bootHomeBudCard, 50);
+  else document.addEventListener('DOMContentLoaded', bootHomeBudCard);
+  // Re-check when the user returns to HOME
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(bootHomeBudCard, 80); });
+  // Hook navigation (tab clicks)
+  document.addEventListener('click', function(ev){
+    var tab = ev.target && ev.target.closest && ev.target.closest('.tab');
+    if (tab) setTimeout(bootHomeBudCard, 120);
+  }, true);
+
+  window.LS_REPORT = { open: open, copySeed: copySeed, activateFromInput: activateFromInput, activateLicense: activateLicense, clearLicense: clearLicense, isPro: isPro, openBudtender: openBudtender, openBudtenderDemo: openBudtenderDemo, openBudtenderFromStash: openBudtenderFromStash, printBudtender: printBudtender, copyMatchUrl: copyMatchUrl, refreshHomeBudtenderCard: refreshHomeBudtenderCard };
 })();
 </script>
 

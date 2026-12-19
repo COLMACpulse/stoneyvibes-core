@@ -151,7 +151,7 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
 })();
 // SESSION 03: approved artwork and temporal shortcuts; native controls remain authoritative.
 (()=>{const page=document.getElementById('pageSessions'), select=document.getElementById('temporalContext');
-for(const b of page.querySelectorAll('.rc7-modes button')){const slot=b.querySelector('.rc8-icon');if(!slot)continue;const img=document.createElement('img');img.alt='';img.src='assets/session-'+b.dataset.mode.toLowerCase()+'-r06.webp';img.onload=()=>slot.replaceChildren(img);}
+for(const b of page.querySelectorAll('.rc7-modes button')){const slot=b.querySelector('.rc8-icon');if(!slot)continue;const img=document.createElement('img');img.alt='';const m=b.dataset.mode.toLowerCase();img.src='assets/session-'+m+'-'+(m==='flower'?'r07':'r06')+'.webp';img.onload=()=>slot.replaceChildren(img);}
 const row=document.createElement('div');row.className='ns3-time';row.setAttribute('role','group');row.setAttribute('aria-label','Session time context');const icons=['◷','☀','☼','◒','☾'];[...select.options].forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.period=o.value;b.textContent=icons[i]+' '+(i?o.textContent:'Auto');b.onclick=()=>{select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));};row.append(b)});select.after(row);select.classList.add('ns3-native-time');const sync=()=>[...row.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period===select.value)));select.addEventListener('change',sync);new MutationObserver(sync).observe(page,{attributes:true,attributeFilter:['hidden','class']});sync();
 const rec=document.getElementById('recBtn');rec.insertAdjacentHTML('afterbegin','<svg class="ns3-rec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg> ');
 })();
@@ -349,7 +349,7 @@ function renderMoodMatrix(host,rows,keys,lanes,sessions){
 
 ;(()=>{const hero=document.querySelector('#pageHome .lshero');if(!hero)return;const title=document.createElement('h2');title.className='botanical-title';title.textContent='LIFTED STATES';const sub=document.createElement('p');sub.className='botanical-subtitle';sub.textContent='PERSONAL OBSERVATION JOURNAL';const rule=document.createElement('div');rule.className='botanical-rule';rule.setAttribute('aria-hidden','true');rule.textContent='◆';hero.prepend(title,sub,rule);})();
 
-;(()=>{const names=new Set(["track_icon-alpha02.png", "track_instrument-alpha02.png", "tune_icon-alpha02.png", "blend_icon-alpha02.png", "blend_instrument-alpha02.png", "learn_icon-alpha02.png", "session-flower-r06.webp", "session-vape-r06.webp", "session-edible-r06.webp", "nav-home-alpha01.webp", "nav-stash-alpha01.webp", "nav-session-alpha01.webp", "nav-ask-alpha01.webp", "nav-more-alpha01.webp", "ask-guide-r04.webp", "ask-sleep-r04.webp", "ask-steady-r04.webp", "ask-different-r04.webp", "ask-all-r04.webp", "studio-calm.webp", "studio-focus.webp", "studio-creative.webp", "studio-sleep.webp", "studio-social.webp", "studio-blend.webp", "studio-build.webp", "studio-journal.webp", "studio-patterns.webp"]);for(const img of document.querySelectorAll('img[src]')){const src=img.getAttribute('src');if(src.startsWith('assets/')&&names.has(src.slice(7)))img.src=src+'?v=uda04';} })();
+;(()=>{const names=new Set(["track_icon-alpha02.png", "track_instrument-alpha02.png", "tune_icon-alpha02.png", "blend_icon-alpha02.png", "blend_instrument-alpha02.png", "learn_icon-alpha02.png", "session-flower-r06.webp", "session-flower-r07.webp", "session-vape-r06.webp", "session-edible-r06.webp", "nav-home-alpha01.webp", "nav-stash-alpha01.webp", "nav-session-alpha01.webp", "nav-ask-alpha01.webp", "nav-more-alpha01.webp", "ask-guide-r04.webp", "ask-sleep-r04.webp", "ask-steady-r04.webp", "ask-different-r04.webp", "ask-all-r04.webp", "studio-calm.webp", "studio-focus.webp", "studio-creative.webp", "studio-sleep.webp", "studio-social.webp", "studio-blend.webp", "studio-build.webp", "studio-journal.webp", "studio-patterns.webp"]);for(const img of document.querySelectorAll('img[src]')){const src=img.getAttribute('src');if(src.startsWith('assets/')&&names.has(src.slice(7)))img.src=src+'?v=uda05';} })();
 ;(()=>{const hero=document.querySelector('#pageHome .lshero');if(!hero)return;const copy=document.createElement('div');copy.className='engraved-heading';for(const el of hero.querySelectorAll('.botanical-title,.botanical-subtitle,.botanical-rule'))copy.append(el);hero.prepend(copy);const about=[...document.querySelectorAll('.nav .tab')].find(b=>b.textContent.trim().toUpperCase().endsWith('ABOUT'));if(about){const slot=about.querySelector('.ls-nav-icon');if(slot){const img=new Image();img.src='assets/engraved-about.webp';img.alt='';slot.replaceChildren(img);}}})();
 /* Universal design authority */
 (()=>{const assets={stash:'nav-stash-alpha01.webp',mic:'track_icon-alpha02.png',ask:'nav-ask-alpha01.webp',more:'nav-more-alpha01.webp',blend:'blend_icon-alpha02.png',book:'learn_icon-alpha02.png',tune:'tune_icon-alpha02.png',patterns:'studio-patterns.webp',edible:'session-edible-r06.webp',about:'botanical-hero-clear.webp'};const image=k=>{const i=new Image();i.src='assets/'+assets[k]+'?v=uda04';i.alt='';i.className='uda-icon';return i;};const rows=[['Stash','MY STASH','PERSONAL SPECIMEN LIBRARY','Your recorded specimens and profiles.','stash'],['Sessions','NEW SESSION','PERSONAL OBSERVATION STUDIO','Record an experience.','mic'],['Ask','ASK','PERSONAL INTELLIGENCE STUDIO','Explore your recorded observations.','ask'],['About','MORE','SETTINGS & DATA','Manage your journal and local records.','more'],['Details','SESSION DETAILS','PERSONAL SENSORY STUDIO','Record the details of your experience.','tune'],['Edible','EDIBLES','PERSONAL EXPERIENCE TIMELINE','Record your edible experience.','edible'],['Blend','BLEND','PERSONAL PAIRING STUDIO','Explore a pairing from your recorded stash.','blend'],['Patterns','MY PATTERNS','PERSONAL EXPERIENCE PROFILE','Review your recorded patterns and relationships.','patterns'],['Journal','JOURNAL','PERSONAL OBSERVATION ARCHIVE','Review your session records.','book'],['Showcase','ABOUT','PERSONAL OBSERVATION JOURNAL','Discover LIFTED STATES.','about']];for(const [id,title,sub,desc,k] of rows){const p=document.getElementById('page'+id);if(!p)continue;let h=p.querySelector(':scope > .ls-section-banner')||p.querySelector('.ab-banner');if(!h){h=document.createElement('div');p.prepend(h);}h.className='uda-header';const c=document.createElement('div');c.className='uda-copy';for(const [tag,cls,txt] of [['h2','uda-title',title],['div','uda-sub',sub],['p','uda-description',desc]]){const n=document.createElement(tag);n.className=cls;n.textContent=txt;c.append(n);}h.replaceChildren(c,image(k));}const aliases={'studio-blend.webp':'blend','studio-build.webp':'blend','ask-different-r04.webp':'blend','studio-journal.webp':'book','nav-session-alpha01.webp':'mic'};function sync(){for(const i of document.querySelectorAll('img.studio-art,img.more-art,img.ask02-art,.ls-nav-icon img,img.ns2-mic')){const f=i.getAttribute('src').split('?')[0].split('/').pop(),k=aliases[f];if(k&&f!==assets[k])i.src='assets/'+assets[k]+'?v=uda04';}for(const s of document.querySelectorAll('.rc8-icon')){if(s.querySelector('img'))continue;const t=s.parentElement.textContent.toLowerCase(),k=/blend|different/.test(t)?'blend':/journal|note|history/.test(t)?'book':/pattern|trend/.test(t)?'patterns':/record|audio|voice/.test(t)?'mic':/stash|specimen/.test(t)?'stash':/detail|sensory|context|intensity/.test(t)?'tune':null;if(k)s.replaceChildren(image(k));}for(const s of document.querySelectorAll('svg.ns3-rec-icon')){const i=image('mic');i.classList.add('ns3-rec-icon');s.replaceWith(i);}}sync();let pending=false;new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;sync();});}}).observe(document.body,{childList:true,subtree:true});})();
@@ -370,4 +370,147 @@ const fold=el('details',undefined,'te-fold');fold.append(el('summary','My record
 let generation=0;async function refresh(){const token=++generation;try{const records=await dbGetAll();if(token!==generation)return;const rows=profile(records),n=rows.reduce((a,r)=>a+r.n,0);body.replaceChildren(el('p',records.length+' sessions · '+n+'/'+(records.length*6)+' recorded observations'));if(!n){body.append(el('p','UNKNOWN · No terpene observations yet. Recording is optional.'));return;}body.append(el('small','Not perceived / Background / Noticeable / Dominant / Unrecorded'));for(const t of rows){const row=el('div',undefined,'te-row');row.append(el('strong',t.name),el('small',t.n+'/'+records.length+' recorded'));const bar=el('div',undefined,'te-bar');bar.setAttribute('aria-hidden','true');[...t.counts,t.missing].forEach((v,i)=>{if(!v)return;const seg=el('span');seg.style.flexGrow=v;seg.style.background=i===4?'#77777722':i===0?'#77777788':'rgba('+t.hue+','+[0,.35,.65,1][i]+')';bar.append(seg);});row.append(bar,el('small',[...t.counts,t.missing].join(' / ')));body.append(row);}body.append(el('p','Blank entries are excluded from intensity calculations. Not perceived is an explicit zero. These are personal observations, not laboratory measurements.'));}catch(e){if(token===generation)body.textContent='Observation history unavailable. Your records have not changed.';}}
 fold.addEventListener('toggle',()=>{if(fold.open)refresh();});new MutationObserver(()=>{if(!page.hidden&&fold.open)refresh();}).observe(page,{attributes:true,attributeFilter:['hidden']});refresh();
 // Refresh the already-mounted affinity studio when its selectors are used.
+})();
+
+/* ============================================================
+ * STAR MAP enhancements (UDA14)
+ * - MST connections draw a constellation shape between stars
+ * - Label collision avoidance pushes overlapping names apart
+ * - Lines render BEHIND stars, gold with glow
+ * ============================================================ */
+;(()=>{
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function enhanceStarMap(svg){
+    if (!svg) return;
+    const stars = [...svg.querySelectorAll('.starmap-star')];
+    if (stars.length < 2) return;
+
+    // 1) Remove any previously drawn MST lines or old faint connections
+    svg.querySelectorAll('.starmap-mst').forEach(l => l.remove());
+    // Also kill the baked-in muted-pink lines (they used stroke="#a87a96")
+    svg.querySelectorAll('line').forEach(l => {
+      const s = (l.getAttribute('stroke')||'').toLowerCase();
+      if (s === '#a87a96') l.remove();
+    });
+
+    const pts = stars.map(s => ({
+      cx: +s.getAttribute('cx'),
+      cy: +s.getAttribute('cy'),
+      r:  +s.getAttribute('r') || 6,
+      el: s
+    }));
+
+    // 2) Minimum Spanning Tree via Prim's — forms the constellation shape
+    const n = pts.length;
+    const inTree = new Array(n).fill(false);
+    inTree[0] = true;
+    const edges = [];
+    while (edges.length < n - 1){
+      let best = null;
+      for (let i = 0; i < n; i++){
+        if (!inTree[i]) continue;
+        for (let j = 0; j < n; j++){
+          if (inTree[j]) continue;
+          const d = Math.hypot(pts[i].cx - pts[j].cx, pts[i].cy - pts[j].cy);
+          if (!best || d < best.d) best = { i, j, d };
+        }
+      }
+      if (!best) break;
+      inTree[best.j] = true;
+      edges.push(best);
+    }
+
+    // 3) Ensure a <defs> with a gold-glow filter exists once
+    let defs = svg.querySelector('defs.starmap-defs');
+    if (!defs){
+      defs = document.createElementNS(NS, 'defs');
+      defs.setAttribute('class', 'starmap-defs');
+      defs.innerHTML = `
+        <filter id="starmapGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="1.2" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <linearGradient id="starmapLine" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#d9b75d" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#8aa37a" stop-opacity="0.55"/>
+        </linearGradient>`;
+      svg.insertBefore(defs, svg.firstChild);
+    }
+
+    // 4) Draw MST lines BEHIND stars
+    const firstStar = svg.querySelector('.starmap-star');
+    edges.forEach(e => {
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', pts[e.i].cx);
+      line.setAttribute('y1', pts[e.i].cy);
+      line.setAttribute('x2', pts[e.j].cx);
+      line.setAttribute('y2', pts[e.j].cy);
+      line.setAttribute('stroke', '#d9b75d');
+      line.setAttribute('stroke-width', '1.1');
+      line.setAttribute('opacity', '0.55');
+      line.setAttribute('filter', 'url(#starmapGlow)');
+      line.setAttribute('class', 'starmap-mst');
+      if (firstStar) svg.insertBefore(line, firstStar);
+      else svg.appendChild(line);
+    });
+
+    // 5) Label collision avoidance — name labels above, desc labels below
+    const nameLabels = [...svg.querySelectorAll('.starmap-name-label')];
+    const descLabels = [...svg.querySelectorAll('.starmap-desc-label')];
+
+    function fixCollisions(labels, direction){
+      // direction: -1 push up, +1 push down
+      const placed = [];
+      // Sort by y so we lay out deterministically
+      labels.sort((a,b) => (+a.getAttribute('y')) - (+b.getAttribute('y')));
+      labels.forEach(lbl => {
+        const x = +lbl.getAttribute('x');
+        let y = +lbl.getAttribute('y');
+        const txt = (lbl.textContent || '').trim();
+        const fontSize = +lbl.getAttribute('font-size') || 11;
+        const w = txt.length * fontSize * 0.5 + 4;
+        const h = fontSize + 2;
+        let attempts = 0;
+        while (attempts < 10 && placed.some(p =>
+          Math.abs(p.x - x) < (p.w + w)/2 && Math.abs(p.y - y) < h
+        )){
+          y += direction * (h + 1);
+          attempts++;
+        }
+        lbl.setAttribute('y', y);
+        placed.push({ x, y, w, h });
+      });
+    }
+    fixCollisions(nameLabels, -1);  // push names UP when crowded
+    fixCollisions(descLabels, +1);  // push descriptors DOWN when crowded
+  }
+
+  function sweep(){
+    document.querySelectorAll('.starmap-panel svg').forEach(enhanceStarMap);
+  }
+
+  // Initial attempt + periodic re-scans while the panel is populating
+  setTimeout(sweep, 400);
+  setTimeout(sweep, 1000);
+  setTimeout(sweep, 2500);
+
+  // Re-run when the panel's subtree changes (refresh clears + redraws)
+  const mo = new MutationObserver((muts) => {
+    for (const m of muts){
+      if (m.target && m.target.closest && m.target.closest('.starmap-panel')){
+        clearTimeout(sweep._t);
+        sweep._t = setTimeout(sweep, 120);
+        return;
+      }
+    }
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+
+  // Refresh button
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('.constellation-refresh')){
+      setTimeout(sweep, 350);
+    }
+  });
 })();
