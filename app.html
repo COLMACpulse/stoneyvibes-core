@@ -10293,7 +10293,7 @@ function forceRenderFingerprint(elId, blend){
       kicker = sig.count+' / '+MIN_SESSIONS+' SESSIONS · '+pct+'% CLASSIFIED';
       title = 'classify your stash to grow.';
       line = 'bush needs 60% of sessions linked to classified specimens. tap a stash item to set its classification.';
-      cta = '<div class="bushCard__cta" onclick="(function(){var p=document.getElementById(\'pages\'),s=document.getElementById(\'pageStash\');if(p&&s)p.scrollTo({left:s.offsetLeft,behavior:\'smooth\'});})()">OPEN STASH →</div>';
+      cta = '<div class="bushCard__cta" onclick="document.getElementById(\'tabStash\').click()">OPEN STASH →</div>';
     } else if (sig.canHarvest) {
       kicker = 'READY TO HARVEST · '+pct+'% CLASSIFIED';
       var isUnknown = sig.dominantLean === 'UNKNOWN';
