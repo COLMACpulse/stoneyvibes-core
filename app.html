@@ -12416,6 +12416,169 @@ function forceRenderFingerprint(elId, blend){
       '</div>';
   }
 
+  // ---- ACCORD mode (Terpene Accord Engine) --------------------------------
+  function renderAccordMode(container){
+    var engine = window.LS_STATE_ENGINE;
+    if (!engine){
+      container.innerHTML = '<div class="lsCompass__empty">State engine unavailable. Refresh the page.</div>';
+      return;
+    }
+    var terps = ['myrcene','caryophyllene','limonene','pinene','linalool','terpinolene','humulene'];
+    var terpLabels = { myrcene:'Myrcene', caryophyllene:'β-Caryophyllene', limonene:'Limonene', pinene:'Pinene', linalool:'Linalool', terpinolene:'Terpinolene', humulene:'Humulene' };
+    var terpHints = { myrcene:'body / sedation', caryophyllene:'grounding / spice', limonene:'uplift / citrus', pinene:'clarity / pine', linalool:'calm / floral', terpinolene:'creative / bright', humulene:'mellow / woody' };
+
+    var html = '<div class="lsAccord__intro">Set the dominant and support terpenes of the experience you want. The engine will find the closest real strain and the best blend.</div>'+
+      '<div class="lsAccord__sliders">'+
+      terps.map(function(t){
+        return '<div class="lsAccord__sliderRow">'+
+          '<label class="lsAccord__sliderLab"><strong>'+esc(terpLabels[t])+'</strong><em>'+esc(terpHints[t])+'</em></label>'+
+          '<input type="range" min="0" max="2" step="0.1" value="0" class="lsAccord__slider" data-terp="'+t+'" />'+
+          '<span class="lsAccord__sliderVal" data-terpval="'+t+'">0.0%</span>'+
+        '</div>';
+      }).join('')+
+      '</div>'+
+      '<div class="lsAccord__presetRow">'+
+        '<span class="lsAccord__presetKicker">PRESETS:</span>'+
+        '<button class="lsAccord__preset" data-preset="SLEEP">SLEEP</button>'+
+        '<button class="lsAccord__preset" data-preset="BODY">BODY</button>'+
+        '<button class="lsAccord__preset" data-preset="CALM">CALM</button>'+
+        '<button class="lsAccord__preset" data-preset="SOCIAL">SOCIAL</button>'+
+        '<button class="lsAccord__preset" data-preset="CREATIVE">CREATIVE</button>'+
+        '<button class="lsAccord__preset" data-preset="FOCUS">FOCUS</button>'+
+      '</div>'+
+      '<div class="lsAccord__actions">'+
+        '<button class="lsAccord__search" id="lsAccordSearchBtn">FIND MATCHES</button>'+
+        '<button class="lsAccord__clear" id="lsAccordClearBtn">Clear</button>'+
+      '</div>'+
+      '<div class="lsCompass__results" id="lsAccordResults"></div>';
+    container.innerHTML = html;
+
+    // Presets from LOCKED state vectors -> approximate % values
+    var PRESETS = {
+      SLEEP:    { myrcene:1.5, caryophyllene:1.2, linalool:0.9, humulene:0.2, limonene:0.1 },
+      BODY:     { myrcene:1.5, caryophyllene:1.3, humulene:1.0, linalool:0.2 },
+      CALM:     { linalool:1.4, caryophyllene:1.1, myrcene:0.6, humulene:0.2 },
+      SOCIAL:   { limonene:1.5, pinene:1.0, caryophyllene:0.8, linalool:0.1 },
+      CREATIVE: { terpinolene:1.6, limonene:1.2, pinene:1.0 },
+      FOCUS:    { pinene:1.4, limonene:1.2, terpinolene:0.8 }
+    };
+
+    container.querySelectorAll('.lsAccord__slider').forEach(function(s){
+      s.oninput = function(){
+        var t = s.getAttribute('data-terp');
+        var valEl = container.querySelector('[data-terpval="'+t+'"]');
+        if (valEl) valEl.textContent = Number(s.value).toFixed(1) + '%';
+      };
+    });
+    container.querySelectorAll('.lsAccord__preset').forEach(function(b){
+      b.onclick = function(){
+        var preset = PRESETS[b.getAttribute('data-preset')] || {};
+        container.querySelectorAll('.lsAccord__slider').forEach(function(s){
+          var t = s.getAttribute('data-terp');
+          s.value = preset[t] || 0;
+          var valEl = container.querySelector('[data-terpval="'+t+'"]');
+          if (valEl) valEl.textContent = Number(s.value).toFixed(1) + '%';
+        });
+        container.querySelectorAll('.lsAccord__preset').forEach(function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+      };
+    });
+
+    container.querySelector('#lsAccordClearBtn').onclick = function(){
+      container.querySelectorAll('.lsAccord__slider').forEach(function(s){ s.value = 0; });
+      container.querySelectorAll('[data-terpval]').forEach(function(v){ v.textContent = '0.0%'; });
+      container.querySelectorAll('.lsAccord__preset').forEach(function(x){ x.classList.remove('on'); });
+      container.querySelector('#lsAccordResults').innerHTML = '';
+    };
+
+    container.querySelector('#lsAccordSearchBtn').onclick = function(){
+      // Build target accord vector from sliders
+      var raw = {};
+      container.querySelectorAll('.lsAccord__slider').forEach(function(s){
+        raw[s.getAttribute('data-terp')] = Number(s.value) || 0;
+      });
+      var anyNonZero = Object.keys(raw).some(function(k){ return raw[k] > 0; });
+      if (!anyNonZero){
+        container.querySelector('#lsAccordResults').innerHTML = '<div class="lsCompass__empty">Set at least one terpene above, or pick a preset.</div>';
+        return;
+      }
+      var target = engine.normalize(raw).vector;
+      var catalog = window.LS_STRAIN_CATALOG || [];
+
+      // Rank every catalog strain by distance to target
+      var scored = catalog.map(function(c){
+        var v = engine.catalogToVector(c);
+        return { c:c, vector:v, d: engine.distance(v, target), coverage: 1/(1 + engine.distance(v, target)) };
+      }).sort(function(a,b){ return a.d - b.d; });
+
+      // Find the best 2-strain blend across top-N candidates
+      var topN = scored.slice(0, 20);
+      var bestBlend = null;
+      for (var i = 0; i < topN.length; i++){
+        for (var j = i+1; j < topN.length; j++){
+          for (var step = 0; step < 11; step++){
+            var w = step / 10;
+            var v = engine.blend(topN[i].vector, topN[j].vector, w);
+            var d = engine.distance(v, target);
+            if (!bestBlend || d < bestBlend.d){
+              bestBlend = { a:topN[i], b:topN[j], w:w, d:d, coverage: 1/(1+d) };
+            }
+          }
+        }
+      }
+
+      var html = '<div class="lsCompass__seedBanner">For your accord — <strong>'+
+        Object.keys(raw).filter(function(k){ return raw[k] > 0; }).map(function(k){ return terpLabels[k]+' '+raw[k].toFixed(1)+'%'; }).join(' · ')+'</strong></div>';
+
+      // Best single
+      var best = scored[0];
+      if (best){
+        var covPct = Math.round(best.coverage * 100);
+        html += '<div class="lsCompass__strainCard'+(best.c.verified?' lsCompass__strainCard--verified':'')+'">'+
+          '<div class="lsCompass__strainHdr">'+
+            '<div class="lsCompass__strainName">CLOSEST SINGLE: '+esc(best.c.name)+(best.c.verified?' <span class="lsCompass__verified">✓ VERIFIED</span>':'')+'</div>'+
+            '<div class="lsCompass__strainMeta">'+esc(best.c.split || best.c.lean)+'</div>'+
+          '</div>'+
+          '<div class="lsCompass__scoreBar"><div class="lsCompass__scoreFill" style="width:'+covPct+'%"></div><div class="lsCompass__scoreLab">'+covPct+'% accord coverage</div></div>'+
+          '<div class="lsCompass__aroma">'+esc(best.c.aroma||'')+'</div>'+
+        '</div>';
+      }
+
+      // Best blend (only if it beats the single by at least 1%)
+      if (bestBlend && (bestBlend.coverage - best.coverage) > 0.01){
+        var blendPct = Math.round(bestBlend.coverage * 100);
+        var singlePct = Math.round(best.coverage * 100);
+        var wA = Math.round(bestBlend.w * 100);
+        var wB = 100 - wA;
+        html += '<div class="lsCompass__strainCard">'+
+          '<div class="lsCompass__strainHdr">'+
+            '<div class="lsCompass__strainName">OPTIMAL BLEND</div>'+
+          '</div>'+
+          '<div class="lsNav__blendRow">'+
+            '<div class="lsNav__blendStrain">'+esc(bestBlend.a.c.name)+' <strong>'+wA+'%</strong></div>'+
+            '<div class="lsNav__blendPlus">+</div>'+
+            '<div class="lsNav__blendStrain">'+esc(bestBlend.b.c.name)+' <strong>'+wB+'%</strong></div>'+
+          '</div>'+
+          '<div class="lsCompass__scoreBar"><div class="lsCompass__scoreFill" style="width:'+blendPct+'%"></div><div class="lsCompass__scoreLab">'+blendPct+'% accord coverage (+'+(blendPct-singlePct)+' over single)</div></div>'+
+        '</div>';
+      }
+
+      // Runner-ups
+      if (scored.length > 1){
+        html += '<div class="lsCompass__alternates" style="padding:10px;background:#0b1114;border:1px solid #1e2a2d;border-radius:5px;margin-top:4px;"><div style="font-size:9px;letter-spacing:0.22em;color:#7b8574;margin-bottom:6px;font-family:Georgia,serif;">OTHER CLOSE MATCHES</div>';
+        scored.slice(1, 5).forEach(function(r){
+          html += '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:11.5px;color:#aab19a;font-family:Georgia,serif;border-bottom:1px dashed rgba(138,163,122,0.15);">'+
+            '<span>'+esc(r.c.name)+(r.c.verified?' <span style="font-size:8px;color:#8aa37a;letter-spacing:0.14em;">✓</span>':'')+'</span>'+
+            '<span>'+Math.round(r.coverage*100)+'%</span>'+
+          '</div>';
+        });
+        html += '</div>';
+      }
+
+      container.querySelector('#lsAccordResults').innerHTML = html;
+    };
+  }
+
   function buildSeedOptions(harvests, stash, allSessions){
     var out = [];
     harvests.forEach(function(h){
@@ -12463,6 +12626,7 @@ function forceRenderFingerprint(elId, blend){
             '<button class="lsCompass__tab" data-mode="replicate">REPLICATE</button>'+
             '<button class="lsCompass__tab" data-mode="adjacent">ADJACENT</button>'+
             '<button class="lsCompass__tab" data-mode="horizon">HORIZON</button>'+
+            '<button class="lsCompass__tab" data-mode="accord">ACCORD</button>'+
           '</div>'+
           '<div class="lsCompass__tabDesc" id="lsCompassTabDesc"></div>'+
           '<div class="lsCompass__body" id="lsCompassBody"></div>'+
@@ -12487,9 +12651,12 @@ function forceRenderFingerprint(elId, blend){
         } else if (m === 'adjacent'){
           desc.textContent = '"Same door, different room." The compass reads your go-to pattern and finds strains that hold what you like but shift one axis.';
           renderAdjacentMode(body, userProfile);
-        } else {
+        } else if (m === 'horizon'){
           desc.textContent = '"Blank quadrants." The compass maps your history onto the lean × mood space and highlights regions you haven\'t visited.';
           renderHorizonMode(body, userProfile);
+        } else if (m === 'accord'){
+          desc.textContent = '"Design the chemistry, find the strain." Dial a target terpene accord. The engine searches catalog + stash for the closest match and suggests a blend.';
+          renderAccordMode(body);
         }
       }
       tabs.forEach(function(t){ t.onclick = function(){ setMode(t.dataset.mode); }; });
@@ -13508,6 +13675,32 @@ function forceRenderFingerprint(elId, blend){
   .lsCompass__horizonGrid{grid-template-columns:1fr}
   .lsCompass__title{font-size:18px}
   .lsCompass__tabs .lsCompass__tab{flex:1;padding:9px 6px;font-size:9px}
+}
+
+/* Accord mode */
+.lsAccord__intro{padding:12px 14px;background:#131f22;border:1px solid #2a3a3f;border-radius:5px;font-size:12px;color:#aab19a;font-style:italic;line-height:1.55;font-family:Georgia,serif;margin-bottom:14px}
+.lsAccord__sliders{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.lsAccord__sliderRow{display:grid;grid-template-columns:170px 1fr 56px;gap:10px;align-items:center;padding:6px 10px;background:#0b1114;border:1px solid #1e2a2d;border-radius:4px}
+.lsAccord__sliderLab{display:flex;flex-direction:column;gap:2px;font-family:Georgia,serif}
+.lsAccord__sliderLab strong{color:#e8e3cf;font-size:11.5px;font-weight:400;letter-spacing:0.04em}
+.lsAccord__sliderLab em{color:#7b8574;font-size:9.5px;font-style:italic;letter-spacing:0.02em}
+.lsAccord__slider{width:100%;height:5px;background:#17201f;border:1px solid #2a3a3f;border-radius:3px;appearance:none;-webkit-appearance:none}
+.lsAccord__slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#c5a93a;border:2px solid #0b1114;cursor:pointer}
+.lsAccord__slider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#c5a93a;border:2px solid #0b1114;cursor:pointer}
+.lsAccord__sliderVal{font-size:11px;color:#c5a93a;font-family:Georgia,serif;text-align:right;letter-spacing:0.04em;font-variant-numeric:tabular-nums}
+.lsAccord__presetRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;padding:10px;background:#0b1114;border:1px solid #1e2a2d;border-radius:5px}
+.lsAccord__presetKicker{font-size:9px;letter-spacing:0.22em;color:#8aa37a;font-family:Georgia,serif;margin-right:4px}
+.lsAccord__preset{background:transparent;color:#aab19a;border:1px solid #2a3028;padding:5px 10px;font-size:9.5px;letter-spacing:0.14em;font-family:Georgia,serif;cursor:pointer;border-radius:3px;font-weight:600}
+.lsAccord__preset:hover{border-color:#c5a93a;color:#f3d9a0}
+.lsAccord__preset.on{background:#c5a93a;color:#141811;border-color:#c5a93a}
+.lsAccord__actions{display:flex;gap:8px;margin-bottom:14px}
+.lsAccord__search{background:#c5a93a;color:#141811;border:0;padding:10px 20px;border-radius:3px;cursor:pointer;font-size:10px;letter-spacing:0.24em;font-weight:600;font-family:Georgia,serif;flex:1}
+.lsAccord__search:hover{background:#e8c547}
+.lsAccord__clear{background:transparent;color:#7b8574;border:1px solid #2a3028;padding:10px 14px;border-radius:3px;cursor:pointer;font-size:10px;letter-spacing:0.14em;font-family:Georgia,serif}
+.lsAccord__clear:hover{color:#aab19a;border-color:#4a3a52}
+@media(max-width:540px){
+  .lsAccord__sliderRow{grid-template-columns:1fr;gap:4px;padding:8px 10px}
+  .lsAccord__sliderVal{text-align:left}
 }
 </style>
 
