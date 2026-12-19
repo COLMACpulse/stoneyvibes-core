@@ -459,10 +459,10 @@ fold.addEventListener('toggle',()=>{if(fold.open)refresh();});new MutationObserv
     const nameLabels = [...svg.querySelectorAll('.starmap-name-label')];
     const descLabels = [...svg.querySelectorAll('.starmap-desc-label')];
 
-    function fixCollisions(labels, direction){
+    function fixCollisions(labels, direction, dedupe){
       // direction: -1 push up, +1 push down
+      // dedupe: if true, hide labels whose exact text already appears nearby
       const placed = [];
-      // Sort by y so we lay out deterministically
       labels.sort((a,b) => (+a.getAttribute('y')) - (+b.getAttribute('y')));
       labels.forEach(lbl => {
         const x = +lbl.getAttribute('x');
@@ -471,6 +471,11 @@ fold.addEventListener('toggle',()=>{if(fold.open)refresh();});new MutationObserv
         const fontSize = +lbl.getAttribute('font-size') || 11;
         const w = txt.length * fontSize * 0.5 + 4;
         const h = fontSize + 2;
+        // DEDUPE: If this same text is already shown within ~90px, hide this one
+        if (dedupe && txt){
+          const dup = placed.find(p => p.txt === txt && Math.abs(p.x - x) < 90 && Math.abs(p.y - y) < 60);
+          if (dup){ lbl.setAttribute('opacity', '0'); lbl.setAttribute('aria-hidden', 'true'); return; }
+        }
         let attempts = 0;
         while (attempts < 10 && placed.some(p =>
           Math.abs(p.x - x) < (p.w + w)/2 && Math.abs(p.y - y) < h
@@ -479,11 +484,11 @@ fold.addEventListener('toggle',()=>{if(fold.open)refresh();});new MutationObserv
           attempts++;
         }
         lbl.setAttribute('y', y);
-        placed.push({ x, y, w, h });
+        placed.push({ x, y, w, h, txt });
       });
     }
-    fixCollisions(nameLabels, -1);  // push names UP when crowded
-    fixCollisions(descLabels, +1);  // push descriptors DOWN when crowded
+    fixCollisions(nameLabels, -1, false);  // push names UP; never dedupe (names are unique IDs)
+    fixCollisions(descLabels, +1, true);   // push descriptors DOWN + dedupe (CALM CALM CALM -> CALM)
   }
 
   function sweep(){

@@ -10440,7 +10440,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda31"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda09"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda31"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
@@ -10817,7 +10817,7 @@ function forceRenderFingerprint(elId, blend){
   }
 
   // COMBINE constellation — plots stash items on a 5-axis mood field
-  var AXES = ['CALM','CREATIVE','SOCIAL','SLEEP','HEAVY'];
+  var AXES = ['CALM','CREATIVE','SOCIAL','SLEEP','BODY'];
   function injectCombineCard(){
     var ask = document.getElementById('pageAsk');
     if (!ask || ask.querySelector('.combineField')) return;
@@ -10836,11 +10836,18 @@ function forceRenderFingerprint(elId, blend){
     var scores = new Map();
     sessions.forEach(function(s){
       if (!s.stashId || !byId.has(s.stashId)) return;
-      if (!scores.has(s.stashId)) scores.set(s.stashId, { CALM:0, CREATIVE:0, SOCIAL:0, SLEEP:0, HEAVY:0, _n:0 });
+      if (!scores.has(s.stashId)) scores.set(s.stashId, { CALM:0, CREATIVE:0, SOCIAL:0, SLEEP:0, BODY:0, _n:0 });
       var e = scores.get(s.stashId);
       var rate = Number(s.rate) || 3;
       (s.mood || []).forEach(function(m){
-        var key = m === 'MELLOW' ? 'CALM' : (m === 'FOCUSED' ? 'CREATIVE' : (m === 'SLEEPY' ? 'SLEEP' : m));
+        // Mood tag -> state axis (HEAVY and RELAXED both fold into BODY for the 5-state system)
+        var key = m === 'MELLOW' ? 'CALM'
+                : m === 'FOCUSED' ? 'CREATIVE'
+                : m === 'SLEEPY' ? 'SLEEP'
+                : m === 'HEAVY' ? 'BODY'
+                : m === 'RELAXED' ? 'BODY'
+                : m === 'HAPPY' ? 'SOCIAL'
+                : m;
         if (e.hasOwnProperty(key)) e[key] += rate;
       });
       e._n++;
@@ -14902,18 +14909,90 @@ function forceRenderFingerprint(elId, blend){
         });
       }
 
-      // Strain stars
+      // STEP 1: Spread overlapping stars (golden-angle jitter)
+      // When multiple specimens project to the same point, they need visual separation.
+      var placedStars = [];
+      projected.forEach(function(p, idx){
+        var sx = p.x, sy = p.y;
+        var attempt = 0;
+        while (attempt < 20 && placedStars.some(function(ps){
+          return Math.sqrt((ps.x-sx)*(ps.x-sx) + (ps.y-sy)*(ps.y-sy)) < 14;
+        })){
+          var ja = idx * 2.399963 + attempt * 0.9;
+          var jr = 12 + attempt * 4;
+          sx = p.x + Math.cos(ja) * jr;
+          sy = p.y + Math.sin(ja) * jr;
+          attempt++;
+        }
+        p.sx = sx; p.sy = sy;
+        placedStars.push({ x: sx, y: sy });
+      });
+
+      // STEP 2: Draw stars (crisp, no filter blur on specimens)
       projected.forEach(function(p){
         var isVerified = p.item.source === 'VERIFIED';
         var top = Object.keys(p.coverages).sort(function(a,b){ return p.coverages[b]-p.coverages[a]; })[0];
         var color = anchors[top] ? anchors[top].color : '#e8e3cf';
         var rsize = 4 + Math.min(4, (p.item.linked||[]).length * 0.5);
-        el('circle', { cx:p.x, cy:p.y, r:rsize, fill:color, stroke:isVerified?'#4a7a4a':'none', 'stroke-width':'1.5', filter:'url(#stateGlow)', opacity:'0.95' }, svg);
-        var label = el('text', { x:p.x, y:p.y - rsize - 5, fill:'#e8e3cf', 'font-size':'9.5', 'text-anchor':'middle', 'font-family':'Georgia,serif', 'letter-spacing':'0.06em', class:'lsStateMap-name' }, svg);
-        label.textContent = (p.item.stash.name || 'unnamed').toUpperCase().slice(0, 18);
-        // Coverage label underneath
-        var covLabel = el('text', { x:p.x, y:p.y + rsize + 12, fill:color, 'font-size':'8', 'text-anchor':'middle', 'font-family':'Georgia,serif', 'letter-spacing':'0.14em', opacity:'0.85' }, svg);
-        covLabel.textContent = top + ' ' + Math.round(p.coverages[top]*100) + '%';
+        p.top = top;
+        p.color = color;
+        p.rsize = rsize;
+        // Soft halo (tight, not a spray)
+        el('circle', { cx:p.sx, cy:p.sy, r:rsize+2.5, fill:color, opacity:'0.28' }, svg);
+        // Crisp core — no filter
+        el('circle', { cx:p.sx, cy:p.sy, r:rsize, fill:color, stroke:isVerified?'#4a7a4a':'rgba(255,255,255,0.3)', 'stroke-width':'1.2', opacity:'0.98' }, svg);
+      });
+
+      // STEP 3: Place labels with iterative collision avoidance + connector lines
+      // Labels are nudged away from the cluster center until no overlap
+      var placedLabels = [];
+      function overlaps(x, y, w, h){
+        return placedLabels.some(function(p){
+          return Math.abs(p.x - x) < (p.w + w)/2 + 2 && Math.abs(p.y - y) < (p.h + h)/2 + 1;
+        });
+      }
+      projected.forEach(function(p){
+        var name = (p.item.stash.name || 'unnamed').toUpperCase().slice(0, 18);
+        var nameW = name.length * 5.5 + 4;
+        var covText = p.top + ' ' + Math.round(p.coverages[p.top]*100) + '%';
+        var covW = covText.length * 4.8 + 4;
+        // Angle from the overall centroid gives label a "push-away" direction
+        var ang = Math.atan2(p.sy - cy, p.sx - cx);
+        // Name label starts above the star
+        var nameX = p.sx, nameY = p.sy - p.rsize - 8;
+        var nudge = 0;
+        while (overlaps(nameX, nameY, nameW, 11) && nudge < 12){
+          // Push outward from field center along the star's radial angle
+          nameX += Math.cos(ang) * 8;
+          nameY += Math.sin(ang) * 8;
+          // Also lift slightly to avoid vertical crash
+          nameY -= 2;
+          nudge++;
+        }
+        // Connector from star to displaced label
+        if (Math.abs(nameX - p.sx) > 6 || Math.abs(nameY - (p.sy - p.rsize - 8)) > 4){
+          el('line', { x1:p.sx, y1:p.sy - p.rsize, x2:nameX, y2:nameY + 3, stroke:'#d9b75d', 'stroke-width':'0.4', opacity:'0.3' }, svg);
+        }
+        var nameLabel = el('text', { x:nameX, y:nameY, fill:'#e8e3cf', 'font-size':'9.5', 'text-anchor':'middle', 'font-family':'Georgia,serif', 'letter-spacing':'0.06em', class:'lsStateMap-name' }, svg);
+        nameLabel.textContent = name;
+        placedLabels.push({ x: nameX, y: nameY, w: nameW, h: 11 });
+
+        // Coverage label — opposite side of star from name
+        var covX = p.sx, covY = p.sy + p.rsize + 12;
+        // If name pushed up, cov stays near star. If name pushed down, cov pushes up.
+        var nudge2 = 0;
+        while (overlaps(covX, covY, covW, 10) && nudge2 < 12){
+          covX -= Math.cos(ang) * 6;
+          covY -= Math.sin(ang) * 6;
+          covY += 2;
+          nudge2++;
+        }
+        if (Math.abs(covX - p.sx) > 5 || Math.abs(covY - (p.sy + p.rsize + 12)) > 4){
+          el('line', { x1:p.sx, y1:p.sy + p.rsize, x2:covX, y2:covY - 3, stroke:p.color, 'stroke-width':'0.4', opacity:'0.3' }, svg);
+        }
+        var covLabel = el('text', { x:covX, y:covY, fill:p.color, 'font-size':'8', 'text-anchor':'middle', 'font-family':'Georgia,serif', 'letter-spacing':'0.14em', opacity:'0.85' }, svg);
+        covLabel.textContent = covText;
+        placedLabels.push({ x: covX, y: covY, w: covW, h: 10 });
       });
 
       // Mount
