@@ -10551,6 +10551,36 @@ function forceRenderFingerprint(elId, blend){
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else setTimeout(init, 400);
 })();
+
+// UDA13 — Force pageHome scrollTop to 0 so the LIFTED STATES hero title
+// can't be scrolled above the viewport. Runs on load and whenever the
+// HOME tab becomes visible.
+(function(){
+  function scrollHomeToTop(){
+    var pages = document.getElementById('pages');
+    var home = document.getElementById('pageHome');
+    if (home) home.scrollTop = 0;
+    if (pages) pages.scrollTop = 0;
+  }
+  function onReady(){
+    scrollHomeToTop();
+    setTimeout(scrollHomeToTop, 100);
+    setTimeout(scrollHomeToTop, 400);
+    var tabHome = document.getElementById('tabHome');
+    if (tabHome) tabHome.addEventListener('click', function(){ setTimeout(scrollHomeToTop, 50); });
+    var home = document.getElementById('pageHome');
+    if (home) new MutationObserver(function(muts){
+      for (var i = 0; i < muts.length; i++){
+        if (muts[i].attributeName === 'hidden' && !home.hidden){
+          scrollHomeToTop();
+          break;
+        }
+      }
+    }).observe(home, {attributes:true, attributeFilter:['hidden']});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onReady);
+  else onReady();
+})();
 </script>
 
 <style id="ls-report-styles">
