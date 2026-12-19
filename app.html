@@ -10440,7 +10440,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda27"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
@@ -13112,6 +13112,110 @@ function forceRenderFingerprint(elId, blend){
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(boot, 150); });
 })();
 </script>
+
+<style id="ls-home-v2-styles">
+/* ========================================================
+ * LIFTED STATES — HOME V2 (UDA27)
+ * Unified hero + instrument grid + reference drawer.
+ * ======================================================== */
+.lsHomeV2{padding:0 14px 20px;max-width:960px;margin:0 auto}
+
+/* ---- HERO ---- */
+.lsHomeV2__heroWrap{position:relative;margin:14px 0 18px;padding:0;background:linear-gradient(135deg,#0a0c10,#070a0e);border:1px solid #2a3a3f;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:1fr 520px;gap:0;align-items:center;min-height:300px}
+@media(max-width:900px){.lsHomeV2__heroWrap{grid-template-columns:1fr;min-height:auto}}
+.lsHomeV2__heroCopy{padding:28px 24px 24px;position:relative;z-index:2}
+.lsHomeV2__heroKicker{font-size:10px;letter-spacing:0.32em;color:#c5a93a;margin-bottom:10px;font-family:Georgia,serif}
+.lsHomeV2__heroTitle{margin:0 0 14px;font-size:28px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;font-weight:400;letter-spacing:0.02em;line-height:1.2}
+.lsHomeV2__heroSub{margin:0 0 20px;font-size:14px;color:#aab19a;font-family:ui-serif,Georgia,serif;font-style:italic;line-height:1.55;max-width:420px}
+.lsHomeV2__heroHint{font-size:11px;color:#7b8574;font-family:Georgia,serif;letter-spacing:0.12em;font-style:italic}
+.lsHomeV2__heroField{position:relative;overflow:hidden;background:#0a0c10}
+.lsHomeV2__heroSvg{display:block;width:100%;height:auto}
+.lsHomeV2__anchor:hover circle{r:12;opacity:1}
+.lsHomeV2__anchor:hover text{opacity:1;font-weight:600}
+
+/* ---- STATUS STRIP ---- */
+.lsHomeV2__status{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 20px;padding:16px 14px;background:linear-gradient(135deg,#0e1216,#0a0e12);border:1px solid #1e2a2d;border-radius:10px}
+.lsHomeV2__stat{text-align:center;position:relative}
+.lsHomeV2__stat:not(:last-child)::after{content:'';position:absolute;right:0;top:12%;bottom:12%;width:1px;background:rgba(138,163,122,0.15)}
+.lsHomeV2__statNum{font-size:28px;color:#f3d9a0;font-family:ui-serif,Georgia,serif;letter-spacing:0.02em;line-height:1;font-variant-numeric:tabular-nums}
+.lsHomeV2__statLab{font-size:9px;letter-spacing:0.26em;color:#8aa37a;margin-top:6px;font-family:Georgia,serif}
+
+/* ---- INSTRUMENT GRID ---- */
+.lsHomeV2__instKicker{font-size:9px;letter-spacing:0.32em;color:#8aa37a;margin:24px 0 10px;font-family:Georgia,serif;text-align:center}
+.lsHomeV2__instHeroRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.lsHomeV2__instBridgeRow{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+.lsHomeV2__instCoreGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:720px){
+  .lsHomeV2__instHeroRow{grid-template-columns:1fr}
+  .lsHomeV2__instCoreGrid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){
+  .lsHomeV2__instCoreGrid{grid-template-columns:repeat(2,1fr)}
+}
+.lsHomeV2__tile{display:flex;flex-direction:column;gap:6px;padding:14px;background:linear-gradient(135deg,#141a1e,#0e1216);border:1px solid #1e2a2d;border-radius:8px;cursor:pointer;text-align:left;transition:all 0.15s;color:#e8e3cf;font-family:ui-serif,Georgia,serif;position:relative;overflow:hidden}
+.lsHomeV2__tile:hover{border-color:#4a6a7e;background:linear-gradient(135deg,#1a2024,#131a1e);transform:translateY(-1px);box-shadow:0 6px 24px rgba(74,106,126,0.15)}
+.lsHomeV2__tileIconRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.lsHomeV2__tileIcon{width:28px;height:28px;color:#c5a93a;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+.lsHomeV2__tileIcon svg{width:100%;height:100%;display:block}
+.lsHomeV2__preview{height:28px;opacity:0.85}
+.lsHomeV2__tileName{font-size:13px;letter-spacing:0.18em;color:#f3d9a0;font-family:Georgia,serif;font-weight:600;line-height:1}
+.lsHomeV2__tileTag{font-size:11.5px;color:#aab19a;font-family:ui-serif,Georgia,serif;line-height:1.5;font-style:italic}
+
+/* Hero tier — bigger, more prominent */
+.lsHomeV2__tile--hero{padding:18px 16px;background:linear-gradient(135deg,#1a2024,#121a1e);border-color:#2a3a3f}
+.lsHomeV2__tile--hero .lsHomeV2__tileIcon{width:32px;height:32px;color:#f3d9a0}
+.lsHomeV2__tile--hero .lsHomeV2__tileName{font-size:14.5px;color:#f3d9a0}
+.lsHomeV2__tile--hero .lsHomeV2__tileTag{font-size:12px;color:#c5c9b3}
+.lsHomeV2__tile--hero[data-instrument="navigate"]{border-color:#4a3a52}
+.lsHomeV2__tile--hero[data-instrument="navigate"]:hover{border-color:#7e5cb3;box-shadow:0 6px 24px rgba(126,92,179,0.2)}
+.lsHomeV2__tile--hero[data-instrument="navigate"] .lsHomeV2__tileIcon{color:#a87a96}
+.lsHomeV2__tile--hero[data-instrument="compass"]{border-color:#2a3a3f}
+.lsHomeV2__tile--hero[data-instrument="compass"]:hover{border-color:#8aa37a;box-shadow:0 6px 24px rgba(138,163,122,0.2)}
+.lsHomeV2__tile--hero[data-instrument="compass"] .lsHomeV2__tileIcon{color:#8aa37a}
+.lsHomeV2__tile--hero[data-instrument="lenses"]{border-color:#5d3241;background:linear-gradient(135deg,#1a1116,#120a12)}
+.lsHomeV2__tile--hero[data-instrument="lenses"]:hover{border-color:#c05a4a;box-shadow:0 6px 24px rgba(192,90,74,0.2)}
+.lsHomeV2__tile--hero[data-instrument="lenses"] .lsHomeV2__tileIcon{color:#c05a4a}
+
+/* Bridge tier — gold accent */
+.lsHomeV2__tile--bridge{background:linear-gradient(135deg,#1a1812,#141210);border-color:#6a5a2a}
+.lsHomeV2__tile--bridge:hover{border-color:#c5a93a;box-shadow:0 6px 24px rgba(197,169,58,0.2)}
+.lsHomeV2__tile--bridge .lsHomeV2__tileIcon{color:#c5a93a}
+.lsHomeV2__tile--bridge .lsHomeV2__tileName{color:#f3d9a0;font-size:14.5px}
+
+/* Core tier — compact */
+.lsHomeV2__tile--core{padding:12px 11px}
+.lsHomeV2__tile--core .lsHomeV2__tileIcon{width:22px;height:22px;color:#8aa37a}
+.lsHomeV2__tile--core .lsHomeV2__tileName{font-size:11.5px;letter-spacing:0.16em}
+.lsHomeV2__tile--core .lsHomeV2__tileTag{font-size:10.5px}
+
+/* ---- DOCTRINE LINE ---- */
+.lsHomeV2__doctrine{text-align:center;margin:28px 0 20px;padding:14px 20px;font-size:12px;color:#8aa37a;font-family:ui-serif,Georgia,serif;font-style:italic;letter-spacing:0.08em;line-height:1.6;border-top:1px dashed rgba(138,163,122,0.2);border-bottom:1px dashed rgba(138,163,122,0.2)}
+
+/* ---- REFERENCE DRAWER ---- */
+.lsHomeV2__ref{margin:20px 0 0;padding:0;background:linear-gradient(135deg,#0d1114,#0a0d10);border:1px solid #1e2a2d;border-radius:10px;overflow:hidden}
+.lsHomeV2__refSummary{padding:14px 20px;cursor:pointer;list-style:none;border:0;background:transparent;display:flex;align-items:center;gap:12px}
+.lsHomeV2__refSummary::-webkit-details-marker{display:none}
+.lsHomeV2__refSummary::after{content:'▾';margin-left:auto;color:#8aa37a;font-size:14px;transition:transform 0.2s}
+.lsHomeV2__ref[open] .lsHomeV2__refSummary::after{transform:rotate(180deg)}
+.lsHomeV2__refKicker{font-size:9px;letter-spacing:0.32em;color:#8aa37a;font-family:Georgia,serif}
+.lsHomeV2__refTitle{font-size:12.5px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;letter-spacing:0.02em}
+.lsHomeV2__refBody{padding:4px 20px 24px;display:flex;flex-direction:column;gap:18px}
+.lsHomeV2__refSection{padding:14px;background:#0b0e12;border:1px solid #1a2124;border-radius:6px}
+.lsHomeV2__refSectionKicker{font-size:9px;letter-spacing:0.26em;color:#c5a93a;margin-bottom:10px;font-family:Georgia,serif}
+.lsHomeV2__archGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.lsHomeV2__arch{display:flex;align-items:stretch;background:#0f1419;border:1px solid #1e2a2d;border-left:3px solid;border-radius:4px;overflow:hidden}
+.lsHomeV2__archColor{padding:7px 5px;font-size:8.5px;letter-spacing:0.16em;color:#0f1419;font-family:Georgia,serif;font-weight:600;min-width:52px;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 0 rgba(255,255,255,0.3)}
+.lsHomeV2__archMeta{padding:6px 10px;display:flex;flex-direction:column;gap:2px;font-family:Georgia,serif;line-height:1.3}
+.lsHomeV2__archMeta strong{font-size:11px;color:#f3d9a0;letter-spacing:0.04em;font-weight:400;text-transform:capitalize}
+.lsHomeV2__archMeta span{font-size:9.5px;color:#7b8574;letter-spacing:0.02em}
+.lsHomeV2__evGrid{display:flex;flex-direction:column;gap:5px}
+.lsHomeV2__evRow{font-size:11px;color:#aab19a;font-family:Georgia,serif;line-height:1.55;display:flex;align-items:center;gap:10px}
+.lsHomeV2__evRow .lsCompass__tier{flex:none;min-width:84px;justify-content:center}
+.lsHomeV2__seedGrid{display:flex;flex-wrap:wrap;gap:4px}
+.lsHomeV2__seedTag{padding:3px 8px;background:#0f1419;border:1px solid #2a3028;border-radius:3px;font-size:10px;color:#aab19a;font-family:Georgia,serif;letter-spacing:0.02em}
+.lsHomeV2__seedTag--live{background:#0d140f;border-color:#4a6a3a;color:#8aa37a}
+.lsHomeV2__seedTag--more{background:transparent;color:#7b8574;font-style:italic;border-style:dashed}
+</style>
 
 <style id="ls-tk-home-styles">
 .lsHomeTKCard{margin:18px 14px 20px;padding:0;background:linear-gradient(135deg,#131a1e,#0f1419);border:1px solid #4a6a7e;border-radius:10px;overflow:hidden}
