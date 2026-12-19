@@ -13345,6 +13345,239 @@ function forceRenderFingerprint(elId, blend){
 .lsNav__altRow:last-child{border-bottom:0}
 </style>
 
+<script id="ls-calibration-script">
+/* LIFTED STATES — PERSONAL CALIBRATION LAYER v1 (UDA23)
+ * Tracks how your real session outcomes compare to what the strain's
+ * terpene profile predicted. Nudges per-terpene sensitivity weights
+ * so future NAVIGATE / COMPASS recommendations get personal over time.
+ *
+ * Doctrine: observation before classification. We never predict what
+ * you will feel — we record how often your felt mood aligns with a
+ * terpene's doctrinal direction, and adjust personal weight accordingly.
+ */
+(function LS_CALIBRATION(){
+  'use strict';
+  var KEY = 'sv_personal_calibration_v1';
+  var DB_NAME = 'stoneyvibes_db_v1', DB_VERSION = 2;
+  var LEVEL_TO_PCT = { NOT_PRESENT:0, BACKGROUND:0.3, NOTICEABLE:1.0, DOMINANT:2.0 };
+
+  // Default weights (1.0 = neutral, >1 = more sensitive, <1 = less)
+  function defaultWeights(){
+    return { myrcene:1.0, caryophyllene:1.0, limonene:1.0, pinene:1.0, linalool:1.0, terpinolene:1.0, humulene:1.0 };
+  }
+  // Mood -> expected terpene direction (derived from keyboard)
+  var MOOD_TO_TERPS = {
+    'MELLOW':      ['myrcene','caryophyllene'],
+    'CALM':        ['linalool','caryophyllene'],
+    'RELAXED':     ['linalool','caryophyllene','myrcene'],
+    'QUIET':       ['linalool','humulene'],
+    'SLEEPY':      ['myrcene','linalool'],
+    'HEAVY':       ['myrcene','humulene'],
+    'FOCUSED':     ['pinene','limonene'],
+    'CREATIVE':    ['terpinolene','limonene'],
+    'CLEAR':       ['pinene'],
+    'HAPPY':       ['limonene'],
+    'SOCIAL':      ['limonene','pinene'],
+    'WIRED':       ['terpinolene','pinene']
+  };
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)||'null') || { weights: defaultWeights(), sessionCount:0, lastUpdated:null }; } catch(e){ return { weights: defaultWeights(), sessionCount:0, lastUpdated:null }; } }
+  function save(data){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){} }
+  function reset(){ save({ weights: defaultWeights(), sessionCount:0, lastUpdated:null }); }
+  function openDB(){ return new Promise(function(res, rej){ var r = indexedDB.open(DB_NAME, DB_VERSION); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
+  function dbGetAllSessions(){ return openDB().then(function(db){ return new Promise(function(res, rej){ var tx = db.transaction('sessions','readonly'); var req = tx.objectStore('sessions').getAll(); req.onsuccess = function(){ res(req.result || []); }; req.onerror = function(){ rej(req.error); }; }); }); }
+  function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
+
+  // Build vector from a stash item + its own linked sessions (for context)
+  function vectorForStashItem(stashItem, linkedSessions){
+    var engine = window.LS_STATE_ENGINE;
+    var catalog = window.LS_STRAIN_CATALOG || [];
+    if (!engine) return null;
+    var match = catalog.find(function(c){ return c.verified && String(c.name||'').toUpperCase() === String(stashItem.name||'').toUpperCase(); });
+    if (match) return engine.catalogToVector(match);
+    var sums = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
+    var counts = Object.assign({}, sums);
+    (linkedSessions||[]).forEach(function(s){
+      var t = s.terpenes || {};
+      Object.keys(sums).forEach(function(k){
+        var lvl = t[k] || t[k.toUpperCase()] || t[k.toLowerCase()];
+        if (lvl && LEVEL_TO_PCT.hasOwnProperty(lvl)){ sums[k] += LEVEL_TO_PCT[lvl]; counts[k]++; }
+      });
+    });
+    var any = Object.keys(counts).some(function(k){ return counts[k] > 0; });
+    if (!any) return null;
+    var raw = {};
+    Object.keys(sums).forEach(function(k){ raw[k] = counts[k] ? sums[k]/counts[k] : 0; });
+    return engine.normalize(raw).vector;
+  }
+
+  var LEARN_RATE = 0.015;  // per session, per terpene
+  var MAX_WEIGHT = 1.8, MIN_WEIGHT = 0.4;
+
+  function recompute(){
+    var engine = window.LS_STATE_ENGINE;
+    if (!engine) return Promise.resolve(load());
+    return Promise.all([ dbGetAllSessions().catch(function(){ return []; }) ]).then(function(res){
+      var allSessions = res[0] || [];
+      var stash = loadStash();
+      var byId = new Map(stash.map(function(s){ return [String(s.id), s]; }));
+
+      // Seed from defaults — recompute from scratch each time for stability
+      var weights = defaultWeights();
+      var evidence = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
+      var sessionsUsed = 0;
+
+      allSessions.forEach(function(sess){
+        if (!Array.isArray(sess.mood) || !sess.mood.length) return;
+        var stashItem = byId.get(String(sess.stashId||''));
+        if (!stashItem) return;
+        var linkedForItem = allSessions.filter(function(x){ return String(x.stashId||'') === String(stashItem.id); });
+        var vec = vectorForStashItem(stashItem, linkedForItem);
+        if (!vec) return;
+        sessionsUsed++;
+        // For each mood, nudge the weights of the terpenes it maps to
+        sess.mood.forEach(function(m){
+          var terps = MOOD_TO_TERPS[String(m).toUpperCase()];
+          if (!terps) return;
+          terps.forEach(function(terp){
+            var idx = engine.TERP_ORDER.indexOf(terp);
+            if (idx < 0) return;
+            var strainHas = vec[idx]; // 0-1 (normalized)
+            if (strainHas >= 0.5){
+              // Mood felt + strain delivers the terp = normal response; slight down-nudge
+              weights[terp] -= LEARN_RATE * 0.5;
+            } else if (strainHas <= 0.2){
+              // Mood felt but strain is low in this terpene = user is sensitive; up-nudge
+              weights[terp] += LEARN_RATE;
+            }
+            evidence[terp]++;
+          });
+        });
+        // For each terpene the strain has but mood doesn't include its mapped moods:
+        // slight down-nudge (user needs more of it to feel the effect)
+        engine.TERP_ORDER.forEach(function(terp){
+          var idx = engine.TERP_ORDER.indexOf(terp);
+          if (vec[idx] < 0.5) return;  // strain doesn't have enough to count
+          // Did any of this strain's dominant terpene's expected moods show up?
+          var moodsForTerp = Object.keys(MOOD_TO_TERPS).filter(function(m){ return MOOD_TO_TERPS[m].indexOf(terp) >= 0; });
+          var hit = sess.mood.some(function(m){ return moodsForTerp.indexOf(String(m).toUpperCase()) >= 0; });
+          if (!hit){
+            weights[terp] -= LEARN_RATE * 0.5;
+            evidence[terp]++;
+          }
+        });
+        // Clamp
+        Object.keys(weights).forEach(function(k){ weights[k] = Math.max(MIN_WEIGHT, Math.min(MAX_WEIGHT, weights[k])); });
+      });
+
+      var out = { weights: weights, sessionCount: sessionsUsed, evidence: evidence, lastUpdated: Date.now() };
+      save(out);
+      return out;
+    });
+  }
+
+  // ---- UI ------------------------------------------------------------------
+  function renderPanel(mountEl){
+    if (!window.LS_STATE_ENGINE){
+      mountEl.innerHTML = '<div class="lsCal__empty">State engine unavailable.</div>';
+      return;
+    }
+    recompute().then(function(cal){
+      if (!cal.sessionCount){
+        mountEl.innerHTML = '<div class="lsCal__empty">Not enough session data yet. Log sessions with mood tags on classified stash items — your personal terpene sensitivity profile builds from there.</div>';
+        return;
+      }
+      var tk = window.LS_TERPENE_KEYBOARD;
+      var terps = ['myrcene','caryophyllene','limonene','pinene','linalool','terpinolene','humulene'];
+      var html = '<div class="lsCal__meta">From <strong>'+cal.sessionCount+'</strong> mood-tagged sessions on classified stash. Updates automatically. '+(cal.lastUpdated ? '<em>Last updated '+new Date(cal.lastUpdated).toLocaleDateString()+'</em>' : '')+'</div>';
+      html += '<div class="lsCal__rows">';
+      terps.forEach(function(terp){
+        var w = cal.weights[terp] || 1.0;
+        var ev = cal.evidence[terp] || 0;
+        var color = tk && tk.ARCHETYPES ? (Object.values(tk.ARCHETYPES).find(function(a){ return a.terpene === terp; }) || {}).hex || '#8aa37a' : '#8aa37a';
+        // Bar is anchored at 50% (= weight 1.0), extends left (less sensitive) or right (more sensitive)
+        var delta = w - 1.0; // -0.6 to +0.8
+        var fillPct = Math.abs(delta) / 0.8 * 50; // half the bar
+        var dir = delta >= 0 ? 'right' : 'left';
+        var tagText = Math.abs(delta) < 0.03 ? 'neutral' : (delta > 0 ? 'more sensitive (+'+Math.round(delta*100)+')' : 'less sensitive ('+Math.round(delta*100)+')');
+        var tagClass = Math.abs(delta) < 0.03 ? 'neutral' : (delta > 0 ? 'up' : 'down');
+        html += '<div class="lsCal__row">'+
+          '<div class="lsCal__rowLab"><strong style="color:'+color+';">'+terp.charAt(0).toUpperCase()+terp.slice(1)+'</strong><em>'+ev+' observations</em></div>'+
+          '<div class="lsCal__bar">'+
+            '<div class="lsCal__barCenter"></div>'+
+            '<div class="lsCal__barFill lsCal__barFill--'+dir+'" style="width:'+fillPct+'%;background:'+color+';"></div>'+
+          '</div>'+
+          '<div class="lsCal__tag lsCal__tag--'+tagClass+'">'+tagText+'</div>'+
+        '</div>';
+      });
+      html += '</div>';
+      html += '<div class="lsCal__actions"><button class="lsCal__reset" id="lsCalResetBtn">Reset calibration</button></div>';
+      mountEl.innerHTML = html;
+      var rBtn = document.getElementById('lsCalResetBtn');
+      if (rBtn){ rBtn.onclick = function(){ if (confirm('Reset your personal terpene calibration? Your sessions stay; weights return to neutral.')){ reset(); renderPanel(mountEl); } }; }
+    });
+  }
+
+  function inject(){
+    var page = document.getElementById('pagePatterns');
+    if (!page) return;
+    if (page.querySelector('#lsCalibrationPanel')) return;
+    var panel = document.createElement('section');
+    panel.id = 'lsCalibrationPanel';
+    panel.className = 'lsCal';
+    panel.innerHTML = '<div class="lsCal__hdr">'+
+      '<div class="lsCal__kickerTop">— PERSONAL CALIBRATION —</div>'+
+      '<h2 class="lsCal__title">Your terpene sensitivity profile</h2>'+
+      '<p class="lsCal__sub">Built from how your recorded moods match each terpene\'s doctrinal direction. Your sensitivity shifts the engine\'s recommendations slightly in your favor over time. Not a diagnosis.</p>'+
+      '</div>'+
+      '<div id="lsCalMount"></div>';
+    // Place at bottom of PATTERNS (after sleep triangle)
+    var card = page.querySelector('.card');
+    if (card) card.appendChild(panel);
+    else page.appendChild(panel);
+    renderPanel(document.getElementById('lsCalMount'));
+  }
+  function boot(){ setTimeout(inject, 1000); setTimeout(inject, 2400); }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') boot();
+  else document.addEventListener('DOMContentLoaded', boot);
+
+  window.LS_CALIBRATION = { load: load, reset: reset, recompute: recompute };
+})();
+</script>
+
+<style id="ls-calibration-styles">
+.lsCal{margin:0 0 20px;padding:18px 16px;background:linear-gradient(135deg,#0d130f,#0b1114);border:1px solid #2a3028;border-radius:10px}
+.lsCal__kickerTop{font-size:9px;letter-spacing:0.32em;color:#c5a93a;margin-bottom:6px;font-family:Georgia,serif;text-align:center}
+.lsCal__title{margin:4px 0 8px;font-size:17px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;font-weight:400;letter-spacing:0.02em;text-align:center;line-height:1.3}
+.lsCal__sub{margin:0 auto 14px;font-size:11.5px;color:#7b8574;font-family:ui-serif,Georgia,serif;font-style:italic;line-height:1.55;max-width:560px;text-align:center}
+.lsCal__meta{padding:10px 12px;background:#131f22;border:1px solid #2a3a3f;border-radius:5px;font-size:11.5px;color:#aab19a;font-family:Georgia,serif;margin-bottom:14px;line-height:1.5}
+.lsCal__meta strong{color:#c5a93a;font-weight:400}
+.lsCal__meta em{color:#7b8574;font-style:italic;float:right;font-size:10.5px}
+.lsCal__rows{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.lsCal__row{display:grid;grid-template-columns:140px 1fr 150px;gap:10px;align-items:center;padding:7px 10px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.06);border-radius:4px}
+.lsCal__rowLab{display:flex;flex-direction:column;gap:2px;font-family:Georgia,serif}
+.lsCal__rowLab strong{font-weight:400;font-size:12px;letter-spacing:0.04em}
+.lsCal__rowLab em{font-size:10px;color:#7b8574;font-style:italic;letter-spacing:0.02em}
+.lsCal__bar{position:relative;height:12px;background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.06);border-radius:3px;overflow:hidden}
+.lsCal__barCenter{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.2)}
+.lsCal__barFill{position:absolute;top:0;bottom:0;opacity:0.85}
+.lsCal__barFill--right{left:50%}
+.lsCal__barFill--left{right:50%}
+.lsCal__tag{text-align:right;font-size:10.5px;font-family:Georgia,serif;letter-spacing:0.02em;font-style:italic}
+.lsCal__tag--up{color:#c5a93a}
+.lsCal__tag--down{color:#7e9ab3}
+.lsCal__tag--neutral{color:#7b8574}
+.lsCal__empty{text-align:center;padding:30px 20px;color:#7b8574;font-style:italic;font-size:12px;font-family:Georgia,serif;line-height:1.6}
+.lsCal__actions{text-align:center;margin-top:10px}
+.lsCal__reset{background:transparent;color:#7b8574;border:1px solid #2a3028;padding:7px 14px;border-radius:3px;cursor:pointer;font-size:9.5px;letter-spacing:0.18em;font-family:Georgia,serif}
+.lsCal__reset:hover{border-color:#d87e6a;color:#d87e6a}
+@media(max-width:540px){
+  .lsCal__row{grid-template-columns:100px 1fr}
+  .lsCal__tag{grid-column:1 / 3;text-align:left;margin-top:4px}
+}
+</style>
+
 <script id="ls-stashcoverage-script">
 /* LIFTED STATES — STASH COVERAGE SCORE (UDA22)
  * How well does your stash cover each canonical state?
