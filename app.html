@@ -2287,6 +2287,19 @@ button.chip[data-stash-visual="ORANGE_HAIRS"].active{
   font-size:12px;
   line-height:1.2;
 }
+/* Edible State Builder (UDA16) */
+.edibleStateBuilder{padding:12px 0}
+.edibleScoreResult{margin-top:16px;padding:14px;background:linear-gradient(135deg,rgba(74,106,126,0.08),rgba(74,106,126,0.02));border:1px solid rgba(74,106,126,0.4);border-radius:8px}
+.edibleScoreRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.edibleScoreMetric{text-align:center;padding:10px 6px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.08);border-radius:6px}
+.edibleScoreLab{font-size:9px;letter-spacing:0.24em;color:rgba(138,163,122,0.9);margin-bottom:6px;font-family:Georgia,serif}
+.edibleScoreVal{font-size:22px;color:#f3d9a0;font-family:ui-serif,Georgia,serif;font-weight:400;letter-spacing:0.02em}
+.edibleScoreTags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.edibleScoreTag{padding:5px 10px;background:rgba(197,169,58,0.14);border:1px solid rgba(197,169,58,0.4);border-radius:3px;font-size:10px;letter-spacing:0.14em;color:#f3d9a0;font-family:Georgia,serif;text-transform:uppercase}
+.edibleScoreWhy{font-size:12px;color:rgba(233,238,245,0.72);font-family:Georgia,serif;line-height:1.55}
+.edibleScoreWhyKicker{font-size:9px;letter-spacing:0.24em;color:rgba(138,163,122,0.9);margin-bottom:6px;font-family:Georgia,serif}
+.edibleScoreWhy ul{margin:0;padding-left:18px}
+.edibleScoreWhy li{margin-bottom:3px}
 .edibleLaneGrid{
   display:grid;
   grid-template-columns:1fr;
@@ -3744,6 +3757,74 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
                     <option value="NIGHT">Night</option>
                   </select>
                 </label>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="divider"></div>
+
+              <div class="edibleStateBuilder" id="edibleStateBuilder">
+                <h2 style="margin:0; font-size:14px; letter-spacing:0.10em;">STATE BUILDER</h2>
+                <p class="muted" style="margin:6px 0 10px 0;">Score this formula against a target state. Observation-based model. Not medical guidance.</p>
+
+                <div class="edibleGrid">
+                  <label class="field">
+                    <span class="label">Target state</span>
+                    <select id="edibleTargetState" class="select">
+                      <option value="creative">Creative — idea-friendly, uplifted</option>
+                      <option value="steady">Steady — grounded, stable</option>
+                      <option value="sleep">Sleep — sedating, body-heavy</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="label">Delivery method (override)</span>
+                    <select id="edibleDelivery" class="select">
+                      <option value="auto">Auto — from form</option>
+                      <option value="fast">Fast (nano / sublingual)</option>
+                      <option value="standard">Standard (gummy / chocolate)</option>
+                      <option value="heavy">Heavy (baked / traditional)</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="edibleGrid topgap">
+                  <label class="field">
+                    <span class="label">CBD (mg) — if known</span>
+                    <input id="edibleCBDmg" class="input" type="number" min="0" step="0.5" placeholder="0" />
+                  </label>
+                  <label class="field">
+                    <span class="label">CBG (mg) — if known</span>
+                    <input id="edibleCBGmg" class="input" type="number" min="0" step="0.5" placeholder="0" />
+                  </label>
+                  <label class="field">
+                    <span class="label">CBN (mg) — if known</span>
+                    <input id="edibleCBNmg" class="input" type="number" min="0" step="0.5" placeholder="0" />
+                  </label>
+                </div>
+
+                <p class="muted" style="margin:10px 0 6px 0; font-size:11px; letter-spacing:0.08em;">TERPENE HINTS (0–1, or leave blank)</p>
+                <div class="edibleGrid">
+                  <label class="field"><span class="label">Limonene</span><input id="edibleTerpLim" class="input" type="number" min="0" max="1" step="0.1" placeholder="0" /></label>
+                  <label class="field"><span class="label">Pinene</span><input id="edibleTerpPin" class="input" type="number" min="0" max="1" step="0.1" placeholder="0" /></label>
+                  <label class="field"><span class="label">Myrcene</span><input id="edibleTerpMyr" class="input" type="number" min="0" max="1" step="0.1" placeholder="0" /></label>
+                  <label class="field"><span class="label">Linalool</span><input id="edibleTerpLin" class="input" type="number" min="0" max="1" step="0.1" placeholder="0" /></label>
+                  <label class="field"><span class="label">β-Caryophyllene</span><input id="edibleTerpCar" class="input" type="number" min="0" max="1" step="0.1" placeholder="0" /></label>
+                </div>
+
+                <div class="row topgap">
+                  <button id="edibleScoreBtn" class="btn btnPrimary" type="button">SCORE STATE</button>
+                  <button id="edibleClearScoreBtn" class="btn btnTiny" type="button">Clear</button>
+                </div>
+
+                <div id="edibleScoreResult" class="edibleScoreResult" style="display:none;">
+                  <div class="edibleScoreRow">
+                    <div class="edibleScoreMetric"><div class="edibleScoreLab">MATCH</div><div class="edibleScoreVal" id="edibleScoreMatch">—</div></div>
+                    <div class="edibleScoreMetric"><div class="edibleScoreLab">DRIFT RISK</div><div class="edibleScoreVal" id="edibleScoreDrift">—</div></div>
+                    <div class="edibleScoreMetric"><div class="edibleScoreLab">BODY</div><div class="edibleScoreVal" id="edibleScoreBody">—</div></div>
+                  </div>
+                  <div class="edibleScoreTags" id="edibleScoreTags"></div>
+                  <div class="edibleScoreWhy" id="edibleScoreWhy"></div>
+                </div>
               </div>
 
               <div class="divider"></div>
@@ -7548,6 +7629,79 @@ ${cautionBits.join(" • ")}`
       resetEdibleState(false);
     }
     edibleResetBtn.onclick = discardEdibleDraft;
+
+    // ---- STATE BUILDER wire-up (UDA16) --------------------------------------
+    (function wireEdibleStateBuilder(){
+      var scoreBtn = document.getElementById('edibleScoreBtn');
+      var clearBtn = document.getElementById('edibleClearScoreBtn');
+      var result = document.getElementById('edibleScoreResult');
+      if (!scoreBtn || !result) return;
+
+      function num(id){ var v = document.getElementById(id); return v && v.value !== '' ? Number(v.value) : 0; }
+      function inferDelivery(){
+        var override = document.getElementById('edibleDelivery');
+        if (override && override.value && override.value !== 'auto') return override.value;
+        var src = (document.getElementById('edibleSource')||{}).value || '';
+        var form = (document.getElementById('edibleForm')||{}).value || '';
+        if (form === 'OIL' || form === 'CAPSULE') return 'fast';
+        if (src === 'HOMEMADE' && (form === 'OTHER' || form === 'OIL')) return 'heavy';
+        if (form === 'DRINK') return 'fast';
+        return 'standard';
+      }
+      function getThcMg(){
+        var custom = document.getElementById('edibleDoseCustom');
+        if (custom && custom.value !== '') return Number(custom.value);
+        var active = document.querySelector('.edibleDoseBtn.active');
+        if (active) return Number(active.getAttribute('data-edible-dose'));
+        return 0;
+      }
+
+      scoreBtn.onclick = function(){
+        if (!window.EDIBLE_STATE_ENGINE){
+          result.style.display = 'block';
+          result.innerHTML = '<div style="color:#b55;padding:10px;font-style:italic;">Engine not loaded — refresh and retry.</div>';
+          return;
+        }
+        var input = {
+          targetState: (document.getElementById('edibleTargetState')||{}).value || 'creative',
+          formula: {
+            thcMg: getThcMg(),
+            cbdMg: num('edibleCBDmg'),
+            cbgMg: num('edibleCBGmg'),
+            cbnMg: num('edibleCBNmg'),
+            delivery: inferDelivery(),
+            terpenes: {
+              limonene:     num('edibleTerpLim'),
+              pinene:       num('edibleTerpPin'),
+              myrcene:      num('edibleTerpMyr'),
+              linalool:     num('edibleTerpLin'),
+              caryophyllene:num('edibleTerpCar')
+            }
+          }
+        };
+        var out = window.EDIBLE_STATE_ENGINE.scoreEdibleState(input);
+        result.style.display = 'block';
+        document.getElementById('edibleScoreMatch').textContent = out.match + '%';
+        document.getElementById('edibleScoreDrift').textContent = out.driftRisk + '%';
+        document.getElementById('edibleScoreBody').textContent = out.bodyHeaviness + '%';
+        var tagsEl = document.getElementById('edibleScoreTags');
+        tagsEl.innerHTML = (out.likelyFeel||[]).map(function(t){ return '<span class="edibleScoreTag">'+escapeHtml(t)+'</span>'; }).join('');
+        var whyEl = document.getElementById('edibleScoreWhy');
+        if (out.reasons && out.reasons.length){
+          whyEl.innerHTML = '<div class="edibleScoreWhyKicker">WHY</div><ul>'+ out.reasons.map(function(r){ return '<li>'+escapeHtml(r)+'</li>'; }).join('') +'</ul>';
+        } else {
+          whyEl.innerHTML = '';
+        }
+        // Store last score on the edible draft so it's available for save/journal
+        try { edibleState.lastScore = out; } catch(e){}
+      };
+      if (clearBtn) clearBtn.onclick = function(){
+        result.style.display = 'none';
+        ['edibleCBDmg','edibleCBGmg','edibleCBNmg','edibleTerpLim','edibleTerpPin','edibleTerpMyr','edibleTerpLin','edibleTerpCar'].forEach(function(id){
+          var el = document.getElementById(id); if (el) el.value = '';
+        });
+      };
+    })();
     edibleFirstFeelBtn.onclick = () => {
       if (!edibleState.startedAt) return alert('Start the edible log first.');
       if (edibleState.firstFeelAt) return;
@@ -10169,7 +10323,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
