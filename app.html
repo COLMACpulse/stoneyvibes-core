@@ -12414,6 +12414,265 @@ function forceRenderFingerprint(elId, blend){
 })();
 </script>
 
+<script id="ls-stateconstellation-script">
+/* LIFTED STATES — STATE CONSTELLATION (UDA17)
+ * Replaces the 2-axis MY STAR MAP with a real 5-anchor state field.
+ * Each stash item is plotted by projecting its perceived-terpene vector
+ * into 2D via coverage-weighted centroid of the 5 state anchors.
+ */
+(function LS_STATE_CONSTELLATION(){
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var DB_NAME = 'stoneyvibes_db_v1', DB_VERSION = 2;
+
+  // Observed terpene level -> pseudo-% for state engine normalization
+  var LEVEL_TO_PCT = { NOT_PRESENT:0, BACKGROUND:0.3, NOTICEABLE:1.0, DOMINANT:2.0 };
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function openDB(){ return new Promise(function(res, rej){ var r = indexedDB.open(DB_NAME, DB_VERSION); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
+  function dbGetAllSessions(){ return openDB().then(function(db){ return new Promise(function(res, rej){ var tx = db.transaction('sessions','readonly'); var req = tx.objectStore('sessions').getAll(); req.onsuccess = function(){ res(req.result || []); }; req.onerror = function(){ rej(req.error); }; }); }); }
+  function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
+
+  function terpVectorForStashItem(stashItem, linkedSessions, catalog){
+    // Priority 1: verified catalog entry matching name
+    if (catalog && window.LS_STATE_ENGINE){
+      var n = String(stashItem.name||'').toUpperCase();
+      var match = catalog.find(function(c){ return c.verified && String(c.name||'').toUpperCase() === n; });
+      if (match) return { vector: window.LS_STATE_ENGINE.catalogToVector(match), source:'VERIFIED' };
+    }
+    // Priority 2: user's own observed terpenes across linked sessions
+    var sums = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
+    var counts = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
+    (linkedSessions || []).forEach(function(s){
+      var t = s.terpenes || {};
+      Object.keys(sums).forEach(function(k){
+        var levelKey = t[k] || t[k.toUpperCase()] || t[k.toLowerCase()];
+        if (levelKey && LEVEL_TO_PCT.hasOwnProperty(levelKey)){
+          sums[k] += LEVEL_TO_PCT[levelKey];
+          counts[k]++;
+        }
+      });
+    });
+    var anyObs = Object.keys(counts).some(function(k){ return counts[k] > 0; });
+    if (!anyObs) return { vector: null, source:'NONE' };
+    var raw = {};
+    Object.keys(sums).forEach(function(k){
+      raw[k] = counts[k] > 0 ? sums[k] / counts[k] : 0;
+    });
+    return { vector: window.LS_STATE_ENGINE.normalize(raw).vector, source:'OBSERVED' };
+  }
+
+  function layoutAnchors(cx, cy, radius){
+    // Pentagon: SLEEP bottom, BODY bottom-left, CALM left, SOCIAL top-right, CREATIVE top
+    // Actually we want: CREATIVE top, SOCIAL upper-right, SLEEP lower-right,
+    // BODY lower-left, CALM upper-left — so head-dominant states up, body-dominant down.
+    var order = ['CREATIVE','SOCIAL','SLEEP','BODY','CALM'];
+    var colors = {
+      CREATIVE: '#e8c547',  // gold
+      SOCIAL:   '#aacfe6',  // blue
+      SLEEP:    '#7e5cb3',  // purple
+      BODY:     '#d6a480',  // terracotta
+      CALM:     '#8ab060'   // green
+    };
+    var out = {};
+    for (var i = 0; i < 5; i++){
+      var angle = -Math.PI/2 + i * (2*Math.PI/5);
+      out[order[i]] = {
+        x: cx + Math.cos(angle) * radius,
+        y: cy + Math.sin(angle) * radius,
+        color: colors[order[i]]
+      };
+    }
+    return out;
+  }
+
+  function projectVector(vector, anchors){
+    // Weighted centroid of anchors by coverage (softmax over coverage)
+    if (!vector || !window.LS_STATE_ENGINE) return null;
+    var totalW = 0, x = 0, y = 0;
+    var covs = window.LS_STATE_ENGINE.allCoverage(vector);
+    // Use coverage^3 to sharpen the centroid toward the dominant state
+    Object.keys(covs).forEach(function(k){
+      var w = Math.pow(covs[k], 3);
+      if (anchors[k]){
+        x += anchors[k].x * w;
+        y += anchors[k].y * w;
+        totalW += w;
+      }
+    });
+    if (totalW === 0) return null;
+    return { x: x/totalW, y: y/totalW, coverages: covs };
+  }
+
+  function el(tag, attrs, parent){
+    var e = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function(k){ e.setAttribute(k, attrs[k]); });
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function renderPanel(mountEl){
+    var catalog = window.LS_STRAIN_CATALOG || [];
+    var stash = loadStash();
+    dbGetAllSessions().then(function(allSessions){
+      var byId = new Map(stash.map(function(s){ return [String(s.id), s]; }));
+
+      // Compute vector + projection for each stash item with linked sessions OR verified catalog match
+      var items = [];
+      stash.forEach(function(s){
+        var linked = allSessions.filter(function(sess){ return String(sess.stashId||'') === String(s.id); });
+        var tv = terpVectorForStashItem(s, linked, catalog);
+        if (!tv.vector) return;
+        items.push({ stash:s, linked:linked, vector:tv.vector, source:tv.source });
+      });
+
+      // Build SVG
+      var W = 640, H = 420;
+      var cx = W/2, cy = H/2 + 10, r = 148;
+      var svg = el('svg', { viewBox:'0 0 '+W+' '+H, width:'100%', height:'auto', role:'img', 'aria-label':'State Constellation' });
+
+      // Background star dust
+      var defs = el('defs', {}, svg);
+      defs.innerHTML = '<filter id="stateGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+      for (var i = 0; i < 70; i++){
+        var sx = (i * 137.51) % W, sy = (i * 97.31) % H;
+        el('circle', { cx:sx, cy:sy, r:(i%11===0?1.2:0.5), fill:'#aab19a', opacity: 0.1 + (i%5)*0.04 }, svg);
+      }
+
+      // Anchor pentagon connector lines
+      var anchors = layoutAnchors(cx, cy, r);
+      var anchorOrder = ['CREATIVE','SOCIAL','SLEEP','BODY','CALM','CREATIVE'];
+      var pentPath = '';
+      anchorOrder.forEach(function(k, idx){
+        var a = anchors[k];
+        pentPath += (idx === 0 ? 'M' : 'L') + a.x + ' ' + a.y + ' ';
+      });
+      el('path', { d:pentPath, fill:'none', stroke:'#4a6a7e', 'stroke-width':'0.8', opacity:'0.3' }, svg);
+
+      // Anchor stars
+      Object.keys(anchors).forEach(function(k){
+        var a = anchors[k];
+        el('circle', { cx:a.x, cy:a.y, r:'10', fill:a.color, filter:'url(#stateGlow)', opacity:'0.85' }, svg);
+        var labelY = a.y + (a.y < cy ? -18 : 28);
+        var txt = el('text', { x:a.x, y:labelY, fill:a.color, 'font-size':'11', 'text-anchor':'middle', 'font-family':'Georgia,serif', 'letter-spacing':'0.22em' }, svg);
+        txt.textContent = k;
+      });
+
+      // Project each item + compute positions
+      var projected = [];
+      items.forEach(function(item){
+        var p = projectVector(item.vector, anchors);
+        if (!p) return;
+        projected.push({ item:item, x:p.x, y:p.y, coverages:p.coverages });
+      });
+
+      // MST connections between strains
+      if (projected.length >= 2 && window.LS_STATE_ENGINE){
+        var inTree = [true]; for (var j = 1; j < projected.length; j++) inTree.push(false);
+        var edges = [];
+        while (edges.length < projected.length - 1){
+          var best = null;
+          for (var ii = 0; ii < projected.length; ii++){
+            if (!inTree[ii]) continue;
+            for (var jj = 0; jj < projected.length; jj++){
+              if (inTree[jj]) continue;
+              var d = Math.hypot(projected[ii].x - projected[jj].x, projected[ii].y - projected[jj].y);
+              if (!best || d < best.d) best = { i:ii, j:jj, d:d };
+            }
+          }
+          if (!best) break;
+          inTree[best.j] = true;
+          edges.push(best);
+        }
+        edges.forEach(function(e){
+          el('line', { x1:projected[e.i].x, y1:projected[e.i].y, x2:projected[e.j].x, y2:projected[e.j].y, stroke:'#d9b75d', 'stroke-width':'0.8', opacity:'0.4', filter:'url(#stateGlow)' }, svg);
+        });
+      }
+
+      // Strain stars
+      projected.forEach(function(p){
+        var isVerified = p.item.source === 'VERIFIED';
+        var top = Object.keys(p.coverages).sort(function(a,b){ return p.coverages[b]-p.coverages[a]; })[0];
+        var color = anchors[top] ? anchors[top].color : '#e8e3cf';
+        var rsize = 4 + Math.min(4, (p.item.linked||[]).length * 0.5);
+        el('circle', { cx:p.x, cy:p.y, r:rsize, fill:color, stroke:isVerified?'#4a7a4a':'none', 'stroke-width':'1.5', filter:'url(#stateGlow)', opacity:'0.95' }, svg);
+        var label = el('text', { x:p.x, y:p.y - rsize - 5, fill:'#e8e3cf', 'font-size':'9.5', 'text-anchor':'middle', 'font-family':'Georgia,serif', 'letter-spacing':'0.06em', class:'lsStateMap-name' }, svg);
+        label.textContent = (p.item.stash.name || 'unnamed').toUpperCase().slice(0, 18);
+        // Coverage label underneath
+        var covLabel = el('text', { x:p.x, y:p.y + rsize + 12, fill:color, 'font-size':'8', 'text-anchor':'middle', 'font-family':'Georgia,serif', 'letter-spacing':'0.14em', opacity:'0.85' }, svg);
+        covLabel.textContent = top + ' ' + Math.round(p.coverages[top]*100) + '%';
+      });
+
+      // Mount
+      mountEl.innerHTML = '';
+      mountEl.appendChild(svg);
+      if (!projected.length){
+        var empty = document.createElement('p');
+        empty.className = 'lsStateMap-empty';
+        empty.innerHTML = 'No strains placed yet. Log a few sessions with terpene observations, or stash a <span style="color:#8aa37a;">VERIFIED</span> strain (Kush Mints, Lemon Tree, Purple Wookie, etc.), and your stash will plot on the state constellation.';
+        mountEl.appendChild(empty);
+      } else {
+        var legend = document.createElement('div');
+        legend.className = 'lsStateMap-legend';
+        legend.innerHTML = '<span><span class="lsStateMap-legendDot" style="background:#8aa37a;border:1.5px solid #4a7a4a;"></span>verified batch data</span>'+
+                          '<span><span class="lsStateMap-legendDot" style="background:#e8e3cf;"></span>user observations</span>'+
+                          '<span>lines show nearest-neighbor connections</span>';
+        mountEl.appendChild(legend);
+      }
+    }).catch(function(e){
+      mountEl.innerHTML = '<p class="lsStateMap-empty">State constellation unavailable (' + esc(e && e.message || 'unknown') + ')</p>';
+    });
+  }
+
+  function injectPanel(){
+    var page = document.getElementById('pagePatterns');
+    if (!page) return;
+    if (page.querySelector('#lsStateConstellation')) return;
+    // Wait for the existing starmap panel to arrive, then inject BEFORE it
+    var starmap = page.querySelector('.starmap-panel');
+    var panel = document.createElement('section');
+    panel.id = 'lsStateConstellation';
+    panel.className = 'lsStateConstellation';
+    panel.innerHTML = '<div class="lsStateMap-hdr">'+
+      '<div class="lsStateMap-kicker">— STATE CONSTELLATION —</div>'+
+      '<h2 class="lsStateMap-title">Your stash, charted in state space</h2>'+
+      '<p class="lsStateMap-sub">Five fixed anchors: <strong>CREATIVE · SOCIAL · SLEEP · BODY · CALM</strong>. Each strain lands where its terpene vector pulls it. Verified batch data (ringed) or your own observed terpenes decide the position.</p>'+
+      '</div>'+
+      '<div id="lsStateMapMount" class="lsStateMap-mount"></div>'+
+      '<button type="button" class="btn btnTiny lsStateMap-refresh">Refresh constellation</button>';
+    if (starmap && starmap.parentNode){
+      starmap.parentNode.insertBefore(panel, starmap);
+    } else {
+      var card = page.querySelector('.card');
+      if (card) card.prepend(panel); else page.appendChild(panel);
+    }
+    var mount = document.getElementById('lsStateMapMount');
+    renderPanel(mount);
+    panel.querySelector('.lsStateMap-refresh').onclick = function(){ renderPanel(mount); };
+  }
+
+  function boot(){ setTimeout(injectPanel, 800); setTimeout(injectPanel, 2000); }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') boot();
+  else document.addEventListener('DOMContentLoaded', boot);
+
+  window.LS_STATE_CONSTELLATION = { inject: injectPanel, render: renderPanel };
+})();
+</script>
+
+<style id="ls-stateconstellation-styles">
+.lsStateConstellation{margin:0 0 20px;padding:18px 16px;background:linear-gradient(135deg,#0d1419,#0b1114);border:1px solid #2a3a3f;border-radius:10px}
+.lsStateMap-kicker{font-size:9px;letter-spacing:0.32em;color:#8aa37a;margin-bottom:6px;font-family:Georgia,serif;text-align:center}
+.lsStateMap-title{margin:4px 0 8px;font-size:17px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;font-weight:400;letter-spacing:0.02em;text-align:center;line-height:1.3}
+.lsStateMap-sub{margin:0 auto 14px;font-size:11.5px;color:#7b8574;font-family:ui-serif,Georgia,serif;font-style:italic;line-height:1.55;max-width:560px;text-align:center}
+.lsStateMap-sub strong{color:#aab19a;font-weight:400;font-style:normal;letter-spacing:0.08em;font-size:10px}
+.lsStateMap-mount{display:block;width:100%;margin:0 auto}
+.lsStateMap-empty{text-align:center;padding:30px 20px;color:#7b8574;font-family:ui-serif,Georgia,serif;font-style:italic;font-size:12.5px;line-height:1.6}
+.lsStateMap-legend{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:10px;font-size:10px;color:#7b8574;font-family:Georgia,serif;font-style:italic;letter-spacing:0.04em}
+.lsStateMap-legendDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.lsStateMap-refresh{margin:14px auto 0;display:block;background:transparent;color:#8aa37a;border:1px solid #2a3a3f;padding:6px 14px;font-size:9px;letter-spacing:0.22em;font-family:Georgia,serif;cursor:pointer;border-radius:3px}
+.lsStateMap-refresh:hover{background:#2a3a3f;color:#e8e3cf}
+</style>
+
 <style id="ls-compass-styles">
 /* HOME COMPASS card */
 .lsHomeCompassCard{margin:18px 14px 20px;padding:22px 20px 24px;background:linear-gradient(135deg,#131a1e,#0f1419);border:1px solid #4a6a7e;border-radius:10px;text-align:center;box-shadow:0 2px 24px rgba(74,106,126,0.08);position:relative;overflow:hidden}
