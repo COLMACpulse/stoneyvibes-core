@@ -178,3 +178,19 @@ html body #pageShowcase .uda-header img.uda-icon{width:auto!important;height:aut
  html body #pageHome .colmac-signature{padding:0!important;line-height:1.1!important;}
  html body #pageHome .colmac-signature img{width:24px!important;height:24px!important;}
 }
+
+/* UDA09 — STASH perceived terpene readout layout fix (desktop ≥1101px).
+   The .stash-disc card is a 2-col grid (1fr | 150px) built for a visualDisc on the right.
+   When .terp-readout renders instead, it auto-places into the 150px column and breaks
+   its inner 3-col table (Association / Share / Recorded) into character-stacked text.
+   Fix: when .stash-disc contains a .terp-readout, drop the grid and give the readout
+   the full card width. */
+@media(min-width:850px){
+ html body #pageStash .stash06-layout .stash-disc:has(.terp-readout){display:block;text-align:left}
+ html body #pageStash .stash06-layout .stash-disc:has(.terp-readout) h4{margin:0 0 6px}
+ html body #pageStash .stash06-layout .stash-disc:has(.terp-readout) small{display:block;margin-top:6px}
+ html body #pageStash .stash06-layout .stash-disc .terp-readout{min-width:0;width:100%;box-sizing:border-box}
+ html body #pageStash .stash06-layout .stash-disc .terp-columns{grid-template-columns:minmax(0,1fr) 56px 72px;gap:6px}
+ html body #pageStash .stash06-layout .stash-disc .terp-columns span{overflow-wrap:normal;word-break:normal}
+}
+
