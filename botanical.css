@@ -213,6 +213,20 @@ html body #pageShowcase .uda-header img.uda-icon{width:auto!important;height:aut
  html body #pageHome #lsExploreCard{display:none!important;}
 }
 
+/* UDA13 — HOME: force the LIFTED STATES hero title to not clip at the top.
+   Pre-existing issue: the hero's engraved-heading gets positioned such that
+   the title's top is above the viewport when the page loads. Push the hero
+   down with explicit top padding and cap the botanical art so it can't
+   dominate. */
+@media(min-width:850px){
+ html body #pageHome:not([hidden]){padding-top:48px!important;}
+ html body #pageHome .lshero{padding-top:12px!important;align-items:flex-start!important;}
+ html body #pageHome .lshero .engraved-heading{padding-top:0!important;margin-top:0!important;}
+ html body #pageHome .lshero h2.botanical-title{line-height:1.2!important;padding-top:6px!important;margin-top:0!important;}
+ html body #pageHome .lshero:before{line-height:1.2!important;padding-top:6px!important;}
+ html body #pageHome .lshero img.botanical-main-art{max-height:min(20dvh,160px)!important;align-self:flex-start!important;}
+}
+
 /* UDA12 — MY STAR MAP: re-skin the former MY CONSTELLATION panel as a
    vintage star chart. Deep navy field, cream star points, warm gold
    descriptor caps, serif labels. Bridges the engraved botanical
