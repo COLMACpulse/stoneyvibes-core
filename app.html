@@ -13345,6 +13345,289 @@ function forceRenderFingerprint(elId, blend){
 .lsNav__altRow:last-child{border-bottom:0}
 </style>
 
+<script id="ls-sleeptriangle-script">
+/* LIFTED STATES — SLEEP TRIANGLE (UDA21)
+ * Dedicated sleep-chemistry panel on PATTERNS page.
+ * Triangle axes: Myrcene (BL) + β-Caryophyllene (BR) + Linalool (top).
+ * Scoring per the SLEEP TRIANGLE FINDINGS doctrine.
+ */
+(function LS_SLEEPTRIANGLE(){
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var DB_NAME = 'stoneyvibes_db_v1', DB_VERSION = 2;
+  var LEVEL_TO_PCT = { NOT_PRESENT:0, BACKGROUND:0.3, NOTICEABLE:1.0, DOMINANT:2.0 };
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function openDB(){ return new Promise(function(res, rej){ var r = indexedDB.open(DB_NAME, DB_VERSION); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
+  function dbGetAllSessions(){ return openDB().then(function(db){ return new Promise(function(res, rej){ var tx = db.transaction('sessions','readonly'); var req = tx.objectStore('sessions').getAll(); req.onsuccess = function(){ res(req.result || []); }; req.onerror = function(){ rej(req.error); }; }); }); }
+  function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
+
+  function triangleScore(raw){
+    // Normalize the three triangle terps + the brighter terps via state engine
+    if (!window.LS_STATE_ENGINE) return { score:0, band:'unknown', bright:0 };
+    var m = window.LS_STATE_ENGINE.normalize1(raw.myrcene);
+    var c = window.LS_STATE_ENGINE.normalize1(raw.caryophyllene);
+    var n = window.LS_STATE_ENGINE.normalizeLinalool(raw.linalool);
+    var l = window.LS_STATE_ENGINE.normalize1(raw.limonene);
+    var p = window.LS_STATE_ENGINE.normalize1(raw.pinene);
+    var t = window.LS_STATE_ENGINE.normalize1(raw.terpinolene);
+    // Triangle strength: reward all-three-present + penalize bright dominance
+    var allThree = Math.min(m, c, n);
+    var avgThree = (m + c + n) / 3;
+    var bright = Math.max(l, p, t);
+    var score = allThree * 0.55 + avgThree * 0.45 - bright * 0.20;
+    var band;
+    if (score >= 0.55) band = 'STRONG';
+    else if (score >= 0.40) band = 'MODERATE-STRONG';
+    else if (score >= 0.28) band = 'MODERATE';
+    else if (score >= 0.15) band = 'WEAK-MODERATE';
+    else band = 'WEAK / MIXED';
+    return { score:score, band:band, m:m, c:c, n:n, bright:bright, allThree:allThree };
+  }
+
+  function bandColor(band){
+    switch(band){
+      case 'STRONG': return '#7e5cb3';
+      case 'MODERATE-STRONG': return '#8aa37a';
+      case 'MODERATE': return '#c5a93a';
+      case 'WEAK-MODERATE': return '#d6a480';
+      case 'WEAK / MIXED': return '#d87e6a';
+      default: return '#6a7566';
+    }
+  }
+
+  function rawTerpsForStashItem(stashItem, linkedSessions){
+    var catalog = window.LS_STRAIN_CATALOG || [];
+    var name = String(stashItem.name||'').toUpperCase();
+    var match = catalog.find(function(c){ return c.verified && c.batch && c.batch.terps && String(c.name||'').toUpperCase() === name; });
+    if (match){
+      var t = match.batch.terps;
+      return {
+        myrcene: t.myrcene || 0,
+        caryophyllene: t.caryophyllene || 0,
+        limonene: t.limonene || 0,
+        pinene: (t.pinene != null ? t.pinene : (t.aPinene||0)+(t.bPinene||0)),
+        linalool: t.linalool || 0,
+        terpinolene: t.terpinolene || 0,
+        humulene: t.humulene || 0,
+        source:'VERIFIED'
+      };
+    }
+    // Observed
+    var sums = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
+    var counts = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
+    (linkedSessions||[]).forEach(function(s){
+      var t = s.terpenes || {};
+      Object.keys(sums).forEach(function(k){
+        var lvl = t[k] || t[k.toUpperCase()] || t[k.toLowerCase()];
+        if (lvl && LEVEL_TO_PCT.hasOwnProperty(lvl)){ sums[k] += LEVEL_TO_PCT[lvl]; counts[k]++; }
+      });
+    });
+    var any = Object.keys(counts).some(function(k){ return counts[k] > 0; });
+    if (!any) return null;
+    var raw = {};
+    Object.keys(sums).forEach(function(k){ raw[k] = counts[k] ? sums[k]/counts[k] : 0; });
+    raw.source = 'OBSERVED';
+    return raw;
+  }
+
+  // Deep-dive reference: 8 strains with known triangle reads
+  var REFERENCE_RANKING = [
+    { name:'Purple Wookie', band:'STRONG',           note:'Linalool + myrcene + caryophyllene lock the triangle. Cleanest fit.' },
+    { name:'Elmer\'s Glue', band:'STRONG',           note:'Real batch data shows all 3 triangle terps coexist. Heavy relax.' },
+    { name:'Zookies',       band:'MODERATE-STRONG',  note:'Caryophyllene-led with myrcene + linalool in support. Real contender.' },
+    { name:'Kush Mints',    band:'MODERATE',         note:'Linalool + caryo strong, myrcene present — but limonene often leads.' },
+    { name:'Sour Glue',     band:'MODERATE',         note:'Body-heavy potential but triangle is batch-dependent.' },
+    { name:'Lemon Tree',    band:'WEAK-MODERATE',    note:'Myrcene+caryo show up; linalool weak and pinene brightens it up.' },
+    { name:'Chroma',        band:'WEAK-MODERATE',    note:'Limonene-led; linalool support is thin in accessible data.' },
+    { name:'Alien Sourz',   band:'WEAK / MIXED',     note:'Terpinolene + limonene steer this heady, not sleepy.' }
+  ];
+
+  function renderPanel(mountEl){
+    var catalog = window.LS_STRAIN_CATALOG || [];
+    var stash = loadStash();
+    dbGetAllSessions().then(function(allSessions){
+      var strainsWithData = [];
+      stash.forEach(function(s){
+        var linked = allSessions.filter(function(sess){ return String(sess.stashId||'') === String(s.id); });
+        var raw = rawTerpsForStashItem(s, linked);
+        if (!raw) return;
+        var sc = triangleScore(raw);
+        strainsWithData.push({ stash:s, raw:raw, score:sc });
+      });
+      strainsWithData.sort(function(a,b){ return b.score.score - a.score.score; });
+
+      // Build SVG triangle
+      var W = 480, H = 380;
+      var cx = W/2, cy = 70, size = 220;
+      var top = { x:cx,         y:cy,         label:'Linalool' };
+      var bl  = { x:cx - size*Math.cos(Math.PI/6), y:cy + size*Math.sin(Math.PI/3)*2, label:'Myrcene' };
+      var br  = { x:cx + size*Math.cos(Math.PI/6), y:cy + size*Math.sin(Math.PI/3)*2, label:'Caryophyllene' };
+
+      var svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 '+W+' '+H);
+      svg.setAttribute('width', '100%');
+      var defs = document.createElementNS(NS, 'defs');
+      defs.innerHTML = '<filter id="triGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+      svg.appendChild(defs);
+
+      // Triangle outline
+      var tri = document.createElementNS(NS, 'path');
+      tri.setAttribute('d', 'M'+top.x+' '+top.y+' L'+bl.x+' '+bl.y+' L'+br.x+' '+br.y+' Z');
+      tri.setAttribute('fill', 'rgba(126,92,179,0.06)');
+      tri.setAttribute('stroke', '#4a3a52');
+      tri.setAttribute('stroke-width', '0.8');
+      svg.appendChild(tri);
+      // Guide lines at 33 and 66%
+      [0.33, 0.66].forEach(function(r){
+        var inner = document.createElementNS(NS, 'path');
+        var tcx = cx, tcy = (top.y + bl.y + br.y)/3;
+        function lerp(a, b, t){ return { x: a.x + (b.x-a.x)*t, y: a.y + (b.y-a.y)*t }; }
+        var p1 = lerp({x:tcx, y:tcy}, top, 1-r);
+        var p2 = lerp({x:tcx, y:tcy}, bl, 1-r);
+        var p3 = lerp({x:tcx, y:tcy}, br, 1-r);
+        inner.setAttribute('d', 'M'+p1.x+' '+p1.y+' L'+p2.x+' '+p2.y+' L'+p3.x+' '+p3.y+' Z');
+        inner.setAttribute('fill', 'none');
+        inner.setAttribute('stroke', '#2a1f2e');
+        inner.setAttribute('stroke-width', '0.4');
+        inner.setAttribute('opacity', '0.6');
+        svg.appendChild(inner);
+      });
+      // Corner labels
+      [top, bl, br].forEach(function(p){
+        var txt = document.createElementNS(NS, 'text');
+        txt.setAttribute('x', p === top ? p.x : (p === bl ? p.x - 10 : p.x + 10));
+        txt.setAttribute('y', p === top ? p.y - 14 : p.y + 18);
+        txt.setAttribute('fill', '#a87a96');
+        txt.setAttribute('font-size', '11');
+        txt.setAttribute('text-anchor', p === top ? 'middle' : (p === bl ? 'end' : 'start'));
+        txt.setAttribute('font-family', 'Georgia,serif');
+        txt.setAttribute('letter-spacing', '0.18em');
+        txt.textContent = p.label.toUpperCase();
+        svg.appendChild(txt);
+      });
+
+      // Project each strain into barycentric position
+      strainsWithData.forEach(function(d){
+        var s = d.score;
+        var totalTri = s.m + s.c + s.n;
+        if (totalTri === 0) return;
+        var wn = s.n / totalTri;
+        var wm = s.m / totalTri;
+        var wc = s.c / totalTri;
+        var px = wn * top.x + wm * bl.x + wc * br.x;
+        var py = wn * top.y + wm * bl.y + wc * br.y;
+        var color = bandColor(s.band);
+        var r = 5 + s.allThree * 6;
+        var dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('cx', px); dot.setAttribute('cy', py); dot.setAttribute('r', r);
+        dot.setAttribute('fill', color); dot.setAttribute('filter', 'url(#triGlow)'); dot.setAttribute('opacity', '0.9');
+        dot.setAttribute('stroke', d.raw.source === 'VERIFIED' ? '#4a7a4a' : 'none');
+        dot.setAttribute('stroke-width', '1.5');
+        svg.appendChild(dot);
+        var label = document.createElementNS(NS, 'text');
+        label.setAttribute('x', px); label.setAttribute('y', py - r - 4);
+        label.setAttribute('fill', '#e8e3cf');
+        label.setAttribute('font-size', '9.5'); label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('font-family', 'Georgia,serif'); label.setAttribute('letter-spacing', '0.06em');
+        label.textContent = (d.stash.name||'').toUpperCase().slice(0, 16);
+        svg.appendChild(label);
+      });
+
+      mountEl.innerHTML = '';
+      mountEl.appendChild(svg);
+
+      // Ranking list
+      var listEl = document.createElement('div');
+      listEl.className = 'lsSleepTri__list';
+      if (strainsWithData.length){
+        listEl.innerHTML = '<div class="lsSleepTri__kicker">YOUR STASH — RANKED</div>'+
+          strainsWithData.slice(0, 10).map(function(d){
+            var color = bandColor(d.score.band);
+            return '<div class="lsSleepTri__row" style="border-left-color:'+color+';">'+
+              '<div class="lsSleepTri__rowHead"><strong>'+esc(d.stash.name||'')+'</strong>'+(d.raw.source==='VERIFIED'?' <span class="lsSleepTri__v">✓ VERIFIED</span>':'')+'<span class="lsSleepTri__band" style="color:'+color+'">'+esc(d.score.band)+'</span></div>'+
+              '<div class="lsSleepTri__rowMeta">Myrcene '+(d.score.m*100).toFixed(0)+'% · Caryo '+(d.score.c*100).toFixed(0)+'% · Linalool '+(d.score.n*100).toFixed(0)+'% · brights '+(d.score.bright*100).toFixed(0)+'%</div>'+
+            '</div>';
+          }).join('');
+      } else {
+        listEl.innerHTML = '<div class="lsSleepTri__empty">No stash strains with terpene data yet. Add a VERIFIED strain (Purple Wookie, Kush Mints…) or log sessions with terpene observations.</div>';
+      }
+      mountEl.appendChild(listEl);
+
+      // Reference: the 8-strain deep dive
+      var refEl = document.createElement('details');
+      refEl.className = 'lsSleepTri__ref';
+      refEl.innerHTML = '<summary><strong>8-STRAIN DEEP DIVE REFERENCE</strong> <span class="muted" style="font-size:11px;">— from your in-house research packet</span></summary>'+
+        '<div class="lsSleepTri__refBody">'+
+          REFERENCE_RANKING.map(function(r, i){
+            var color = bandColor(r.band);
+            return '<div class="lsSleepTri__refRow" style="border-left-color:'+color+';">'+
+              '<div class="lsSleepTri__refHead"><strong>'+(i+1)+'. '+esc(r.name)+'</strong> <span style="color:'+color+'">'+esc(r.band)+'</span></div>'+
+              '<div class="lsSleepTri__refNote">'+esc(r.note)+'</div>'+
+            '</div>';
+          }).join('')+
+        '</div>';
+      mountEl.appendChild(refEl);
+    });
+  }
+
+  function inject(){
+    var page = document.getElementById('pagePatterns');
+    if (!page) return;
+    if (page.querySelector('#lsSleepTrianglePanel')) return;
+    var panel = document.createElement('section');
+    panel.id = 'lsSleepTrianglePanel';
+    panel.className = 'lsSleepTri';
+    panel.innerHTML = '<div class="lsSleepTri__hdr">'+
+      '<div class="lsSleepTri__kickerTop">— SLEEP TRIANGLE —</div>'+
+      '<h2 class="lsSleepTri__title">Myrcene + β-Caryophyllene + Linalool</h2>'+
+      '<p class="lsSleepTri__sub">The three terpenes that lock sedation together. Strongest sleepy candidates show <strong>all three</strong> with meaningful roles. Bright terpenes (limonene, pinene, terpinolene) counterbalance.</p>'+
+      '</div>'+
+      '<div id="lsSleepTriMount" class="lsSleepTri__mount"></div>';
+    var starmap = page.querySelector('.starmap-panel');
+    var stateConst = page.querySelector('#lsStateConstellation');
+    if (stateConst && stateConst.nextSibling) stateConst.parentNode.insertBefore(panel, stateConst.nextSibling);
+    else if (starmap) starmap.parentNode.insertBefore(panel, starmap);
+    else { var card = page.querySelector('.card'); if (card) card.appendChild(panel); }
+    renderPanel(document.getElementById('lsSleepTriMount'));
+  }
+
+  function boot(){ setTimeout(inject, 900); setTimeout(inject, 2200); }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') boot();
+  else document.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+
+<style id="ls-sleeptriangle-styles">
+.lsSleepTri{margin:0 0 20px;padding:18px 16px;background:linear-gradient(135deg,#120f17,#0f0b14);border:1px solid #4a3a52;border-radius:10px}
+.lsSleepTri__kickerTop{font-size:9px;letter-spacing:0.32em;color:#a87a96;margin-bottom:6px;font-family:Georgia,serif;text-align:center}
+.lsSleepTri__title{margin:4px 0 8px;font-size:17px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;font-weight:400;letter-spacing:0.02em;text-align:center;line-height:1.3}
+.lsSleepTri__sub{margin:0 auto 14px;font-size:11.5px;color:#7b8574;font-family:ui-serif,Georgia,serif;font-style:italic;line-height:1.55;max-width:560px;text-align:center}
+.lsSleepTri__sub strong{color:#a87a96;font-weight:400}
+.lsSleepTri__mount{display:block;width:100%;margin:0 auto}
+.lsSleepTri__kicker{font-size:9px;letter-spacing:0.26em;color:#a87a96;margin:16px 0 8px;font-family:Georgia,serif}
+.lsSleepTri__list{margin-top:16px}
+.lsSleepTri__row{padding:8px 10px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.08);border-left-width:3px;border-radius:4px;margin-bottom:5px}
+.lsSleepTri__rowHead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lsSleepTri__rowHead strong{color:#f3d9a0;font-weight:400;font-family:ui-serif,Georgia,serif;font-size:12.5px;letter-spacing:0.04em}
+.lsSleepTri__v{padding:1px 6px;background:linear-gradient(135deg,#1e3a28,#2a4a30);border:1px solid #4a7a4a;border-radius:3px;font-size:7.5px;letter-spacing:0.22em;color:#8aa37a;font-family:Georgia,serif;font-weight:600}
+.lsSleepTri__band{margin-left:auto;font-size:10px;letter-spacing:0.18em;font-family:Georgia,serif;font-weight:600}
+.lsSleepTri__rowMeta{font-size:10.5px;color:#7b8574;font-family:Georgia,serif;font-style:italic;margin-top:3px;letter-spacing:0.02em}
+.lsSleepTri__empty{text-align:center;padding:24px 14px;color:#7b8574;font-style:italic;font-size:12px;font-family:Georgia,serif;line-height:1.55}
+.lsSleepTri__ref{margin-top:16px;padding:10px;background:#0b0914;border:1px solid #2a1f2e;border-radius:6px}
+.lsSleepTri__ref summary{cursor:pointer;color:#a87a96;font-family:Georgia,serif;font-size:11px;letter-spacing:0.14em;list-style:none;padding:4px 2px}
+.lsSleepTri__ref summary::-webkit-details-marker{display:none}
+.lsSleepTri__ref summary::before{content:'▸ ';color:#a87a96;font-size:10px;margin-right:4px}
+.lsSleepTri__ref[open] summary::before{content:'▾ '}
+.lsSleepTri__ref summary strong{color:#e8e3cf;font-weight:400;letter-spacing:0.14em}
+.lsSleepTri__refBody{padding-top:8px;display:flex;flex-direction:column;gap:5px}
+.lsSleepTri__refRow{padding:7px 10px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.06);border-left-width:3px;border-radius:3px}
+.lsSleepTri__refHead{display:flex;align-items:baseline;gap:8px}
+.lsSleepTri__refHead strong{color:#e8e3cf;font-weight:400;font-size:11.5px;font-family:ui-serif,Georgia,serif}
+.lsSleepTri__refHead span{margin-left:auto;font-size:9.5px;letter-spacing:0.18em;font-family:Georgia,serif;font-weight:600}
+.lsSleepTri__refNote{font-size:10.5px;color:#7b8574;font-family:Georgia,serif;font-style:italic;line-height:1.4;margin-top:3px}
+</style>
+
 <script id="ls-stateconstellation-script">
 /* LIFTED STATES — STATE CONSTELLATION (UDA17)
  * Replaces the 2-axis MY STAR MAP with a real 5-anchor state field.
