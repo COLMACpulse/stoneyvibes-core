@@ -3265,6 +3265,87 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
 
           <div class="divider"></div>
 
+          <details class="sessionFold" id="pessFold">
+            <summary>PRE-EXPOSURE SIGNAL (optional)</summary>
+            <div class="sessionFoldBody">
+              <p class="muted" style="margin-top:-6px; margin-bottom:10px;">A PESS captures a sensory cue — or the <em>anticipation</em> of one — that shifts your state <strong>before</strong> you use. Informational only. Not dose data. Not medical.</p>
+
+              <div class="pessGrid">
+                <label class="field">
+                  <span class="label">Cue type</span>
+                  <select id="pessCueType" class="select">
+                    <option value="O">Smell</option>
+                    <option value="V">Visual</option>
+                    <option value="A">Sound</option>
+                    <option value="T">Touch</option>
+                    <option value="C">Thought</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="label">Cue source</span>
+                  <select id="pessCueSrc" class="select">
+                    <option value="real">Real (present now)</option>
+                    <option value="imagined">Imagined (anticipation)</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="label">Context (where / when)</span>
+                  <input id="pessCtx" class="input" type="text" placeholder="e.g., home-night, pre-dispensary" />
+                </label>
+              </div>
+
+              <div class="pessGrid topgap">
+                <label class="field">
+                  <span class="label">Response direction</span>
+                  <select id="pessRespDir" class="select">
+                    <option value="+">+ calming</option>
+                    <option value="0">0 neutral</option>
+                    <option value="-">− agitating</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="label">Magnitude (0–3)</span>
+                  <select id="pessMag" class="select">
+                    <option value="0">0 none</option>
+                    <option value="1" selected>1 slight</option>
+                    <option value="2">2 clear</option>
+                    <option value="3">3 strong</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="label">Confidence (0–2)</span>
+                  <select id="pessConf" class="select">
+                    <option value="0">0 unsure</option>
+                    <option value="1" selected>1 likely</option>
+                    <option value="2">2 certain</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="field topgap">
+                <span class="label">Note (optional, short)</span>
+                <input id="pessNote" class="input" type="text" placeholder="e.g., jar smell triggered calm expectation" />
+              </label>
+
+              <div class="row topgap">
+                <button id="pessSaveBtn" class="btn btnPrimary" type="button">Save pre-signal</button>
+                <span id="pessStatusText" class="muted" style="font-size:11px;"></span>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="pessLogWrap">
+                <div class="pessLogKicker">RECENT PRE-SIGNALS</div>
+                <div id="pessLogList" class="pessLogList"></div>
+              </div>
+
+              <div class="pessAnchorsWrap" id="pessAnchorsWrap" style="display:none;">
+                <div class="pessLogKicker">YOUR ANCHORS <span class="pessAnchorHint">— signals confirmed across ≥3 similar occurrences</span></div>
+                <div id="pessAnchorsList" class="pessAnchorsList"></div>
+              </div>
+            </div>
+          </details>
+
           <div class="sessionPrimaryCapture">
             <h2 class="sessionPrimaryTitle">VOICE RECORDING</h2>
             <p class="muted" style="margin:6px 0 0 0;">Record a voice note, or type your observations below.</p>
@@ -12413,6 +12494,165 @@ function forceRenderFingerprint(elId, blend){
   window.LS_COMPASS = { open: open, inject: injectHomeCompassCard };
 })();
 </script>
+
+<script id="ls-pess-script">
+/* LIFTED STATES — PESS (Pre-Exposure Sensory Signal) logging (UDA19)
+ * Doctrine from PESS_Pre-Exposure_Sensory_Signal_Doctrine.pdf
+ * Local-only, non-coercive, informational.
+ * Event packet: { ts, cue:{ch,src,note}, ctx, resp:{dir,mag,conf} }
+ * Anchor threshold (ALL required): >=3 similar occurrences + same cue channel+source
+ *   + comparable context + same response direction + confidence >= 1.
+ */
+(function LS_PESS(){
+  'use strict';
+  var LOG_KEY = 'sv_pess_log_v1';
+  var ANCHORS_KEY = 'sv_pess_anchors_v1';
+  var CUE_LABELS = { O:'Smell', V:'Visual', A:'Sound', T:'Touch', C:'Thought' };
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function loadLog(){ try { return JSON.parse(localStorage.getItem(LOG_KEY)||'[]'); } catch(e){ return []; } }
+  function saveLog(arr){ try { localStorage.setItem(LOG_KEY, JSON.stringify(arr.slice(-200))); } catch(e){} }
+  function fmtTime(ts){ try { return new Date(ts).toLocaleString(undefined, { month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit' }); } catch(e){ return ''; } }
+
+  function normalizeCtx(ctx){
+    // Collapse to a short lowercase slug for matching
+    return String(ctx||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+  }
+
+  function computeAnchors(log){
+    // Group by (cue.ch, cue.src, ctxNormalized, resp.dir); require >=3 with conf>=1
+    var groups = {};
+    log.forEach(function(e){
+      if (!e || !e.cue || !e.resp) return;
+      if (Number(e.resp.conf||0) < 1) return;
+      var key = e.cue.ch + '|' + e.cue.src + '|' + normalizeCtx(e.ctx) + '|' + e.resp.dir;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(e);
+    });
+    var anchors = [];
+    Object.keys(groups).forEach(function(k){
+      if (groups[k].length >= 3){
+        var parts = k.split('|');
+        var avgMag = groups[k].reduce(function(a,b){ return a + Number(b.resp.mag||0); }, 0) / groups[k].length;
+        anchors.push({
+          key: k,
+          cueCh: parts[0],
+          cueSrc: parts[1],
+          ctx: parts[2],
+          dir: parts[3],
+          count: groups[k].length,
+          avgMag: Math.round(avgMag*10)/10,
+          lastSeen: Math.max.apply(null, groups[k].map(function(e){ return e.ts; }))
+        });
+      }
+    });
+    return anchors.sort(function(a,b){ return b.count - a.count; });
+  }
+
+  function render(){
+    var log = loadLog().slice().reverse();
+    var listEl = document.getElementById('pessLogList');
+    if (!listEl) return;
+    if (!log.length){
+      listEl.innerHTML = '<p class="pessEmpty">No pre-signals logged yet. Tap the smell of a jar before you open it, see how it lands — then log it above.</p>';
+    } else {
+      listEl.innerHTML = log.slice(0, 8).map(function(e){
+        var dir = e.resp && e.resp.dir || '0';
+        var dirClass = dir === '+' ? 'pos' : dir === '-' ? 'neg' : 'zero';
+        return '<div class="pessLogRow pessLogRow--'+dirClass+'">'+
+          '<div class="pessLogRowHead"><span class="pessLogCue">'+esc(CUE_LABELS[e.cue && e.cue.ch] || e.cue && e.cue.ch || '?')+' · '+esc(e.cue && e.cue.src || '')+'</span><span class="pessLogTime">'+esc(fmtTime(e.ts))+'</span></div>'+
+          '<div class="pessLogRowBody"><span class="pessLogCtx">'+esc(e.ctx || '')+'</span> <span class="pessLogResp">'+esc(dir)+' mag '+esc(e.resp && e.resp.mag || 0)+' · conf '+esc(e.resp && e.resp.conf || 0)+'</span>'+
+          (e.cue && e.cue.note ? '<div class="pessLogNote">"'+esc(e.cue.note)+'"</div>' : '')+
+          '</div>'+
+        '</div>';
+      }).join('');
+    }
+    // Anchors
+    var anchors = computeAnchors(loadLog());
+    try { localStorage.setItem(ANCHORS_KEY, JSON.stringify(anchors)); } catch(e){}
+    var anchorsWrap = document.getElementById('pessAnchorsWrap');
+    var anchorsList = document.getElementById('pessAnchorsList');
+    if (!anchorsWrap || !anchorsList) return;
+    if (!anchors.length){
+      anchorsWrap.style.display = 'none';
+    } else {
+      anchorsWrap.style.display = 'block';
+      anchorsList.innerHTML = anchors.map(function(a){
+        return '<div class="pessAnchorCard">'+
+          '<div class="pessAnchorHead"><strong>'+esc(CUE_LABELS[a.cueCh] || a.cueCh)+' · '+esc(a.cueSrc)+'</strong> <span>'+esc(a.ctx)+'</span></div>'+
+          '<div class="pessAnchorBody">Response: <strong class="pessDir-'+(a.dir==='+'?'pos':a.dir==='-'?'neg':'zero')+'">'+esc(a.dir)+'</strong> · avg magnitude '+a.avgMag+' · '+a.count+' occurrences</div>'+
+          '</div>';
+      }).join('');
+    }
+  }
+
+  function boot(){
+    var saveBtn = document.getElementById('pessSaveBtn');
+    if (!saveBtn) return;
+    saveBtn.onclick = function(){
+      var e = {
+        type: 'pess',
+        ts: new Date().toISOString(),
+        cue: {
+          ch: (document.getElementById('pessCueType')||{}).value || 'O',
+          src: (document.getElementById('pessCueSrc')||{}).value || 'real',
+          note: (document.getElementById('pessNote')||{}).value || ''
+        },
+        ctx: (document.getElementById('pessCtx')||{}).value || '',
+        resp: {
+          dir: (document.getElementById('pessRespDir')||{}).value || '0',
+          mag: Number((document.getElementById('pessMag')||{}).value || 0),
+          conf: Number((document.getElementById('pessConf')||{}).value || 0)
+        }
+      };
+      var log = loadLog();
+      log.push(e);
+      saveLog(log);
+      var status = document.getElementById('pessStatusText');
+      if (status) { status.textContent = 'Saved — ' + new Date(e.ts).toLocaleTimeString(); setTimeout(function(){ status.textContent = ''; }, 2400); }
+      // Clear note/ctx but keep cue selectors for fast repeat logging
+      var noteEl = document.getElementById('pessNote'); if (noteEl) noteEl.value = '';
+      render();
+    };
+    render();
+  }
+
+  if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(boot, 50);
+  else document.addEventListener('DOMContentLoaded', boot);
+
+  window.LS_PESS = { render: render, loadLog: loadLog, computeAnchors: function(){ return computeAnchors(loadLog()); } };
+})();
+</script>
+
+<style id="ls-pess-styles">
+.pessGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.pessLogWrap{margin-top:4px}
+.pessLogKicker{font-size:10px;letter-spacing:0.22em;color:rgba(138,163,122,0.9);margin-bottom:8px;font-family:Georgia,serif}
+.pessAnchorHint{color:rgba(123,133,116,0.7);font-style:italic;letter-spacing:0.02em;margin-left:8px;font-size:9px;text-transform:none}
+.pessLogList{display:flex;flex-direction:column;gap:6px}
+.pessEmpty{text-align:center;color:rgba(123,133,116,0.9);font-style:italic;font-size:11.5px;padding:14px;margin:0;font-family:Georgia,serif}
+.pessLogRow{padding:8px 10px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.08);border-left-width:3px;border-radius:4px}
+.pessLogRow--pos{border-left-color:#8aa37a}
+.pessLogRow--neg{border-left-color:#d6a480}
+.pessLogRow--zero{border-left-color:rgba(255,255,255,0.18)}
+.pessLogRowHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.pessLogCue{font-size:10.5px;color:#f3d9a0;letter-spacing:0.14em;font-family:Georgia,serif;font-weight:400}
+.pessLogTime{font-size:9.5px;color:rgba(123,133,116,0.9);font-family:Georgia,serif;letter-spacing:0.04em}
+.pessLogRowBody{font-size:11px;color:rgba(197,201,183,0.85);font-family:Georgia,serif}
+.pessLogCtx{color:#8aa37a}
+.pessLogResp{color:#aab19a;margin-left:6px;font-style:italic}
+.pessLogNote{margin-top:3px;font-size:10.5px;color:rgba(123,133,116,0.9);font-style:italic}
+.pessAnchorsWrap{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(197,169,58,0.3)}
+.pessAnchorsList{display:flex;flex-direction:column;gap:6px}
+.pessAnchorCard{padding:9px 11px;background:linear-gradient(135deg,rgba(197,169,58,0.08),rgba(197,169,58,0.02));border:1px solid rgba(197,169,58,0.3);border-radius:5px}
+.pessAnchorHead{display:flex;justify-content:space-between;font-size:11px;font-family:Georgia,serif;margin-bottom:2px}
+.pessAnchorHead strong{color:#f3d9a0;font-weight:400;letter-spacing:0.08em}
+.pessAnchorHead span{color:#8aa37a;font-style:italic}
+.pessAnchorBody{font-size:10.5px;color:rgba(197,201,183,0.85);font-family:Georgia,serif}
+.pessDir-pos{color:#8aa37a}
+.pessDir-neg{color:#d6a480}
+.pessDir-zero{color:rgba(255,255,255,0.4)}
+</style>
 
 <script id="ls-navigate-script">
 /* LIFTED STATES — NAVIGATION DIAL (UDA18)
