@@ -10440,7 +10440,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda27"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda28"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
@@ -10861,35 +10861,60 @@ function forceRenderFingerprint(elId, blend){
     });
     var colors = ['#c5a93a','#8ab060','#aacfe6','#c89ad6','#d6a480','#F4E8A8','#6d8450','#5A2233'];
     var i = 0;
-    var placedLabels = []; // [{x,y,w,h}] for collision tracking
+    var placedStars = []; // [{x,y,r}] for star-position collision
+    var placedLabels = []; // [{x,y,w,h}] for label collision
     scores.forEach(function(e, id){
       var item = byId.get(id);
       if (!item || !e._n) return;
       var vec = AXES.map(function(a){ return e[a] / Math.max(1, e._n); });
+      var total = vec.reduce(function(a,b){ return a+b; }, 0);
       var maxAxis = 0, maxIdx = 0;
       vec.forEach(function(v, idx){ if (v > maxAxis){ maxAxis = v; maxIdx = idx; } });
-      if (maxAxis === 0) return;
-      var ap = axisPts[maxIdx];
+      if (maxAxis === 0 || total === 0) return;
+      // Weighted-vector placement: position reflects the strain's full profile, not just dominant axis.
+      // A pure-CREATIVE strain lands at the CREATIVE pole; a CREATIVE+SOCIAL blend lands between them.
+      var dx = 0, dy = 0;
+      vec.forEach(function(v, idx){
+        var ap = axisPts[idx];
+        dx += (ap.x - cx) * v;
+        dy += (ap.y - cy) * v;
+      });
+      dx /= total; dy /= total;
       var strength = Math.min(1, maxAxis / 5);
-      var sx = cx + (ap.x - cx) * strength, sy = cy + (ap.y - cy) * strength;
+      var sx = cx + dx * strength;
+      var sy = cy + dy * strength;
+      // Deterministic radial jitter for stars whose base position overlaps a prior star
+      // Uses golden-angle spiral so clusters spread evenly
+      var jitterAttempts = 0;
+      while (jitterAttempts < 20 && placedStars.some(function(p){
+        var d = Math.sqrt((p.x-sx)*(p.x-sx) + (p.y-sy)*(p.y-sy));
+        return d < (p.r + 5 + strength*3);
+      })){
+        var ja = (i * 2.399963) + jitterAttempts * 0.9; // golden angle in radians
+        var jr = 7 + jitterAttempts * 2;
+        sx = cx + dx * strength + Math.cos(ja) * jr;
+        sy = cy + dy * strength + Math.sin(ja) * jr;
+        jitterAttempts++;
+      }
       var color = colors[i % colors.length];
-      svg += '<circle cx="'+sx+'" cy="'+sy+'" r="'+(3 + strength*3)+'" fill="'+color+'" opacity="'+(0.5 + strength*0.5)+'"/>';
-      // Label collision: if a label is already near this (sx, sy-8), push it up by 11px per overlap
+      var starR = 3 + strength*3;
+      svg += '<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="'+starR.toFixed(1)+'" fill="'+color+'" opacity="'+(0.5 + strength*0.5)+'"/>';
+      placedStars.push({ x: sx, y: sy, r: starR });
+      // Label collision: push up by 11px per overlap
       var label = escapeHtml(item.name.slice(0,14));
       var labelW = label.length * 5.2 + 4;
       var ly = sy - 8;
       var attempts = 0;
-      while (attempts < 8 && placedLabels.some(function(p){
+      while (attempts < 10 && placedLabels.some(function(p){
         return Math.abs(p.x - sx) < (p.w + labelW)/2 && Math.abs(p.y - ly) < 11;
       })){
         ly -= 11;
         attempts++;
       }
-      // Connector line from star to pushed-up label (if displaced)
       if (ly < sy - 10) {
-        svg += '<line x1="'+sx+'" y1="'+(sy-4)+'" x2="'+sx+'" y2="'+(ly+3)+'" stroke="'+color+'" stroke-width="0.4" opacity="0.4"/>';
+        svg += '<line x1="'+sx.toFixed(1)+'" y1="'+(sy-4).toFixed(1)+'" x2="'+sx.toFixed(1)+'" y2="'+(ly+3).toFixed(1)+'" stroke="'+color+'" stroke-width="0.4" opacity="0.4"/>';
       }
-      svg += '<text x="'+sx+'" y="'+ly+'" fill="#e8dfc9" font-size="9" text-anchor="middle" font-family="ui-serif,Georgia,serif" font-style="italic">'+label+'</text>';
+      svg += '<text x="'+sx.toFixed(1)+'" y="'+ly.toFixed(1)+'" fill="#e8dfc9" font-size="9" text-anchor="middle" font-family="ui-serif,Georgia,serif" font-style="italic">'+label+'</text>';
       placedLabels.push({ x: sx, y: ly, w: labelW, h: 11 });
       i++;
     });
@@ -13128,8 +13153,11 @@ function forceRenderFingerprint(elId, blend){
 .lsHomeV2__heroTitle{margin:0 0 14px;font-size:28px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;font-weight:400;letter-spacing:0.02em;line-height:1.2}
 .lsHomeV2__heroSub{margin:0 0 20px;font-size:14px;color:#aab19a;font-family:ui-serif,Georgia,serif;font-style:italic;line-height:1.55;max-width:420px}
 .lsHomeV2__heroHint{font-size:11px;color:#7b8574;font-family:Georgia,serif;letter-spacing:0.12em;font-style:italic}
-.lsHomeV2__heroField{position:relative;overflow:hidden;background:#0a0c10}
-.lsHomeV2__heroSvg{display:block;width:100%;height:auto}
+.lsHomeV2__heroField{position:relative;overflow:hidden;background:#0a0c10;border-radius:12px}
+.lsHomeV2__heroField--cosmic{background:#060810;box-shadow:inset 0 0 120px rgba(217,183,93,0.05)}
+.lsHomeV2__heroField--cosmic::before{content:"";position:absolute;inset:0;background-image:url('assets/landing/state-nebula-hero-bg.webp');background-size:cover;background-position:center;opacity:0.55;filter:saturate(1.1) contrast(1.05);pointer-events:none;z-index:0}
+.lsHomeV2__heroField--cosmic::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 25%,rgba(6,8,16,0.55) 75%,rgba(6,8,16,0.85) 100%);pointer-events:none;z-index:0}
+.lsHomeV2__heroSvg{display:block;width:100%;height:auto;position:relative;z-index:1}
 .lsHomeV2__anchor:hover circle{r:12;opacity:1}
 .lsHomeV2__anchor:hover text{opacity:1;font-weight:600}
 
@@ -13155,7 +13183,7 @@ function forceRenderFingerprint(elId, blend){
 .lsHomeV2__tile{display:flex;flex-direction:column;gap:6px;padding:14px;background:linear-gradient(135deg,#141a1e,#0e1216);border:1px solid #1e2a2d;border-radius:8px;cursor:pointer;text-align:left;transition:all 0.15s;color:#e8e3cf;font-family:ui-serif,Georgia,serif;position:relative;overflow:hidden}
 .lsHomeV2__tile:hover{border-color:#4a6a7e;background:linear-gradient(135deg,#1a2024,#131a1e);transform:translateY(-1px);box-shadow:0 6px 24px rgba(74,106,126,0.15)}
 .lsHomeV2__tileIconRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
-.lsHomeV2__tileIcon{width:28px;height:28px;color:#c5a93a;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+.lsHomeV2__tileIcon{width:52px;height:52px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border:0.5px solid rgba(217,183,93,0.25);border-radius:50%;padding:7px;background:radial-gradient(circle at center,rgba(21,26,18,0.75),rgba(10,12,16,0.9))}
 .lsHomeV2__tileIcon svg{width:100%;height:100%;display:block}
 .lsHomeV2__preview{height:28px;opacity:0.85}
 .lsHomeV2__tileName{font-size:13px;letter-spacing:0.18em;color:#f3d9a0;font-family:Georgia,serif;font-weight:600;line-height:1}
@@ -13163,28 +13191,28 @@ function forceRenderFingerprint(elId, blend){
 
 /* Hero tier — bigger, more prominent */
 .lsHomeV2__tile--hero{padding:18px 16px;background:linear-gradient(135deg,#1a2024,#121a1e);border-color:#2a3a3f}
-.lsHomeV2__tile--hero .lsHomeV2__tileIcon{width:32px;height:32px;color:#f3d9a0}
+.lsHomeV2__tile--hero .lsHomeV2__tileIcon{width:64px;height:64px;padding:8px}
 .lsHomeV2__tile--hero .lsHomeV2__tileName{font-size:14.5px;color:#f3d9a0}
 .lsHomeV2__tile--hero .lsHomeV2__tileTag{font-size:12px;color:#c5c9b3}
 .lsHomeV2__tile--hero[data-instrument="navigate"]{border-color:#4a3a52}
 .lsHomeV2__tile--hero[data-instrument="navigate"]:hover{border-color:#7e5cb3;box-shadow:0 6px 24px rgba(126,92,179,0.2)}
-.lsHomeV2__tile--hero[data-instrument="navigate"] .lsHomeV2__tileIcon{color:#a87a96}
+.lsHomeV2__tile--hero[data-instrument="navigate"] .lsHomeV2__tileIcon{border-color:rgba(217,183,93,0.4);background:radial-gradient(circle at center,rgba(217,183,93,0.1),rgba(10,12,16,0.9))}
 .lsHomeV2__tile--hero[data-instrument="compass"]{border-color:#2a3a3f}
 .lsHomeV2__tile--hero[data-instrument="compass"]:hover{border-color:#8aa37a;box-shadow:0 6px 24px rgba(138,163,122,0.2)}
-.lsHomeV2__tile--hero[data-instrument="compass"] .lsHomeV2__tileIcon{color:#8aa37a}
+.lsHomeV2__tile--hero[data-instrument="compass"] .lsHomeV2__tileIcon{border-color:rgba(146,157,112,0.4);background:radial-gradient(circle at center,rgba(146,157,112,0.1),rgba(10,12,16,0.9))}
 .lsHomeV2__tile--hero[data-instrument="lenses"]{border-color:#5d3241;background:linear-gradient(135deg,#1a1116,#120a12)}
 .lsHomeV2__tile--hero[data-instrument="lenses"]:hover{border-color:#c05a4a;box-shadow:0 6px 24px rgba(192,90,74,0.2)}
-.lsHomeV2__tile--hero[data-instrument="lenses"] .lsHomeV2__tileIcon{color:#c05a4a}
+.lsHomeV2__tile--hero[data-instrument="lenses"] .lsHomeV2__tileIcon{border-color:rgba(184,70,70,0.4);background:radial-gradient(circle at center,rgba(184,70,70,0.08),rgba(10,12,16,0.9))}
 
 /* Bridge tier — gold accent */
 .lsHomeV2__tile--bridge{background:linear-gradient(135deg,#1a1812,#141210);border-color:#6a5a2a}
 .lsHomeV2__tile--bridge:hover{border-color:#c5a93a;box-shadow:0 6px 24px rgba(197,169,58,0.2)}
-.lsHomeV2__tile--bridge .lsHomeV2__tileIcon{color:#c5a93a}
+.lsHomeV2__tile--bridge .lsHomeV2__tileIcon{border-color:rgba(217,183,93,0.5);background:radial-gradient(circle at center,rgba(217,183,93,0.14),rgba(10,12,16,0.9))}
 .lsHomeV2__tile--bridge .lsHomeV2__tileName{color:#f3d9a0;font-size:14.5px}
 
 /* Core tier — compact */
 .lsHomeV2__tile--core{padding:12px 11px}
-.lsHomeV2__tile--core .lsHomeV2__tileIcon{width:22px;height:22px;color:#8aa37a}
+.lsHomeV2__tile--core .lsHomeV2__tileIcon{width:44px;height:44px;padding:5px}
 .lsHomeV2__tile--core .lsHomeV2__tileName{font-size:11.5px;letter-spacing:0.16em}
 .lsHomeV2__tile--core .lsHomeV2__tileTag{font-size:10.5px}
 

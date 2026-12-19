@@ -19,20 +19,224 @@
   function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
   function loadHarvests(){ try { return JSON.parse(localStorage.getItem('sv_harvests_v1')||'[]'); } catch(e){ return []; } }
 
-  // ---- ICONS (24x24 viewBox SVG paths) -------------------------------------
+  // ---- ICONS (engraved botanical style — 96x96 viewBox, full SVG content) --
+  // Each returns the <symbol>-like inner content to drop inside an SVG tag.
+  // All colors live in the icon itself so each instrument has its own accent.
   var ICONS = {
-    track:    '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6"/>',
-    stash:    '<path d="M3 7h18v14H3z"/><path d="M7 7V4h10v3M3 12h18"/>',
-    patterns: '<path d="M3 20V3h18"/><path d="M7 16l4-6 4 3 5-8"/><circle cx="11" cy="10" r="1.5"/><circle cx="15" cy="13" r="1.5"/>',
-    journal:  '<path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5zM5 3v18M9 7h7M9 11h7M9 15h5"/>',
-    edible:   '<path d="M6 10h12l-1 10H7z"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/><path d="M10 14v3M14 14v3"/>',
-    blend:    '<circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="16" r="5"/>',
-    navigate: '<circle cx="12" cy="12" r="9"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M12 12l4-6-6 4z"/>',
-    compass:  '<circle cx="12" cy="12" r="9"/><path d="M12 7l2.5 5L12 17l-2.5-5z" fill="currentColor"/>',
-    lenses:   '<path d="M3 12s3-7 9-7 9 7 9 7-3 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3.5"/>',
-    budtender:'<path d="M12 3a9 9 0 0 0-9 9v3h5v-3a4 4 0 0 1 8 0v3h5v-3a9 9 0 0 0-9-9z"/><path d="M4 18h5v3H4zM15 18h5v3h-5z"/>',
-    ask:      '<path d="M3 4h18v13H9l-6 4z"/><path d="M8 9h8M8 13h5"/>',
-    about:    '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v0"/>'
+    track:
+      '<defs><pattern id="h2p-g" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#d9b75d" stroke-width="0.5" opacity="0.4"/></pattern></defs>'+
+      '<g fill="none" stroke="#d9b75d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+
+        // base
+        '<rect x="34" y="60" width="28" height="4" rx="1" fill="#d9b75d" fill-opacity="0.3"/>'+
+        '<line x1="48" y1="56" x2="48" y2="60"/>'+
+        // mic body
+        '<rect x="38" y="20" width="20" height="36" rx="10" fill="url(#h2p-g)"/>'+
+        '<rect x="38" y="20" width="20" height="36" rx="10"/>'+
+        '<line x1="42" y1="28" x2="54" y2="28" opacity="0.6"/>'+
+        '<line x1="42" y1="34" x2="54" y2="34" opacity="0.6"/>'+
+        '<line x1="42" y1="40" x2="54" y2="40" opacity="0.6"/>'+
+        '<line x1="42" y1="46" x2="54" y2="46" opacity="0.6"/>'+
+        // waves
+        '<path d="M26 32 Q22 38 26 44" opacity="0.7"/>'+
+        '<path d="M22 28 Q16 38 22 48" opacity="0.5"/>'+
+        '<path d="M70 32 Q74 38 70 44" opacity="0.7"/>'+
+        '<path d="M74 28 Q80 38 74 48" opacity="0.5"/>'+
+        // corners
+        '<circle cx="12" cy="12" r="1" fill="#d9b75d" stroke="none"/>'+
+        '<circle cx="84" cy="12" r="1" fill="#d9b75d" stroke="none"/>'+
+        '<circle cx="12" cy="84" r="1" fill="#d9b75d" stroke="none"/>'+
+        '<circle cx="84" cy="84" r="1" fill="#d9b75d" stroke="none"/>'+
+      '</g>',
+
+    stash:
+      '<defs><pattern id="h2p-s" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#929d70" stroke-width="0.5" opacity="0.4"/></pattern></defs>'+
+      '<g fill="none" stroke="#929d70" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+
+        // lid
+        '<rect x="26" y="14" width="44" height="6" rx="2" fill="#929d70" fill-opacity="0.35"/>'+
+        '<rect x="30" y="20" width="36" height="6" rx="1" fill="#929d70" fill-opacity="0.22"/>'+
+        // jar
+        '<path d="M22 28 Q22 28 22 34 L22 76 Q22 84 30 84 L66 84 Q74 84 74 76 L74 34 Q74 28 74 28 Z" fill="url(#h2p-s)"/>'+
+        '<path d="M22 28 Q22 28 22 34 L22 76 Q22 84 30 84 L66 84 Q74 84 74 76 L74 34 Q74 28 74 28 Z"/>'+
+        // sprig
+        '<path d="M34 54 Q40 44 48 46 Q56 48 56 60" opacity="0.65" stroke="#b5c48a"/>'+
+        '<circle cx="38" cy="52" r="1.5" fill="#b5c48a" stroke="none"/>'+
+        '<circle cx="46" cy="47" r="1.5" fill="#b5c48a" stroke="none"/>'+
+        '<circle cx="52" cy="52" r="1.5" fill="#b5c48a" stroke="none"/>'+
+        '<circle cx="55" cy="58" r="1.5" fill="#b5c48a" stroke="none"/>'+
+      '</g>',
+
+    patterns:
+      '<g fill="none" stroke="#d9b75d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+
+        // pentagon
+        '<path d="M48 14 L84 42 L70 80 L26 80 L12 42 Z" opacity="0.4" stroke-dasharray="2,3"/>'+
+        // anchors
+        '<circle cx="48" cy="14" r="4" fill="#d9b75d" fill-opacity="0.65"/>'+
+        '<circle cx="84" cy="42" r="4" fill="#aacfe6" fill-opacity="0.65"/>'+
+        '<circle cx="70" cy="80" r="4" fill="#7e5cb3" fill-opacity="0.65"/>'+
+        '<circle cx="26" cy="80" r="4" fill="#d6a480" fill-opacity="0.65"/>'+
+        '<circle cx="12" cy="42" r="4" fill="#8ab060" fill-opacity="0.65"/>'+
+        // lines from center + center mass
+        '<line x1="48" y1="48" x2="48" y2="18" opacity="0.5"/>'+
+        '<line x1="48" y1="48" x2="80" y2="42" opacity="0.5"/>'+
+        '<line x1="48" y1="48" x2="68" y2="76" opacity="0.5"/>'+
+        '<line x1="48" y1="48" x2="28" y2="76" opacity="0.5"/>'+
+        '<line x1="48" y1="48" x2="16" y2="42" opacity="0.5"/>'+
+        '<circle cx="48" cy="48" r="6" fill="#d9b75d" fill-opacity="0.25"/>'+
+        '<circle cx="48" cy="48" r="6"/>'+
+      '</g>',
+
+    journal:
+      '<defs><pattern id="h2p-j" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#d9b75d" stroke-width="0.5" opacity="0.4"/></pattern></defs>'+
+      '<g fill="none" stroke="#d9b75d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+
+        '<rect x="18" y="14" width="60" height="68" rx="3" fill="url(#h2p-j)"/>'+
+        '<rect x="18" y="14" width="60" height="68" rx="3"/>'+
+        '<line x1="26" y1="14" x2="26" y2="82" opacity="0.5"/>'+
+        '<line x1="32" y1="26" x2="70" y2="26" opacity="0.6"/>'+
+        '<line x1="32" y1="34" x2="66" y2="34" opacity="0.5"/>'+
+        '<line x1="32" y1="42" x2="70" y2="42" opacity="0.5"/>'+
+        '<line x1="32" y1="50" x2="60" y2="50" opacity="0.5"/>'+
+        '<line x1="32" y1="58" x2="68" y2="58" opacity="0.5"/>'+
+        // ribbon
+        '<path d="M60 14 L60 42 L64 38 L68 42 L68 14 Z" fill="#b84646" fill-opacity="0.65"/>'+
+      '</g>',
+
+    edible:
+      '<defs><pattern id="h2p-r" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#c87b58" stroke-width="0.5" opacity="0.4"/></pattern></defs>'+
+      '<g fill="none" stroke="#c87b58" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+
+        '<rect x="36" y="12" width="24" height="10" rx="1" fill="#c87b58" fill-opacity="0.35"/>'+
+        '<rect x="42" y="22" width="12" height="6"/>'+
+        '<path d="M30 28 L66 28 L70 38 Q74 48 70 60 L68 76 Q66 84 58 84 L38 84 Q30 84 28 76 L26 60 Q22 48 26 38 Z" fill="url(#h2p-r)"/>'+
+        '<path d="M30 28 L66 28 L70 38 Q74 48 70 60 L68 76 Q66 84 58 84 L38 84 Q30 84 28 76 L26 60 Q22 48 26 38 Z"/>'+
+        '<path d="M27 52 Q30 50 36 52 Q42 54 48 52 Q54 50 60 52 Q66 54 69 52" opacity="0.65"/>'+
+        '<path d="M48 60 Q46 65 48 68 Q50 65 48 60 Z" fill="#c87b58" fill-opacity="0.75"/>'+
+      '</g>',
+
+    blend:
+      '<g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+
+        '<circle cx="38" cy="38" r="22" fill="#929d70" fill-opacity="0.38" stroke="#929d70"/>'+
+        '<circle cx="58" cy="38" r="22" fill="#d9b75d" fill-opacity="0.38" stroke="#d9b75d"/>'+
+        '<circle cx="48" cy="58" r="22" fill="#b18c9e" fill-opacity="0.38" stroke="#b18c9e"/>'+
+      '</g>',
+
+    navigate:
+      '<defs><pattern id="h2p-ng" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#d9b75d" stroke-width="0.5" opacity="0.4"/></pattern></defs>'+
+      '<g fill="none" stroke="#d9b75d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+
+        // corner flourishes
+        '<g opacity="0.75" stroke-width="0.8">'+
+          '<path d="M10 18 Q14 14 18 12 Q14 10 11 11"/>'+
+          '<path d="M86 18 Q82 14 78 12 Q82 10 85 11"/>'+
+          '<path d="M10 78 Q14 82 18 84 Q14 86 11 85"/>'+
+          '<path d="M86 78 Q82 82 78 84 Q82 86 85 85"/>'+
+          '<circle cx="15" cy="15" r="1.3" fill="#d9b75d" stroke="none"/>'+
+          '<circle cx="81" cy="15" r="1.3" fill="#d9b75d" stroke="none"/>'+
+          '<circle cx="15" cy="81" r="1.3" fill="#d9b75d" stroke="none"/>'+
+          '<circle cx="81" cy="81" r="1.3" fill="#d9b75d" stroke="none"/>'+
+        '</g>'+
+        '<circle cx="48" cy="48" r="34" fill="url(#h2p-ng)" fill-opacity="0.22"/>'+
+        '<circle cx="48" cy="48" r="34"/>'+
+        '<circle cx="48" cy="48" r="30" opacity="0.5" stroke-dasharray="0.5,2"/>'+
+        '<circle cx="48" cy="48" r="24" opacity="0.4"/>'+
+        '<g opacity="0.7" stroke-width="0.6">'+
+          '<line x1="48" y1="14" x2="48" y2="19"/>'+
+          '<line x1="82" y1="48" x2="77" y2="48"/>'+
+          '<line x1="48" y1="82" x2="48" y2="77"/>'+
+          '<line x1="14" y1="48" x2="19" y2="48"/>'+
+        '</g>'+
+        '<path d="M48 16 L52 48 L48 80 L44 48 Z" fill="#d9b75d" fill-opacity="0.35"/>'+
+        '<path d="M48 16 L52 48 L48 80 L44 48 Z"/>'+
+        '<path d="M16 48 L48 52 L80 48 L48 44 Z" fill="#d9b75d" fill-opacity="0.18"/>'+
+        '<path d="M16 48 L48 52 L80 48 L48 44 Z"/>'+
+        '<circle cx="48" cy="48" r="4" fill="#d9b75d" fill-opacity="0.9"/>'+
+        '<circle cx="48" cy="48" r="2" fill="#fff6d8" stroke="none"/>'+
+      '</g>',
+
+    compass:
+      '<defs><pattern id="h2p-cs" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#929d70" stroke-width="0.5" opacity="0.4"/></pattern></defs>'+
+      '<g fill="none" stroke="#929d70" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+
+        '<g opacity="0.75" stroke-width="0.8">'+
+          '<path d="M8 14 Q14 12 16 16 Q12 18 8 14 Z" fill="#929d70" fill-opacity="0.45"/>'+
+          '<path d="M88 14 Q82 12 80 16 Q84 18 88 14 Z" fill="#929d70" fill-opacity="0.45"/>'+
+          '<path d="M8 82 Q14 84 16 80 Q12 78 8 82 Z" fill="#929d70" fill-opacity="0.45"/>'+
+          '<path d="M88 82 Q82 84 80 80 Q84 78 88 82 Z" fill="#929d70" fill-opacity="0.45"/>'+
+        '</g>'+
+        '<circle cx="48" cy="48" r="36" fill="url(#h2p-cs)" fill-opacity="0.22"/>'+
+        '<circle cx="48" cy="48" r="36"/>'+
+        '<circle cx="48" cy="48" r="32" opacity="0.5"/>'+
+        '<g opacity="0.8" stroke-width="0.6">'+
+          '<line x1="48" y1="13" x2="48" y2="18"/><line x1="83" y1="48" x2="78" y2="48"/>'+
+          '<line x1="48" y1="83" x2="48" y2="78"/><line x1="13" y1="48" x2="18" y2="48"/>'+
+          '<line x1="72.5" y1="23.5" x2="69" y2="27"/><line x1="72.5" y1="72.5" x2="69" y2="69"/>'+
+          '<line x1="23.5" y1="72.5" x2="27" y2="69"/><line x1="23.5" y1="23.5" x2="27" y2="27"/>'+
+        '</g>'+
+        '<path d="M48 30 L52 48 L48 66 L44 48 Z" fill="#929d70" fill-opacity="0.55"/>'+
+        '<path d="M48 30 L52 48 L48 66 L44 48 Z"/>'+
+        '<line x1="48" y1="24" x2="48" y2="30" opacity="0.6"/>'+
+        '<line x1="48" y1="66" x2="48" y2="72" opacity="0.6"/>'+
+        '<circle cx="48" cy="48" r="4" fill="#929d70" fill-opacity="0.9"/>'+
+        '<circle cx="48" cy="48" r="1.5" fill="#f3ead0" stroke="none"/>'+
+      '</g>',
+
+    lenses:
+      '<defs><pattern id="h2p-lb" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#b84646" stroke-width="0.5" opacity="0.4"/></pattern></defs>'+
+      '<g fill="none" stroke="#b84646" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+
+        '<g opacity="0.65" stroke-width="0.7">'+
+          '<path d="M6 14 Q10 12 14 15"/>'+
+          '<path d="M8 10 Q10 11 11 13"/>'+
+          '<circle cx="9" cy="11" r="1" fill="#b84646" stroke="none"/>'+
+          '<circle cx="12" cy="14" r="1" fill="#b84646" stroke="none"/>'+
+        '</g>'+
+        '<circle cx="38" cy="38" r="28" fill="url(#h2p-lb)" fill-opacity="0.22"/>'+
+        '<circle cx="38" cy="38" r="28"/>'+
+        '<circle cx="38" cy="38" r="24" opacity="0.6"/>'+
+        '<circle cx="38" cy="38" r="20" opacity="0.4" stroke-dasharray="1,2"/>'+
+        '<g opacity="0.75" stroke-width="0.7">'+
+          '<line x1="38" y1="14" x2="38" y2="62"/>'+
+          '<line x1="14" y1="38" x2="62" y2="38"/>'+
+        '</g>'+
+        '<line x1="58" y1="58" x2="82" y2="82" stroke-width="3.5"/>'+
+        '<line x1="60" y1="56" x2="84" y2="80" opacity="0.4" stroke-width="2"/>'+
+        '<g stroke="#b84646" stroke-width="0.6" opacity="0.7">'+
+          '<line x1="66" y1="72" x2="72" y2="66"/>'+
+          '<line x1="70" y1="76" x2="76" y2="70"/>'+
+          '<line x1="74" y1="80" x2="80" y2="74"/>'+
+        '</g>'+
+        '<circle cx="38" cy="38" r="3" fill="#b84646"/>'+
+        '<circle cx="38" cy="38" r="1.5" fill="#f3ead0" stroke="none"/>'+
+      '</g>',
+
+    budtender:
+      '<defs><pattern id="h2p-bd" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#d9b75d" stroke-width="0.5" opacity="0.4"/></pattern></defs>'+
+      '<g fill="none" stroke="#d9b75d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+
+        '<rect x="12" y="20" width="72" height="56" rx="5" fill="url(#h2p-bd)" fill-opacity="0.22"/>'+
+        '<rect x="12" y="20" width="72" height="56" rx="5"/>'+
+        '<rect x="12" y="20" width="72" height="12" rx="5" fill="#d9b75d" fill-opacity="0.3"/>'+
+        '<line x1="20" y1="42" x2="48" y2="42" opacity="0.65"/>'+
+        '<line x1="20" y1="48" x2="52" y2="48" opacity="0.45"/>'+
+        '<line x1="20" y1="54" x2="45" y2="54" opacity="0.65"/>'+
+        '<line x1="20" y1="60" x2="48" y2="60" opacity="0.45"/>'+
+        '<rect x="60" y="42" width="18" height="18"/>'+
+        '<rect x="62" y="44" width="4" height="4" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="72" y="44" width="4" height="4" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="62" y="54" width="4" height="4" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="70" y="52" width="2" height="2" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="74" y="56" width="2" height="2" fill="#d9b75d" stroke="none"/>'+
+      '</g>',
+
+    ask:
+      '<defs><pattern id="h2p-m" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#85a19c" stroke-width="0.5" opacity="0.4"/></pattern></defs>'+
+      '<g fill="none" stroke="#85a19c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+
+        '<path d="M12 24 Q12 16 20 16 L76 16 Q84 16 84 24 L84 56 Q84 64 76 64 L44 64 L28 78 L28 64 L20 64 Q12 64 12 56 Z" fill="url(#h2p-m)" fill-opacity="0.22"/>'+
+        '<path d="M12 24 Q12 16 20 16 L76 16 Q84 16 84 24 L84 56 Q84 64 76 64 L44 64 L28 78 L28 64 L20 64 Q12 64 12 56 Z"/>'+
+        '<circle cx="30" cy="40" r="3" fill="#85a19c"/>'+
+        '<circle cx="48" cy="40" r="3" fill="#85a19c"/>'+
+        '<circle cx="66" cy="40" r="3" fill="#85a19c"/>'+
+      '</g>',
+
+    about:
+      '<g fill="none" stroke="#d9b75d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+
+        '<circle cx="48" cy="48" r="34"/>'+
+        '<path d="M48 30 v22 M48 62 v2"/>'+
+      '</g>'
   };
 
   // ---- INSTRUMENTS ---------------------------------------------------------
@@ -60,56 +264,90 @@
 
   // ---- HERO CONSTELLATION --------------------------------------------------
   function renderHero(){
-    var W = 640, H = 300;
-    var cx = W/2, cy = H/2 + 4, r = 118;
-    var order = ['CREATIVE','SOCIAL','SLEEP','BODY','CALM'];
-    var colors = { CREATIVE:'#e8c547', SOCIAL:'#aacfe6', SLEEP:'#7e5cb3', BODY:'#d6a480', CALM:'#8ab060' };
-    var anchors = {};
-    for (var i = 0; i < 5; i++){
-      var a = -Math.PI/2 + i*(2*Math.PI/5);
-      anchors[order[i]] = { x: cx + Math.cos(a)*r, y: cy + Math.sin(a)*r, color: colors[order[i]] };
-    }
+    // Cosmic state space — nebula backdrop + SVG anchor overlay
+    var W = 720, H = 440;
+    // 5-anchor layout (same canonical pentagon as the landing)
+    var anchors = {
+      CREATIVE: { x: 360, y: 72, color:'#ffd76b', core:'#ffd76b', ring:'#e8a547' },
+      SOCIAL:   { x: 638, y: 210, color:'#d8e8f8', core:'#d8e8f8', ring:'#aacfe6' },
+      SLEEP:    { x: 536, y: 376, color:'#c2a0e8', core:'#c2a0e8', ring:'#7e5cb3' },
+      BODY:     { x: 184, y: 376, color:'#f5c598', core:'#f5c598', ring:'#d6a480' },
+      CALM:     { x: 82,  y: 210, color:'#bdd28a', core:'#bdd28a', ring:'#8ab060' }
+    };
+    var cx = 360, cy = 232;
 
     var svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" class="lsHomeV2__heroSvg" preserveAspectRatio="xMidYMid meet">';
     svg += '<defs>';
     Object.keys(anchors).forEach(function(k){
       var a = anchors[k];
-      svg += '<radialGradient id="h2-'+k+'" cx="'+(a.x/W*100)+'%" cy="'+(a.y/H*100)+'%" r="30%"><stop offset="0%" stop-color="'+a.color+'" stop-opacity="0.35"/><stop offset="60%" stop-color="'+a.color+'" stop-opacity="0.06"/><stop offset="100%" stop-color="'+a.color+'" stop-opacity="0"/></radialGradient>';
+      svg += '<radialGradient id="h2n-'+k+'" cx="50%" cy="50%" r="50%">'+
+        '<stop offset="0%" stop-color="'+a.core+'" stop-opacity="0.85"/>'+
+        '<stop offset="30%" stop-color="'+a.ring+'" stop-opacity="0.45"/>'+
+        '<stop offset="100%" stop-color="'+a.ring+'" stop-opacity="0"/>'+
+      '</radialGradient>';
     });
-    svg += '<filter id="h2Glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+    svg += '<filter id="h2Glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+    svg += '<filter id="h2BigGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>';
+    svg += '<filter id="h2Trail" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>';
     svg += '<linearGradient id="h2Center" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f3d9a0"/><stop offset="100%" stop-color="#c5a93a"/></linearGradient>';
     svg += '</defs>';
-    // Deep space
-    svg += '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#0a0c10"/>';
-    // Star dust
-    for (var s = 0; s < 120; s++){
-      var sx = (s*137.51) % W, sy = (s*97.31) % H;
-      svg += '<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="'+(s%13===0?'1.3':'0.5')+'" fill="#aab19a" opacity="'+(0.1+(s%5)*0.03)+'"/>';
-    }
-    // Altitude gradients
+
+    // Nebula glow discs
+    svg += '<g filter="url(#h2BigGlow)">';
     Object.keys(anchors).forEach(function(k){
-      svg += '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="url(#h2-'+k+')"/>';
-    });
-    // Pentagon
-    var pent = '';
-    ['CREATIVE','SOCIAL','SLEEP','BODY','CALM','CREATIVE'].forEach(function(k, idx){
       var a = anchors[k];
-      pent += (idx===0?'M':'L')+a.x+' '+a.y+' ';
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="100" fill="url(#h2n-'+k+')"/>';
     });
-    svg += '<path d="'+pent+'" fill="none" stroke="#2a3a3f" stroke-width="0.8" opacity="0.4"/>';
-    // Center sigil + label
-    svg += '<circle cx="'+cx+'" cy="'+cy+'" r="20" fill="none" stroke="url(#h2Center)" stroke-width="1.2" opacity="0.75"/>';
-    svg += '<circle cx="'+cx+'" cy="'+cy+'" r="12" fill="url(#h2Center)" filter="url(#h2Glow)" opacity="0.92"/>';
-    svg += '<text x="'+cx+'" y="'+(cy+5)+'" fill="#0f1419" font-size="10" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.18em" font-weight="700">LS</text>';
-    // Anchor stars
+    svg += '</g>';
+
+    // Orbital trails
+    svg += '<g fill="none" stroke-linecap="round" filter="url(#h2Trail)">';
+    svg += '<path d="M360 72 Q470 130 540 210 Q580 290 536 376" stroke="#f3c570" stroke-width="2" opacity="0.5"/>';
+    svg += '<path d="M360 72 Q280 150 190 210 Q140 290 184 376" stroke="#f5c598" stroke-width="2" opacity="0.45"/>';
+    svg += '<path d="M82 210 Q220 240 360 240 Q500 240 638 210" stroke="#bdd28a" stroke-width="1.5" opacity="0.4"/>';
+    svg += '<path d="M184 376 Q360 410 536 376" stroke="#c2a0e8" stroke-width="1.5" opacity="0.4"/>';
+    svg += '<path d="M638 210 Q600 300 536 376" stroke="#d8e8f8" stroke-width="1.5" opacity="0.35"/>';
+    svg += '</g>';
+
+    // Pentagon connectors
+    svg += '<path d="M360 72 L638 210 L536 376 L184 376 L82 210 Z" fill="none" stroke="rgba(217,183,93,0.18)" stroke-width="0.6" stroke-dasharray="3,4"/>';
+
+    // Scattered stars (deterministic)
+    svg += '<g fill="#f3ead0">';
+    var starPos = [[46,88],[128,135],[218,56],[298,155],[438,38],[520,120],[640,80],[690,290],[560,290],
+                   [420,318],[290,330],[130,320],[40,340],[70,418],[380,416],[650,410],[480,55],[270,70]];
+    starPos.forEach(function(p, idx){
+      svg += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(idx%4===0?1.2:0.8)+'" opacity="'+(0.55 + (idx%3)*0.12)+'"/>';
+    });
+    svg += '</g>';
+
+    // Center sigil
+    svg += '<g transform="translate('+cx+','+cy+')">';
+    svg += '<circle r="32" fill="none" stroke="url(#h2Center)" stroke-width="0.7" opacity="0.4"/>';
+    svg += '<circle r="24" fill="none" stroke="url(#h2Center)" stroke-width="0.5" opacity="0.3"/>';
+    svg += '<circle r="16" fill="url(#h2Center)" opacity="0.14" filter="url(#h2Glow)"/>';
+    svg += '<circle r="13" fill="url(#h2Center)" opacity="0.88"/>';
+    svg += '<text y="3" fill="#151a12" font-size="11" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.2em" font-weight="700">LS</text>';
+    svg += '</g>';
+
+    // Anchor stars (clickable)
     Object.keys(anchors).forEach(function(k){
       var a = anchors[k];
       svg += '<g class="lsHomeV2__anchor" data-anchor-state="'+k+'" style="cursor:pointer;">';
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="10" fill="'+a.color+'" filter="url(#h2Glow)" opacity="0.88"/>';
-      var ly = a.y + (a.y < cy ? -20 : 28);
-      svg += '<text x="'+a.x+'" y="'+ly+'" fill="'+a.color+'" font-size="11" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.28em" opacity="0.95">'+k+'</text>';
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="14" fill="'+a.ring+'" opacity="0.35" filter="url(#h2Glow)"/>';
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="6" fill="'+a.core+'" filter="url(#h2Glow)"/>';
+      // label position
+      var ly, lx = a.x, anchor = 'middle';
+      if (k === 'CREATIVE') { ly = a.y - 26; }
+      else if (k === 'SLEEP' || k === 'BODY') { ly = a.y + 34; }
+      else if (k === 'SOCIAL') { lx = a.x + 24; ly = a.y + 4; anchor = 'start'; }
+      else /* CALM */ { lx = a.x - 24; ly = a.y + 4; anchor = 'end'; }
+      svg += '<text x="'+lx+'" y="'+ly+'" fill="'+a.core+'" font-size="12" text-anchor="'+anchor+'" font-family="Georgia,serif" letter-spacing="0.4em" font-style="italic" opacity="0.95">'+k+'</text>';
       svg += '</g>';
     });
+
+    // Title overlay
+    svg += '<text x="'+cx+'" y="26" fill="#f3ead0" font-size="9" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.6em" opacity="0.6">— STATE SPACE MAP —</text>';
     svg += '</svg>';
 
     return '<div class="lsHomeV2__heroWrap">'+
@@ -119,7 +357,7 @@
         '<p class="lsHomeV2__heroSub">Observe. Classify by chemistry, not by label. Navigate the five states by what\'s on your shelf.</p>'+
         '<div class="lsHomeV2__heroHint">Tap a state to open NAVIGATE for it &rarr;</div>'+
       '</div>'+
-      '<div class="lsHomeV2__heroField">'+ svg +'</div>'+
+      '<div class="lsHomeV2__heroField lsHomeV2__heroField--cosmic">'+ svg +'</div>'+
     '</div>';
   }
 
@@ -171,7 +409,7 @@
     function tile(i){
       return '<button type="button" class="lsHomeV2__tile lsHomeV2__tile--'+i.tier+'" data-instrument="'+i.id+'">'+
         '<div class="lsHomeV2__tileIconRow">'+
-          '<span class="lsHomeV2__tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+ICONS[i.icon]+'</svg></span>'+
+          '<span class="lsHomeV2__tileIcon"><svg viewBox="0 0 96 96">'+ICONS[i.icon]+'</svg></span>'+
           (i.preview ? previewSvg(i.preview) : '')+
         '</div>'+
         '<div class="lsHomeV2__tileName">'+esc(i.name)+'</div>'+
