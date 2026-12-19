@@ -205,31 +205,4 @@ html body #pageShowcase .uda-header img.uda-icon{width:auto!important;height:aut
  html body .temporalCard img{height:auto;aspect-ratio:3/2;max-height:260px;object-fit:cover}
 }
 
-/* UDA11 — HOME viewport fit on desktop.
-   The engraved HOME layout sets overflow-y:auto and fixed 125px button
-   min-heights, so content exceeds the viewport and the "LIFTED STATES"
-   hero title gets scrolled above the fold. Force the page to fit the
-   viewport, give the cards row the remaining space via 1fr, and cap the
-   hero so the title is always visible without scrolling. */
-@media(min-width:700px){
- html body .shell:has(>.pages>#pageHome:not([hidden]))>.pages{min-height:0!important;overflow:hidden!important;}
- html body #pageHome:not([hidden]){
-   box-sizing:border-box!important;
-   height:100%!important;
-   min-height:0!important;
-   overflow:hidden!important;
-   grid-template-rows:auto minmax(0,1fr) auto auto!important;
-   padding:10px 20px 8px!important;
-   gap:8px!important;
-   align-content:stretch!important;
- }
- html body #pageHome .lshero{min-height:0!important;align-items:center!important;flex-wrap:nowrap!important;}
- html body #pageHome .lshero img.botanical-main-art{max-height:min(22dvh,180px)!important;width:clamp(100px,16vw,200px)!important;}
- html body #pageHome .lshero h2.botanical-title{font-size:clamp(28px,3.8vw,52px)!important;line-height:1.1!important;margin:0!important;}
- html body #pageHome .lsactions{min-height:0!important;align-content:stretch!important;}
- html body #pageHome .lsactions button{min-height:0!important;height:100%!important;}
- html body #pageHome .lsactions button>.ls-action-icon{height:clamp(44px,9vh,110px)!important;}
- html body #pageHome .lsfoot{margin:0!important;}
- html body #pageHome .colmac-signature{margin:0!important;}
-}
 
