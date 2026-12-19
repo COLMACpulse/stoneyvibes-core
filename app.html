@@ -691,6 +691,48 @@
       text-align:center;
       padding:18px;
     }
+    .stashDetailPlaceholderMark{
+      width:46%;
+      max-width:200px;
+      height:auto;
+      object-fit:contain;
+      opacity:0.5;
+      filter:drop-shadow(0 0 18px rgba(217,183,93,0.22));
+    }
+    .stashShareRow{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:14px;
+      padding:14px;
+      background:linear-gradient(135deg, rgba(197,169,58,0.08), rgba(197,169,58,0.02));
+      border:1px solid rgba(197,169,58,0.35);
+      border-radius:8px;
+    }
+    .stashShareBtn{
+      background:transparent;
+      color:#c5a93a;
+      border:1px solid #c5a93a;
+      padding:10px 18px;
+      font-size:11px;
+      letter-spacing:0.22em;
+      font-family:Georgia,serif;
+      cursor:pointer;
+      border-radius:3px;
+      transition:background 0.15s,color 0.15s;
+      white-space:nowrap;
+    }
+    .stashShareBtn:hover{background:#c5a93a;color:#141811}
+    .stashShareHint{
+      flex:1;
+      min-width:200px;
+      font-size:12px;
+      color:#b5b9a6;
+      font-family:ui-serif,Georgia,serif;
+      line-height:1.55;
+      font-style:italic;
+    }
+    .stashShareHint strong{color:#f3d9a0;font-weight:400;font-style:normal;letter-spacing:0.02em}
     .stashStats{
       display:flex;
       flex-wrap:wrap;
@@ -4824,7 +4866,7 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
             ${
               stashPhoto
               ? `<img class="stashDetailHero" src="${escapeHtml(stashPhoto)}" alt="${escapeHtml(stash.name || "Stash photo")}" />`
-              : `<div class="stashDetailPlaceholder">NO STASH PHOTO YET</div>`
+              : `<div class="stashDetailPlaceholder"><img src="assets/lunar-ascension-cutout.webp" alt="" class="stashDetailPlaceholderMark"/></div>`
             }
             <div class="detailHeroMeta">
               <div class="detailHeroText">
@@ -4845,6 +4887,13 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
               <span class="stashStat">Last session: ${escapeHtml(lastSession)}</span>
               <span class="stashStat">Avg rating: ${avgRate || "—"}</span>
               <span class="stashStat">Status: ${stash.status === "CURRENT" ? "IN STASH NOW" : "SAMPLED / ARCHIVE"}</span>
+            </div>
+
+            <div class="stashShareRow topgap">
+              <button class="stashShareBtn" type="button" onclick='window.LS_REPORT&&LS_REPORT.openBudtenderFromStash(${JSON.stringify(stash.id)})'>SHARE WITH BUDTENDER &rarr;</button>
+              <div class="stashShareHint">${linked.length >= 3
+                ? `Build a card from the <strong>${linked.length}</strong> session${linked.length===1?'':'s'} you&rsquo;ve logged on this strain &mdash; QR, printout, or link.`
+                : `Log at least <strong>3 sessions</strong> on this strain to build a real card. Tap now to see a sample.`}</div>
             </div>
 
             <div class="row topgap" style="gap:8px; flex-wrap:wrap;">
@@ -11504,6 +11553,40 @@ function forceRenderFingerprint(elId, blend){
     window.print();
   }
 
+  // Build a budtender card for a specific stash item using whatever session
+  // data the user has logged against it. Doesn't require the user to have
+  // harvested / named the strain yet.
+  function openBudtenderFromStash(stashId){
+    var stash = loadStash();
+    var it = stash.find(function(s){ return String(s.id) === String(stashId); });
+    if (!it) { openBudtenderDemo(); return; }
+    dbGetAllSessions().then(function(allSessions){
+      var linked = (allSessions || []).filter(function(s){ return String(s.stashId||'') === String(it.id); });
+      if (linked.length < 3) {
+        // Not enough session data to build a meaningful card — show the sample
+        // and nudge them.
+        openBudtenderDemo();
+        setTimeout(function(){
+          var banner = document.querySelector('.lsBud__sampleBanner');
+          if (banner) banner.innerHTML = 'SAMPLE &middot; <strong>'+esc(it.name)+'</strong> only has '+linked.length+' linked session'+(linked.length===1?'':'s')+' so far &mdash; this is example data. Log a few more sessions on this strain and the card will fill with what you actually noticed.';
+        }, 30);
+        return;
+      }
+      var mood = moodProfile(linked);
+      var smell = smellProfile(linked);
+      var tp = timeProfile(linked);
+      var today = new Date().toISOString().slice(0,10);
+      var h = {
+        name: it.name || 'UNNAMED',
+        harvestedAt: Date.now(),
+        sessionCount: linked.length,
+        profile: { lean: (it.classification || '').toUpperCase() }
+      };
+      window.__LS_LAST_REPORT = { h:h, cls:{}, mood:mood, smell:smell, tp:tp, dt:today };
+      openBudtender();
+    }).catch(function(){ openBudtenderDemo(); });
+  }
+
   // Build a believable sample profile so new users can see the card before
   // they've named their first signature.
   function openBudtenderDemo(){
@@ -11553,7 +11636,7 @@ function forceRenderFingerprint(elId, blend){
     btns.forEach(function(b){ if (b.textContent === 'COPY LINK'){ var o = b.textContent; b.textContent = 'COPIED'; setTimeout(function(){ b.textContent = o; }, 1400); } });
   }
 
-  window.LS_REPORT = { open: open, copySeed: copySeed, activateFromInput: activateFromInput, activateLicense: activateLicense, clearLicense: clearLicense, isPro: isPro, openBudtender: openBudtender, openBudtenderDemo: openBudtenderDemo, printBudtender: printBudtender, copyMatchUrl: copyMatchUrl };
+  window.LS_REPORT = { open: open, copySeed: copySeed, activateFromInput: activateFromInput, activateLicense: activateLicense, clearLicense: clearLicense, isPro: isPro, openBudtender: openBudtender, openBudtenderDemo: openBudtenderDemo, openBudtenderFromStash: openBudtenderFromStash, printBudtender: printBudtender, copyMatchUrl: copyMatchUrl };
 })();
 </script>
 
