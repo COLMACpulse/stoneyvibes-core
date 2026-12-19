@@ -12798,6 +12798,263 @@ function forceRenderFingerprint(elId, blend){
 .stashKiefBody{padding-top:10px}
 </style>
 
+<script id="ls-lenses-script">
+/* LIFTED STATES — CALIBRATION LENSES overlay (UDA26)
+ * Scores every strain in the catalog + user's stash against the chosen
+ * lens rubric. Returns KEEPERS at the top with their score, and
+ * FAILED candidates below with human-readable reasons.
+ */
+(function LS_LENSES_UI(){
+  'use strict';
+  var DB_NAME = 'stoneyvibes_db_v1', DB_VERSION = 2;
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function openDB(){ return new Promise(function(res, rej){ var r = indexedDB.open(DB_NAME, DB_VERSION); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
+  function dbGetAllSessions(){ return openDB().then(function(db){ return new Promise(function(res, rej){ var tx = db.transaction('sessions','readonly'); var req = tx.objectStore('sessions').getAll(); req.onsuccess = function(){ res(req.result || []); }; req.onerror = function(){ rej(req.error); }; }); }); }
+  function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
+
+  var LENS_STYLES = {
+    'iron-bloom': { color:'#5d3241', accent:'#c05a4a', label:'IRON BLOOM', lane:'Heavy / Decisive / One-Hitter-Quitter' },
+    'hold-fast':  { color:'#2a3a3f', accent:'#8aa37a', label:'HOLD FAST',  lane:'Regulated / Build / Steady' }
+  };
+
+  function open(lensId){
+    if (!window.LS_LENSES){ alert('Calibration Lenses engine not loaded.'); return; }
+    var LENSES = window.LS_LENSES.LENSES;
+    var lens = LENSES.IRON_BLOOM;
+    if (lensId === 'hold-fast') lens = LENSES.HOLD_FAST;
+    var style = LENS_STYLES[lens.id] || LENS_STYLES['iron-bloom'];
+
+    var existing = document.getElementById('lsLensOverlay');
+    if (existing) existing.remove();
+    var overlay = document.createElement('div');
+    overlay.id = 'lsLensOverlay';
+    overlay.innerHTML =
+      '<div class="lsLens" style="--lens-color:'+style.color+';--lens-accent:'+style.accent+';">'+
+        '<button class="lsLens__close" onclick="document.getElementById(\'lsLensOverlay\')?.remove()">×</button>'+
+        '<div class="lsLens__hdr">'+
+          '<div class="lsLens__kicker">— CALIBRATION LENS —</div>'+
+          '<h2 class="lsLens__title">'+esc(lens.id === 'iron-bloom' ? 'IRON BLOOM' : 'HOLD FAST')+'</h2>'+
+          '<div class="lsLens__lane">'+esc(lens.lane)+'</div>'+
+          '<div class="lsLens__ethos"><em>'+esc(lens.ethos)+'</em></div>'+
+        '</div>'+
+        '<div class="lsLens__tabs">'+
+          '<button class="lsLens__tab on" data-tab="stash">YOUR STASH</button>'+
+          '<button class="lsLens__tab" data-tab="catalog">CATALOG SWEEP</button>'+
+          '<button class="lsLens__tab" data-tab="doctrine">DOCTRINE</button>'+
+        '</div>'+
+        '<div class="lsLens__body" id="lsLensBody"></div>'+
+      '</div>';
+    overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+
+    var body = overlay.querySelector('#lsLensBody');
+    var tabs = overlay.querySelectorAll('.lsLens__tab');
+    function setTab(t){
+      tabs.forEach(function(x){ x.classList.toggle('on', x.dataset.tab === t); });
+      if (t === 'doctrine') renderDoctrine();
+      else if (t === 'catalog') renderCatalog();
+      else renderStash();
+    }
+    tabs.forEach(function(b){ b.onclick = function(){ setTab(b.dataset.tab); }; });
+
+    function renderDoctrine(){
+      var td = lens.terpeneDoctrine || {};
+      body.innerHTML = '<div class="lsLens__doctrine">'+
+        '<div class="lsLens__dRow"><div class="lsLens__dLab">CORE INTENT</div><div class="lsLens__dBody"><em>'+esc(lens.ethos)+'</em></div></div>'+
+        '<div class="lsLens__dRow"><div class="lsLens__dLab">TERPENE SPINE</div><div class="lsLens__dBody">'+(td.spine||[]).map(esc).join(' · ')+'</div></div>'+
+        (td.support ? '<div class="lsLens__dRow"><div class="lsLens__dLab">SUPPORT</div><div class="lsLens__dBody">'+(td.support||[]).map(esc).join(' · ')+'</div></div>' : '')+
+        (td.trace ? '<div class="lsLens__dRow"><div class="lsLens__dLab">TRACE ONLY</div><div class="lsLens__dBody">'+(td.trace||[]).map(esc).join(' · ')+'</div></div>' : '')+
+        '<div class="lsLens__dRow"><div class="lsLens__dLab">HARD NO</div><div class="lsLens__dBody lsLens__dBody--warn">'+(td.hardNo||[]).map(esc).join(' · ')+'</div></div>'+
+        '<div class="lsLens__dRow"><div class="lsLens__dLab">AUTO-CULL FLAGS</div><div class="lsLens__dBody">'+(lens.autoCullFlags||[]).map(esc).join(' · ')+'</div></div>'+
+        '<div class="lsLens__dRow"><div class="lsLens__dLab">GATES</div><div class="lsLens__dBody">'+Object.keys(lens.gates||{}).length+' quality gates — a strain must pass all to be a KEEPER</div></div>'+
+      '</div>';
+    }
+
+    function renderStash(){
+      body.innerHTML = '<div class="lsLens__hint">Reading your stash…</div>';
+      Promise.all([ dbGetAllSessions().catch(function(){ return []; }) ]).then(function(res){
+        var allSessions = res[0] || [];
+        var stash = loadStash();
+        var catalog = window.LS_STRAIN_CATALOG || [];
+        if (!stash.length){
+          body.innerHTML = '<div class="lsLens__empty">No strains in stash yet. Add some and tag sessions to them to see them scored against this lens.</div>';
+          return;
+        }
+        var results = stash.map(function(s){
+          // Look up the catalog match if available
+          var match = catalog.find(function(c){ return String(c.name||'').toUpperCase() === String(s.name||'').toUpperCase(); });
+          if (!match){
+            // Build a stub entry so we can still infer
+            var linked = allSessions.filter(function(sess){ return String(sess.stashId||'') === String(s.id); });
+            match = { name:s.name, lean:s.classification || 'HYBRID', terps:[], verified:false };
+          }
+          var obs = window.LS_LENSES.inferObservationFromCatalog(match);
+          var result = window.LS_LENSES.evaluate(obs, lens);
+          return { stash:s, result:result, obs:obs };
+        });
+        var keepers = results.filter(function(r){ return r.result.keeper; }).sort(function(a,b){ return b.result.score - a.result.score; });
+        var fails = results.filter(function(r){ return !r.result.keeper; });
+        renderResultList(keepers, fails, true);
+      });
+    }
+
+    function renderCatalog(){
+      body.innerHTML = '<div class="lsLens__hint">Scanning catalog…</div>';
+      setTimeout(function(){
+        var catalog = window.LS_STRAIN_CATALOG || [];
+        var results = catalog.map(function(c){
+          var obs = window.LS_LENSES.inferObservationFromCatalog(c);
+          var result = window.LS_LENSES.evaluate(obs, lens);
+          return { stash:{ name:c.name, _catalog:c }, result:result, obs:obs, catalog:c };
+        });
+        var keepers = results.filter(function(r){ return r.result.keeper; }).sort(function(a,b){ return b.result.score - a.result.score; });
+        var fails = results.filter(function(r){ return !r.result.keeper; });
+        renderResultList(keepers.slice(0, 15), fails.slice(0, 12), false);
+      }, 10);
+    }
+
+    function renderResultList(keepers, fails, isStash){
+      var html = '';
+      if (keepers.length){
+        html += '<div class="lsLens__sectionKicker"><span class="lsLens__bullet lsLens__bullet--keeper"></span>KEEPERS <span class="lsLens__sectionCount">'+keepers.length+'</span></div>';
+        html += '<div class="lsLens__results">'+ keepers.map(function(r){
+          var name = (r.catalog && r.catalog.name) || r.stash.name;
+          var scorePct = r.result.index || 0;
+          var verifiedBadge = (r.catalog && r.catalog.verified) ? '<span class="lsLens__vBadge">✓</span>' : '';
+          var tier = (r.obs._confidence || 'UNKNOWN');
+          return '<div class="lsLens__row lsLens__row--keeper">'+
+            '<div class="lsLens__rowHead">'+
+              '<strong>'+esc(name)+'</strong>'+verifiedBadge+
+              '<span class="lsLens__tier lsLens__tier--'+tier+'">'+tier+'</span>'+
+              '<span class="lsLens__scoreBubble">'+scorePct+'</span>'+
+            '</div>'+
+            '<div class="lsLens__scoreBar"><div class="lsLens__scoreFill" style="width:'+scorePct+'%"></div></div>'+
+          '</div>';
+        }).join('') + '</div>';
+      } else {
+        html += '<div class="lsLens__sectionKicker"><span class="lsLens__bullet lsLens__bullet--keeper"></span>KEEPERS <span class="lsLens__sectionCount">0</span></div><div class="lsLens__empty">Nothing in '+(isStash?'your stash':'the top of the catalog')+' passes all gates for this lens. That\'s a doctrinal signal, not a bug.</div>';
+      }
+      if (fails.length){
+        html += '<div class="lsLens__sectionKicker"><span class="lsLens__bullet lsLens__bullet--fail"></span>CULLED <span class="lsLens__sectionCount">'+fails.length+'</span></div>';
+        html += '<div class="lsLens__results">'+ fails.map(function(r){
+          var name = (r.catalog && r.catalog.name) || r.stash.name;
+          var reasons = (r.result.explanations || []).slice(0,3).map(function(e){ return e.message; });
+          var verifiedBadge = (r.catalog && r.catalog.verified) ? '<span class="lsLens__vBadge">✓</span>' : '';
+          return '<div class="lsLens__row lsLens__row--fail">'+
+            '<div class="lsLens__rowHead">'+
+              '<strong>'+esc(name)+'</strong>'+verifiedBadge+
+              '<span class="lsLens__failTag">'+esc(r.result.reason || 'FAILED')+'</span>'+
+            '</div>'+
+            (reasons.length ? '<div class="lsLens__reasons">'+reasons.map(function(x){ return '<span class="lsLens__reason">'+esc(x)+'</span>'; }).join('')+'</div>' : '')+
+          '</div>';
+        }).join('') + '</div>';
+      }
+      html += '<div class="lsLens__footer"><em>Observations here are <strong>inferred</strong> from the state engine readout. Actual KEEPER evaluation requires user observation data (coming via SESSIONS integration).</em></div>';
+      body.innerHTML = html;
+    }
+
+    setTab('stash');
+    var escListener = function(e){ if (e.key === 'Escape'){ overlay.remove(); document.removeEventListener('keydown', escListener); } };
+    document.addEventListener('keydown', escListener);
+  }
+
+  function inject(){
+    var home = document.getElementById('pageHome');
+    if (!home || home.querySelector('#lsHomeLensCard')) return;
+    var card = document.createElement('div');
+    card.id = 'lsHomeLensCard';
+    card.className = 'lsHomeLensCard';
+    card.innerHTML =
+      '<div class="lsHomeLens__kicker">— CALIBRATION LENSES —</div>'+
+      '<h3 class="lsHomeLens__title">Score your stash against a doctrine</h3>'+
+      '<p class="lsHomeLens__body">Rubrics that cull strains against a frozen set of gates. Pick a lens and your stash + catalog are scored KEEPER or CULLED with reasons.</p>'+
+      '<div class="lsHomeLens__btnRow">'+
+        '<button type="button" class="lsHomeLens__btn lsHomeLens__btn--iron" data-lens="iron-bloom">IRON BLOOM<small>Heavy / Decisive / OHQ</small></button>'+
+        '<button type="button" class="lsHomeLens__btn lsHomeLens__btn--hold" data-lens="hold-fast">HOLD FAST<small>Regulated / Build / Steady</small></button>'+
+      '</div>';
+    var compassCard = home.querySelector('#lsHomeCompassCard');
+    var tkCard = home.querySelector('#lsHomeTKCard');
+    if (compassCard && compassCard.nextSibling) home.insertBefore(card, compassCard.nextSibling);
+    else if (tkCard) home.insertBefore(card, tkCard);
+    else { var lsfoot = home.querySelector('.lsfoot'); if (lsfoot) home.insertBefore(card, lsfoot); else home.appendChild(card); }
+    card.querySelectorAll('.lsHomeLens__btn').forEach(function(b){
+      b.onclick = function(){ open(b.getAttribute('data-lens')); };
+    });
+  }
+  function boot(){ setTimeout(inject, 150); }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') boot();
+  else document.addEventListener('DOMContentLoaded', boot);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(boot, 150); });
+
+  window.LS_LENSES_UI = { open: open };
+})();
+</script>
+
+<style id="ls-lenses-styles">
+/* HOME lens card */
+.lsHomeLensCard{margin:18px 14px 20px;padding:20px 20px 22px;background:linear-gradient(135deg,#1a1116,#120a12);border:1px solid #5d3241;border-radius:10px;text-align:center}
+.lsHomeLens__kicker{font-size:9px;letter-spacing:0.32em;color:#c05a4a;margin-bottom:10px;font-family:Georgia,serif}
+.lsHomeLens__title{margin:0 0 10px;font-size:18px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;font-weight:400;letter-spacing:0.02em;line-height:1.35}
+.lsHomeLens__body{margin:0 0 16px;font-size:13px;color:#aab19a;font-family:ui-serif,Georgia,serif;line-height:1.55;font-style:italic}
+.lsHomeLens__btnRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.lsHomeLens__btn{background:transparent;color:#aab19a;border:1px solid;padding:11px 16px;border-radius:4px;cursor:pointer;font-size:10.5px;letter-spacing:0.22em;font-family:Georgia,serif;font-weight:600;flex:1;max-width:200px;display:flex;flex-direction:column;gap:4px;line-height:1.3}
+.lsHomeLens__btn small{font-size:9px;letter-spacing:0.14em;font-style:italic;font-weight:400;opacity:0.75}
+.lsHomeLens__btn--iron{border-color:#5d3241;color:#c05a4a}
+.lsHomeLens__btn--iron:hover{background:#2a1419;color:#e8e3cf}
+.lsHomeLens__btn--hold{border-color:#2a3a3f;color:#8aa37a}
+.lsHomeLens__btn--hold:hover{background:#111a1f;color:#e8e3cf}
+
+/* Overlay */
+#lsLensOverlay{position:fixed;inset:0;background:rgba(5,8,10,0.86);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 12px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.lsLens{position:relative;width:100%;max-width:680px;margin-top:10px;background:#0c0a0d;border:1px solid var(--lens-color);border-radius:10px;padding:24px 20px 20px;color:#e8e3cf;font-family:ui-serif,Georgia,"Times New Roman",serif;box-shadow:0 10px 60px rgba(0,0,0,0.6)}
+.lsLens__close{position:absolute;top:8px;right:10px;background:transparent;color:var(--lens-accent);border:0;font-size:28px;cursor:pointer;line-height:1;padding:4px 10px;font-family:Georgia,serif}
+.lsLens__hdr{text-align:center;padding-bottom:16px;border-bottom:1px solid #1a1114}
+.lsLens__kicker{font-size:9px;letter-spacing:0.32em;color:var(--lens-accent);margin-bottom:8px;font-family:Georgia,serif}
+.lsLens__title{margin:4px 0 4px;font-size:24px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;font-weight:400;letter-spacing:0.08em;line-height:1.1}
+.lsLens__lane{font-size:11px;color:var(--lens-accent);letter-spacing:0.16em;font-family:Georgia,serif;margin-bottom:6px}
+.lsLens__ethos{font-size:12px;color:#aab19a;font-style:italic;font-family:ui-serif,Georgia,serif;letter-spacing:0.02em}
+.lsLens__tabs{display:flex;gap:4px;margin:16px 0 8px;border-bottom:1px solid #1a1114}
+.lsLens__tab{background:transparent;color:#7b8574;border:0;padding:10px 14px;font-size:10px;letter-spacing:0.22em;font-family:Georgia,serif;cursor:pointer;font-weight:600;border-bottom:2px solid transparent;flex:1}
+.lsLens__tab.on{color:var(--lens-accent);border-bottom-color:var(--lens-accent)}
+.lsLens__tab:hover:not(.on){color:#aab19a}
+.lsLens__body{min-height:160px}
+.lsLens__hint,.lsLens__empty{text-align:center;padding:30px 20px;color:#7b8574;font-style:italic;font-size:12px;font-family:Georgia,serif;line-height:1.6}
+.lsLens__sectionKicker{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:0.26em;color:#aab19a;margin:14px 0 8px;font-family:Georgia,serif;font-weight:600}
+.lsLens__bullet{width:8px;height:8px;border-radius:50%;display:inline-block}
+.lsLens__bullet--keeper{background:var(--lens-accent)}
+.lsLens__bullet--fail{background:#7b8574}
+.lsLens__sectionCount{margin-left:auto;font-size:11px;letter-spacing:0.08em;color:#7b8574;font-weight:400}
+.lsLens__results{display:flex;flex-direction:column;gap:6px}
+.lsLens__row{padding:9px 11px;border-radius:5px;border:1px solid #2a1114;background:rgba(0,0,0,0.3)}
+.lsLens__row--keeper{border-color:var(--lens-color);background:linear-gradient(135deg,rgba(192,90,74,0.06),rgba(0,0,0,0.3))}
+.lsLens__row--fail{opacity:0.7}
+.lsLens__rowHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.lsLens__rowHead strong{color:#e8e3cf;font-weight:400;font-size:12.5px;font-family:ui-serif,Georgia,serif;letter-spacing:0.03em;flex:1;min-width:0}
+.lsLens__vBadge{display:inline-block;padding:1px 6px;background:rgba(138,163,122,0.14);border:1px solid #4a7a4a;border-radius:3px;font-size:8px;color:#8aa37a;font-family:Georgia,serif;letter-spacing:0.14em;font-weight:600}
+.lsLens__tier{display:inline-block;padding:1px 6px;border:1px solid;border-radius:3px;font-size:7.5px;letter-spacing:0.18em;font-family:Georgia,serif;font-weight:600}
+.lsLens__tier--MEASURED{background:rgba(138,163,122,0.14);border-color:#4a7a4a;color:#8aa37a}
+.lsLens__tier--REPORTED{background:rgba(197,169,58,0.14);border-color:#6a5a2a;color:#c5a93a}
+.lsLens__tier--ESTIMATED{background:rgba(214,164,128,0.14);border-color:#6a4a2a;color:#d6a480}
+.lsLens__tier--UNKNOWN{background:rgba(123,133,116,0.14);border-color:#2a3028;color:#7b8574}
+.lsLens__scoreBubble{margin-left:auto;min-width:36px;padding:3px 9px;background:var(--lens-color);color:#e8e3cf;border-radius:3px;font-size:11px;font-weight:600;font-family:Georgia,serif;letter-spacing:0.04em;text-align:center}
+.lsLens__scoreBar{position:relative;height:4px;background:rgba(0,0,0,0.5);border-radius:2px;overflow:hidden;margin-top:4px}
+.lsLens__scoreFill{height:100%;background:var(--lens-accent);transition:width 0.4s}
+.lsLens__failTag{margin-left:auto;padding:2px 8px;background:rgba(123,133,116,0.14);border:1px solid #2a3028;border-radius:3px;font-size:9px;color:#7b8574;letter-spacing:0.18em;font-family:Georgia,serif;font-weight:600}
+.lsLens__reasons{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.lsLens__reason{padding:2px 7px;background:rgba(123,133,116,0.08);border:1px solid rgba(123,133,116,0.3);border-radius:3px;font-size:10px;color:#aab19a;font-family:Georgia,serif;font-style:italic}
+.lsLens__footer{padding:12px;margin-top:14px;background:#0a0708;border:1px solid #1a1114;border-radius:5px;font-size:10.5px;color:#7b8574;font-family:Georgia,serif;font-style:italic;line-height:1.5;text-align:center}
+.lsLens__footer strong{color:#aab19a;font-weight:400;letter-spacing:0.04em}
+.lsLens__doctrine{display:flex;flex-direction:column;gap:8px}
+.lsLens__dRow{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:10px 12px;background:rgba(0,0,0,0.3);border:1px solid #1a1114;border-radius:4px}
+.lsLens__dLab{font-size:9px;letter-spacing:0.22em;color:var(--lens-accent);font-family:Georgia,serif;font-weight:600}
+.lsLens__dBody{font-size:12px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;letter-spacing:0.02em;line-height:1.5}
+.lsLens__dBody em{color:#aab19a;font-style:italic}
+.lsLens__dBody--warn{color:#c05a4a}
+@media(max-width:540px){
+  .lsLens__dRow{grid-template-columns:1fr;gap:4px}
+}
+</style>
+
 <script id="ls-tk-home-script">
 /* LIFTED STATES — TERPENE KEYBOARD reference card on HOME (UDA19) */
 (function LS_TK_HOME(){
