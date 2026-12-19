@@ -264,90 +264,134 @@
 
   // ---- HERO CONSTELLATION --------------------------------------------------
   function renderHero(){
-    // Cosmic state space — nebula backdrop + SVG anchor overlay
-    var W = 720, H = 440;
-    // 5-anchor layout (same canonical pentagon as the landing)
+    // Cosmic state space — dramatic nebula backdrop + SVG anchor overlay
+    // Wider + taller viewBox gives labels room; bigger anchors / glows / trails for drama.
+    var W = 900, H = 560;
     var anchors = {
-      CREATIVE: { x: 360, y: 72, color:'#ffd76b', core:'#ffd76b', ring:'#e8a547' },
-      SOCIAL:   { x: 638, y: 210, color:'#d8e8f8', core:'#d8e8f8', ring:'#aacfe6' },
-      SLEEP:    { x: 536, y: 376, color:'#c2a0e8', core:'#c2a0e8', ring:'#7e5cb3' },
-      BODY:     { x: 184, y: 376, color:'#f5c598', core:'#f5c598', ring:'#d6a480' },
-      CALM:     { x: 82,  y: 210, color:'#bdd28a', core:'#bdd28a', ring:'#8ab060' }
+      CREATIVE: { x: 450, y: 90,  color:'#ffd76b', core:'#ffd76b', ring:'#e8a547' },
+      SOCIAL:   { x: 790, y: 258, color:'#d8e8f8', core:'#d8e8f8', ring:'#aacfe6' },
+      SLEEP:    { x: 660, y: 472, color:'#c2a0e8', core:'#c2a0e8', ring:'#7e5cb3' },
+      BODY:     { x: 240, y: 472, color:'#f5c598', core:'#f5c598', ring:'#d6a480' },
+      CALM:     { x: 110, y: 258, color:'#bdd28a', core:'#bdd28a', ring:'#8ab060' }
     };
-    var cx = 360, cy = 232;
+    var cx = 450, cy = 290;
 
     var svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" class="lsHomeV2__heroSvg" preserveAspectRatio="xMidYMid meet">';
     svg += '<defs>';
     Object.keys(anchors).forEach(function(k){
       var a = anchors[k];
       svg += '<radialGradient id="h2n-'+k+'" cx="50%" cy="50%" r="50%">'+
-        '<stop offset="0%" stop-color="'+a.core+'" stop-opacity="0.85"/>'+
-        '<stop offset="30%" stop-color="'+a.ring+'" stop-opacity="0.45"/>'+
+        '<stop offset="0%" stop-color="'+a.core+'" stop-opacity="1"/>'+
+        '<stop offset="20%" stop-color="'+a.core+'" stop-opacity="0.75"/>'+
+        '<stop offset="55%" stop-color="'+a.ring+'" stop-opacity="0.4"/>'+
         '<stop offset="100%" stop-color="'+a.ring+'" stop-opacity="0"/>'+
       '</radialGradient>';
     });
-    svg += '<filter id="h2Glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
-    svg += '<filter id="h2BigGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>';
-    svg += '<filter id="h2Trail" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>';
-    svg += '<linearGradient id="h2Center" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f3d9a0"/><stop offset="100%" stop-color="#c5a93a"/></linearGradient>';
+    svg += '<filter id="h2Glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+    svg += '<filter id="h2StarGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+    svg += '<filter id="h2BigGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>';
+    svg += '<filter id="h2Trail" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>';
+    svg += '<linearGradient id="h2Center" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff6d8"/><stop offset="60%" stop-color="#f3d9a0"/><stop offset="100%" stop-color="#c5a93a"/></linearGradient>';
     svg += '</defs>';
 
-    // Nebula glow discs
+    // Nebula glow discs — much bigger, more presence
     svg += '<g filter="url(#h2BigGlow)">';
     Object.keys(anchors).forEach(function(k){
       var a = anchors[k];
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="100" fill="url(#h2n-'+k+')"/>';
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="175" fill="url(#h2n-'+k+')"/>';
     });
     svg += '</g>';
 
-    // Orbital trails
+    // Secondary glow pass for extra bloom
+    svg += '<g opacity="0.6">';
+    Object.keys(anchors).forEach(function(k){
+      var a = anchors[k];
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="90" fill="url(#h2n-'+k+')" filter="url(#h2Trail)"/>';
+    });
+    svg += '</g>';
+
+    // Orbital trails — thicker, brighter, with gold highlights
     svg += '<g fill="none" stroke-linecap="round" filter="url(#h2Trail)">';
-    svg += '<path d="M360 72 Q470 130 540 210 Q580 290 536 376" stroke="#f3c570" stroke-width="2" opacity="0.5"/>';
-    svg += '<path d="M360 72 Q280 150 190 210 Q140 290 184 376" stroke="#f5c598" stroke-width="2" opacity="0.45"/>';
-    svg += '<path d="M82 210 Q220 240 360 240 Q500 240 638 210" stroke="#bdd28a" stroke-width="1.5" opacity="0.4"/>';
-    svg += '<path d="M184 376 Q360 410 536 376" stroke="#c2a0e8" stroke-width="1.5" opacity="0.4"/>';
-    svg += '<path d="M638 210 Q600 300 536 376" stroke="#d8e8f8" stroke-width="1.5" opacity="0.35"/>';
+    // CREATIVE → SOCIAL arc (warm gold)
+    svg += '<path d="M450 90 Q600 160 700 260 Q740 360 660 472" stroke="#f3c570" stroke-width="3" opacity="0.65"/>';
+    // CREATIVE → BODY arc (warm terracotta)
+    svg += '<path d="M450 90 Q340 180 230 260 Q180 380 240 472" stroke="#f5c598" stroke-width="3" opacity="0.6"/>';
+    // CALM → SOCIAL horizontal flow (green→blue)
+    svg += '<path d="M110 258 Q280 300 450 300 Q620 300 790 258" stroke="#bdd28a" stroke-width="2" opacity="0.5"/>';
+    // BODY → SLEEP bottom arc (warm → purple)
+    svg += '<path d="M240 472 Q450 520 660 472" stroke="#c2a0e8" stroke-width="2" opacity="0.5"/>';
+    // SOCIAL → SLEEP right curve
+    svg += '<path d="M790 258 Q740 380 660 472" stroke="#d8e8f8" stroke-width="2" opacity="0.45"/>';
+    // CREATIVE → CALM direct (hot pathway)
+    svg += '<path d="M450 90 Q280 170 110 258" stroke="#bdd28a" stroke-width="1.5" opacity="0.35"/>';
     svg += '</g>';
 
-    // Pentagon connectors
-    svg += '<path d="M360 72 L638 210 L536 376 L184 376 L82 210 Z" fill="none" stroke="rgba(217,183,93,0.18)" stroke-width="0.6" stroke-dasharray="3,4"/>';
+    // Strain-name trail labels — small cosmic hint tags on 3 of the arcs
+    svg += '<g font-family="Georgia,serif" font-size="11" font-style="italic" fill="#f3ead0" opacity="0.72" text-anchor="start">';
+    // Blue Dream riding the CREATIVE→SOCIAL arc
+    svg += '<text x="620" y="178"><tspan fill="#aacfe6">· </tspan>Blue Dream</text>';
+    // Purple Wookie riding toward SLEEP
+    svg += '<text x="520" y="482"><tspan fill="#c2a0e8">· </tspan>Purple Wookie</text>';
+    // Lemon Tree on the CREATIVE pole
+    svg += '<text x="358" y="60" text-anchor="end"><tspan fill="#ffd76b">· </tspan>Lemon Tree</text>';
+    // Granddaddy riding toward BODY
+    svg += '<text x="130" y="434" text-anchor="start"><tspan fill="#f5c598">· </tspan>Granddaddy</text>';
+    svg += '</g>';
 
-    // Scattered stars (deterministic)
+    // Pentagon connectors — subtle, gold dash
+    svg += '<path d="M450 90 L790 258 L660 472 L240 472 L110 258 Z" fill="none" stroke="rgba(217,183,93,0.22)" stroke-width="0.7" stroke-dasharray="3,5"/>';
+
+    // Scattered stars — more of them, varied sizes
     svg += '<g fill="#f3ead0">';
-    var starPos = [[46,88],[128,135],[218,56],[298,155],[438,38],[520,120],[640,80],[690,290],[560,290],
-                   [420,318],[290,330],[130,320],[40,340],[70,418],[380,416],[650,410],[480,55],[270,70]];
+    var starPos = [
+      [40,110,1.4],[150,70,0.8],[280,46,1],[380,30,0.7],[560,54,1.1],[700,90,0.9],[830,56,0.8],[870,180,1],
+      [60,200,0.9],[180,160,1.2],[310,180,0.7],[840,330,1],[870,440,0.8],[800,420,0.9],[720,520,1.1],
+      [80,380,1],[160,460,0.8],[40,490,1.2],[450,540,1],[520,30,0.8],[220,30,1],[130,540,0.9],
+      [360,520,0.8],[590,540,1],[32,340,0.9],[868,260,1.1],[420,232,0.6],[480,232,0.6]
+    ];
     starPos.forEach(function(p, idx){
-      svg += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(idx%4===0?1.2:0.8)+'" opacity="'+(0.55 + (idx%3)*0.12)+'"/>';
+      svg += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" opacity="'+(0.55 + (idx%4)*0.12)+'"/>';
     });
     svg += '</g>';
 
-    // Center sigil
+    // CENTER SIGIL — bigger, more presence
     svg += '<g transform="translate('+cx+','+cy+')">';
-    svg += '<circle r="32" fill="none" stroke="url(#h2Center)" stroke-width="0.7" opacity="0.4"/>';
-    svg += '<circle r="24" fill="none" stroke="url(#h2Center)" stroke-width="0.5" opacity="0.3"/>';
-    svg += '<circle r="16" fill="url(#h2Center)" opacity="0.14" filter="url(#h2Glow)"/>';
-    svg += '<circle r="13" fill="url(#h2Center)" opacity="0.88"/>';
-    svg += '<text y="3" fill="#151a12" font-size="11" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.2em" font-weight="700">LS</text>';
+    svg += '<circle r="54" fill="none" stroke="url(#h2Center)" stroke-width="0.6" opacity="0.3"/>';
+    svg += '<circle r="42" fill="none" stroke="url(#h2Center)" stroke-width="0.6" opacity="0.4"/>';
+    svg += '<circle r="32" fill="none" stroke="url(#h2Center)" stroke-width="0.8" opacity="0.55"/>';
+    // Big soft bloom
+    svg += '<circle r="26" fill="url(#h2Center)" opacity="0.22" filter="url(#h2BigGlow)"/>';
+    // Solid sigil disc
+    svg += '<circle r="20" fill="url(#h2Center)" opacity="0.95" filter="url(#h2StarGlow)"/>';
+    // Inner ring
+    svg += '<circle r="20" fill="none" stroke="#151a12" stroke-width="0.6" opacity="0.5"/>';
+    svg += '<text y="5" fill="#151a12" font-size="15" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.24em" font-weight="700">LS</text>';
     svg += '</g>';
 
-    // Anchor stars (clickable)
+    // ANCHOR STARS — much bigger cores and halos, dramatic bloom
     Object.keys(anchors).forEach(function(k){
       var a = anchors[k];
       svg += '<g class="lsHomeV2__anchor" data-anchor-state="'+k+'" style="cursor:pointer;">';
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="14" fill="'+a.ring+'" opacity="0.35" filter="url(#h2Glow)"/>';
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="6" fill="'+a.core+'" filter="url(#h2Glow)"/>';
-      // label position
-      var ly, lx = a.x, anchor = 'middle';
-      if (k === 'CREATIVE') { ly = a.y - 26; }
-      else if (k === 'SLEEP' || k === 'BODY') { ly = a.y + 34; }
-      else if (k === 'SOCIAL') { lx = a.x + 24; ly = a.y + 4; anchor = 'start'; }
-      else /* CALM */ { lx = a.x - 24; ly = a.y + 4; anchor = 'end'; }
-      svg += '<text x="'+lx+'" y="'+ly+'" fill="'+a.core+'" font-size="12" text-anchor="'+anchor+'" font-family="Georgia,serif" letter-spacing="0.4em" font-style="italic" opacity="0.95">'+k+'</text>';
+      // Outer bloom
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="38" fill="'+a.ring+'" opacity="0.18" filter="url(#h2BigGlow)"/>';
+      // Mid halo
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="22" fill="'+a.ring+'" opacity="0.4" filter="url(#h2StarGlow)"/>';
+      // Bright core
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="11" fill="'+a.core+'" filter="url(#h2StarGlow)"/>';
+      // Specular hot-spot
+      svg += '<circle cx="'+(a.x-1)+'" cy="'+(a.y-1)+'" r="3" fill="#ffffff" opacity="0.85"/>';
+      // Label — bigger, better placed
+      var ly, lx = a.x, align = 'middle';
+      if (k === 'CREATIVE') { ly = a.y - 38; }
+      else if (k === 'SLEEP' || k === 'BODY') { ly = a.y + 54; }
+      else if (k === 'SOCIAL') { lx = a.x - 36; ly = a.y + 6; align = 'end'; }
+      else /* CALM */ { lx = a.x + 36; ly = a.y + 6; align = 'start'; }
+      svg += '<text x="'+lx+'" y="'+ly+'" fill="'+a.core+'" font-size="15" text-anchor="'+align+'" font-family="Georgia,serif" letter-spacing="0.42em" font-style="italic" opacity="0.98">'+k+'</text>';
       svg += '</g>';
     });
 
-    // Title overlay
-    svg += '<text x="'+cx+'" y="26" fill="#f3ead0" font-size="9" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.6em" opacity="0.6">— STATE SPACE MAP —</text>';
+    // Title overlay — bigger, softer
+    svg += '<text x="'+cx+'" y="32" fill="#f3ead0" font-size="11" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.6em" opacity="0.65">— STATE SPACE MAP —</text>';
     svg += '</svg>';
 
     return '<div class="lsHomeV2__heroWrap">'+
@@ -397,8 +441,6 @@
     var statusHtml = '<div class="lsHomeV2__status">'+
       '<div class="lsHomeV2__stat"><div class="lsHomeV2__statNum">'+stash.length+'</div><div class="lsHomeV2__statLab">in stash</div></div>'+
       '<div class="lsHomeV2__stat"><div class="lsHomeV2__statNum">'+harvests.length+'</div><div class="lsHomeV2__statLab">signatures</div></div>'+
-      '<div class="lsHomeV2__stat"><div class="lsHomeV2__statNum">'+(window.LS_STRAIN_CATALOG||[]).length+'</div><div class="lsHomeV2__statLab">cultivars</div></div>'+
-      '<div class="lsHomeV2__stat"><div class="lsHomeV2__statNum">'+(window.LS_SEED_BANK?window.LS_SEED_BANK.count:0)+'</div><div class="lsHomeV2__statLab">seed-bank</div></div>'+
     '</div>';
 
     // INSTRUMENT GRID (heroes first, then core, then bridge)
