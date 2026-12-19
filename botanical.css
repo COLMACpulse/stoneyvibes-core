@@ -213,18 +213,22 @@ html body #pageShowcase .uda-header img.uda-icon{width:auto!important;height:aut
  html body #pageHome #lsExploreCard{display:none!important;}
 }
 
-/* UDA13 — HOME: force the LIFTED STATES hero title to not clip at the top.
-   Pre-existing issue: the hero's engraved-heading gets positioned such that
-   the title's top is above the viewport when the page loads. Push the hero
-   down with explicit top padding and cap the botanical art so it can't
-   dominate. */
+/* UDA13 — HOME: force the LIFTED STATES hero title to not clip at the top,
+   reveal the leaf logo fully (not clipped by cards), and push the
+   COLMAC PULSE signature to the very end below BUSH. */
 @media(min-width:850px){
  html body #pageHome:not([hidden]){padding-top:48px!important;}
- html body #pageHome .lshero{padding-top:12px!important;align-items:flex-start!important;}
+ html body #pageHome .lshero{padding-top:12px!important;padding-bottom:18px!important;min-height:200px!important;align-items:center!important;overflow:visible!important;}
  html body #pageHome .lshero .engraved-heading{padding-top:0!important;margin-top:0!important;}
  html body #pageHome .lshero h2.botanical-title{line-height:1.2!important;padding-top:6px!important;margin-top:0!important;}
  html body #pageHome .lshero:before{line-height:1.2!important;padding-top:6px!important;}
- html body #pageHome .lshero img.botanical-main-art{max-height:min(20dvh,160px)!important;align-self:flex-start!important;}
+ html body #pageHome .lshero img.botanical-main-art{max-height:200px!important;width:auto!important;align-self:center!important;position:relative;z-index:2}
+ html body #pageHome .lsactions{z-index:1;position:relative}
+ html body #pageHome .colmac-signature{grid-row:auto!important;order:99!important;margin-top:16px!important;}
+ html body #pageHome .bushCard{order:50!important;}
+ html body #pageHome .lsfoot{order:10!important;}
+ html body #pageHome .lsactions{order:5!important;}
+ html body #pageHome .lshero{order:1!important;}
 }
 
 /* UDA12 — MY STAR MAP: re-skin the former MY CONSTELLATION panel as a

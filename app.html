@@ -10553,8 +10553,9 @@ function forceRenderFingerprint(elId, blend){
 })();
 
 // UDA13 — Force pageHome scrollTop to 0 so the LIFTED STATES hero title
-// can't be scrolled above the viewport. Runs on load and whenever the
-// HOME tab becomes visible.
+// can't be scrolled above the viewport. Also push the COLMAC PULSE
+// signature to be the last child of pageHome (below bush/explore), so
+// the company info sits as the final footer of the HOME page.
 (function(){
   function scrollHomeToTop(){
     var pages = document.getElementById('pages');
@@ -10562,21 +10563,33 @@ function forceRenderFingerprint(elId, blend){
     if (home) home.scrollTop = 0;
     if (pages) pages.scrollTop = 0;
   }
+  function pinSignatureLast(){
+    var home = document.getElementById('pageHome');
+    if (!home) return;
+    var sig = home.querySelector(':scope > .colmac-signature');
+    if (sig && home.lastElementChild !== sig) home.appendChild(sig);
+  }
   function onReady(){
     scrollHomeToTop();
-    setTimeout(scrollHomeToTop, 100);
-    setTimeout(scrollHomeToTop, 400);
+    pinSignatureLast();
+    setTimeout(function(){ scrollHomeToTop(); pinSignatureLast(); }, 100);
+    setTimeout(function(){ scrollHomeToTop(); pinSignatureLast(); }, 400);
+    setTimeout(function(){ scrollHomeToTop(); pinSignatureLast(); }, 1200);
     var tabHome = document.getElementById('tabHome');
-    if (tabHome) tabHome.addEventListener('click', function(){ setTimeout(scrollHomeToTop, 50); });
+    if (tabHome) tabHome.addEventListener('click', function(){ setTimeout(function(){ scrollHomeToTop(); pinSignatureLast(); }, 50); });
     var home = document.getElementById('pageHome');
-    if (home) new MutationObserver(function(muts){
-      for (var i = 0; i < muts.length; i++){
-        if (muts[i].attributeName === 'hidden' && !home.hidden){
-          scrollHomeToTop();
-          break;
+    if (home){
+      new MutationObserver(function(muts){
+        for (var i = 0; i < muts.length; i++){
+          if (muts[i].attributeName === 'hidden' && !home.hidden){
+            scrollHomeToTop();
+            pinSignatureLast();
+            break;
+          }
         }
-      }
-    }).observe(home, {attributes:true, attributeFilter:['hidden']});
+      }).observe(home, {attributes:true, attributeFilter:['hidden']});
+      new MutationObserver(function(){ pinSignatureLast(); }).observe(home, {childList:true});
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onReady);
   else onReady();
