@@ -12414,6 +12414,323 @@ function forceRenderFingerprint(elId, blend){
 })();
 </script>
 
+<script id="ls-navigate-script">
+/* LIFTED STATES — NAVIGATION DIAL (UDA18)
+ * Destination state + intensity + guardrails -> stash-sourced strain or blend.
+ */
+(function LS_NAVIGATE(){
+  'use strict';
+  var DB_NAME = 'stoneyvibes_db_v1', DB_VERSION = 2;
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function openDB(){ return new Promise(function(res, rej){ var r = indexedDB.open(DB_NAME, DB_VERSION); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
+  function dbGetAllSessions(){ return openDB().then(function(db){ return new Promise(function(res, rej){ var tx = db.transaction('sessions','readonly'); var req = tx.objectStore('sessions').getAll(); req.onsuccess = function(){ res(req.result || []); }; req.onerror = function(){ rej(req.error); }; }); }); }
+  function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
+  var LEVEL_TO_PCT = { NOT_PRESENT:0, BACKGROUND:0.3, NOTICEABLE:1.0, DOMINANT:2.0 };
+
+  function vectorForStashItem(item, linkedSessions){
+    var catalog = window.LS_STRAIN_CATALOG || [];
+    var engine = window.LS_STATE_ENGINE;
+    if (!engine) return null;
+    // Verified batch?
+    var n = String(item.name||'').toUpperCase();
+    var match = catalog.find(function(c){ return c.verified && String(c.name||'').toUpperCase() === n; });
+    if (match) return { vector: engine.catalogToVector(match), source:'VERIFIED' };
+    // Observed terpenes
+    var sums = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
+    var counts = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
+    (linkedSessions||[]).forEach(function(s){
+      var t = s.terpenes || {};
+      Object.keys(sums).forEach(function(k){
+        var lvl = t[k] || t[k.toUpperCase()] || t[k.toLowerCase()];
+        if (lvl && LEVEL_TO_PCT.hasOwnProperty(lvl)){ sums[k] += LEVEL_TO_PCT[lvl]; counts[k]++; }
+      });
+    });
+    var any = Object.keys(counts).some(function(k){ return counts[k] > 0; });
+    if (!any) return null;
+    var raw = {};
+    Object.keys(sums).forEach(function(k){ raw[k] = counts[k] ? sums[k]/counts[k] : 0; });
+    return { vector: engine.normalize(raw).vector, source:'OBSERVED' };
+  }
+
+  function rankAgainstState(stashVecs, targetState, guardrails){
+    var engine = window.LS_STATE_ENGINE;
+    if (!engine || !engine.STATES[targetState]) return [];
+    var ranked = stashVecs.map(function(sv){
+      var covs = engine.allCoverage(sv.vector);
+      var A = engine.axes(sv.vector);
+      var baseCov = covs[targetState] || 0;
+      // Apply guardrails as penalties
+      var penalty = 0;
+      if (guardrails.fog && A.Q < 0) penalty += Math.min(0.3, Math.abs(A.Q) * 0.5);
+      if (guardrails.edge && A.E > 0.3) penalty += Math.min(0.3, A.E * 0.5);
+      if (guardrails.sleep && covs.SLEEP > 0.65) penalty += Math.min(0.3, (covs.SLEEP - 0.65) * 1.2);
+      if (guardrails.body && covs.BODY > 0.65) penalty += Math.min(0.3, (covs.BODY - 0.65) * 1.2);
+      return { sv: sv, score: baseCov - penalty, coverage: baseCov, axes: A, allCov: covs, penalty: penalty };
+    });
+    ranked.sort(function(a,b){ return b.score - a.score; });
+    return ranked;
+  }
+
+  function bestBlendOverStash(stashVecs, targetState){
+    var engine = window.LS_STATE_ENGINE;
+    if (stashVecs.length < 2 || !engine) return null;
+    var best = null;
+    for (var i = 0; i < stashVecs.length; i++){
+      for (var j = i+1; j < stashVecs.length; j++){
+        var result = engine.bestBlend(stashVecs[i].vector, stashVecs[j].vector, targetState, 11);
+        if (result && (!best || result.coverage > best.coverage)){
+          best = { a: stashVecs[i], b: stashVecs[j], result: result };
+        }
+      }
+    }
+    return best;
+  }
+
+  function open(initialState){
+    var existing = document.getElementById('lsNavOverlay');
+    if (existing) existing.remove();
+    var overlay = document.createElement('div');
+    overlay.id = 'lsNavOverlay';
+    overlay.innerHTML =
+      '<div class="lsNav">'+
+        '<button class="lsNav__close" onclick="document.getElementById(\'lsNavOverlay\')?.remove()">×</button>'+
+        '<div class="lsNav__hdr">'+
+          '<div class="lsNav__kicker">— NAVIGATION DIAL —</div>'+
+          '<h2 class="lsNav__title">Where do you want to go?</h2>'+
+          '<div class="lsNav__sub">Pick a destination state, dial intensity, set guardrails. The engine finds the best strain or blend from your stash.</div>'+
+        '</div>'+
+        '<div class="lsNav__dialWrap">'+
+          '<div class="lsNav__dialRing" id="lsNavDial">'+
+            ['CREATIVE','SOCIAL','SLEEP','BODY','CALM'].map(function(s,i){
+              return '<button class="lsNav__stateBtn" data-state="'+s+'">'+s+'</button>';
+            }).join('')+
+          '</div>'+
+        '</div>'+
+        '<div class="lsNav__controls">'+
+          '<div class="lsNav__ctl">'+
+            '<div class="lsNav__ctlLab">INTENSITY</div>'+
+            '<div class="lsNav__btnRow">'+
+              '<button class="lsNav__intensity" data-dose="0.2">Light</button>'+
+              '<button class="lsNav__intensity on" data-dose="0.5">Medium</button>'+
+              '<button class="lsNav__intensity" data-dose="0.8">Heavy</button>'+
+            '</div>'+
+          '</div>'+
+          '<div class="lsNav__ctl">'+
+            '<div class="lsNav__ctlLab">GUARDRAILS</div>'+
+            '<div class="lsNav__btnRow">'+
+              '<label class="lsNav__guard"><input type="checkbox" data-guard="fog"> Avoid fog</label>'+
+              '<label class="lsNav__guard"><input type="checkbox" data-guard="edge"> Avoid edge</label>'+
+              '<label class="lsNav__guard"><input type="checkbox" data-guard="sleep"> Avoid sleep</label>'+
+              '<label class="lsNav__guard"><input type="checkbox" data-guard="body"> Avoid heavy body</label>'+
+            '</div>'+
+          '</div>'+
+        '</div>'+
+        '<div class="lsNav__results" id="lsNavResults"><div class="lsNav__hint">Pick a destination state above. The engine will recommend from your stash.</div></div>'+
+      '</div>';
+    overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+
+    var selected = initialState || null;
+
+    function updateIntensityBtns(ev){
+      overlay.querySelectorAll('.lsNav__intensity').forEach(function(b){ b.classList.remove('on'); });
+      if (ev && ev.target) ev.target.classList.add('on');
+      if (selected) computeAndRender();
+    }
+    overlay.querySelectorAll('.lsNav__intensity').forEach(function(b){ b.onclick = updateIntensityBtns; });
+    overlay.querySelectorAll('[data-guard]').forEach(function(b){ b.onchange = function(){ if (selected) computeAndRender(); }; });
+    overlay.querySelectorAll('.lsNav__stateBtn').forEach(function(b){
+      b.onclick = function(){
+        overlay.querySelectorAll('.lsNav__stateBtn').forEach(function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        selected = b.getAttribute('data-state');
+        computeAndRender();
+      };
+    });
+
+    function getDose(){ var on = overlay.querySelector('.lsNav__intensity.on'); return on ? Number(on.getAttribute('data-dose')) : 0.5; }
+    function getGuardrails(){
+      var g = { fog:false, edge:false, sleep:false, body:false };
+      overlay.querySelectorAll('[data-guard]').forEach(function(x){ if (x.checked) g[x.getAttribute('data-guard')] = true; });
+      return g;
+    }
+
+    function computeAndRender(){
+      var results = overlay.querySelector('#lsNavResults');
+      results.innerHTML = '<div class="lsNav__hint">Reading your stash…</div>';
+      Promise.all([ dbGetAllSessions().catch(function(){ return []; }) ]).then(function(res){
+        var allSessions = res[0] || [];
+        var stash = loadStash();
+        var stashVecs = [];
+        stash.forEach(function(s){
+          var linked = allSessions.filter(function(sess){ return String(sess.stashId||'') === String(s.id); });
+          var tv = vectorForStashItem(s, linked);
+          if (tv) stashVecs.push({ stash:s, vector:tv.vector, source:tv.source, linkedCount: linked.length });
+        });
+        if (!stashVecs.length){
+          results.innerHTML = '<div class="lsNav__hint">No strains in your stash have terpene data yet. Log sessions with terpene observations, or add a VERIFIED strain (Kush Mints, Lemon Tree, Purple Wookie, etc.) and tag sessions to it.</div>';
+          return;
+        }
+        var dose = getDose();
+        var guards = getGuardrails();
+        var ranked = rankAgainstState(stashVecs, selected, guards);
+        var best = ranked[0];
+        var blend = bestBlendOverStash(stashVecs, selected);
+        var html = '';
+
+        // Best single strain
+        if (best){
+          var cov = best.coverage;
+          var covPct = Math.round(cov*100);
+          var A = window.LS_STATE_ENGINE.axes(best.sv.vector);
+          var dosed = window.LS_STATE_ENGINE.applyDose(A, dose);
+          html += '<div class="lsNav__resultCard">'+
+            '<div class="lsNav__resultKicker">BEST SINGLE STRAIN FROM YOUR STASH</div>'+
+            '<div class="lsNav__resultName">'+esc(best.sv.stash.name || 'Unnamed')+(best.sv.source==='VERIFIED'?' <span class="lsNav__v">✓ VERIFIED</span>':'')+'</div>'+
+            '<div class="lsNav__coverBar"><div class="lsNav__coverFill" style="width:'+covPct+'%"></div><div class="lsNav__coverLab">'+covPct+'% coverage of '+selected+'</div></div>'+
+            '<div class="lsNav__stats">'+
+              '<span>Body '+A.B.toFixed(2)+'</span>'+
+              '<span>Head '+A.H.toFixed(2)+'</span>'+
+              '<span>Clarity '+A.Q.toFixed(2)+'</span>'+
+              '<span>Edge '+A.E.toFixed(2)+'</span>'+
+              '<span>Volatility '+A.V.toFixed(2)+'</span>'+
+              '<span>Dose×'+dosed.M.toFixed(2)+'</span>'+
+            '</div>'+
+            (best.penalty > 0 ? '<div class="lsNav__penalty">⚠ guardrail penalty: −'+(best.penalty*100).toFixed(0)+'%</div>' : '')+
+          '</div>';
+        }
+
+        // Best blend
+        if (blend && blend.result){
+          var blendCov = Math.round(blend.result.coverage*100);
+          var singleCov = best ? Math.round(best.coverage*100) : 0;
+          if (blendCov > singleCov){
+            var wA = Math.round(blend.result.w*100);
+            var wB = 100 - wA;
+            html += '<div class="lsNav__resultCard">'+
+              '<div class="lsNav__resultKicker">BEST BLEND FROM YOUR STASH</div>'+
+              '<div class="lsNav__blendRow">'+
+                '<div class="lsNav__blendStrain">'+esc(blend.a.stash.name)+' <strong>'+wA+'%</strong></div>'+
+                '<div class="lsNav__blendPlus">+</div>'+
+                '<div class="lsNav__blendStrain">'+esc(blend.b.stash.name)+' <strong>'+wB+'%</strong></div>'+
+              '</div>'+
+              '<div class="lsNav__coverBar"><div class="lsNav__coverFill" style="width:'+blendCov+'%"></div><div class="lsNav__coverLab">'+blendCov+'% coverage of '+selected+' (beats single by '+(blendCov-singleCov)+')</div></div>'+
+            '</div>';
+          }
+        }
+
+        // Alternates (top 3)
+        if (ranked.length > 1){
+          html += '<div class="lsNav__alternates"><div class="lsNav__altKicker">ALTERNATES</div>';
+          ranked.slice(1, 4).forEach(function(r){
+            var pc = Math.round(r.coverage*100);
+            html += '<div class="lsNav__altRow"><span>'+esc(r.sv.stash.name)+'</span><span>'+pc+'%</span></div>';
+          });
+          html += '</div>';
+        }
+
+        if (!html) html = '<div class="lsNav__hint">No viable stash matches for '+selected+' with current guardrails.</div>';
+        results.innerHTML = html;
+      });
+    }
+
+    // Auto-select if provided
+    if (initialState){
+      var preBtn = overlay.querySelector('[data-state="'+initialState+'"]');
+      if (preBtn) preBtn.click();
+    }
+    var escListener = function(e){ if (e.key === 'Escape'){ overlay.remove(); document.removeEventListener('keydown', escListener); } };
+    document.addEventListener('keydown', escListener);
+  }
+
+  function injectHomeNavCard(){
+    var home = document.getElementById('pageHome');
+    if (!home || home.querySelector('#lsHomeNavCard')) return;
+    var card = document.createElement('div');
+    card.id = 'lsHomeNavCard';
+    card.className = 'lsHomeNavCard';
+    card.innerHTML =
+      '<div class="lsHomeNav__kicker">— NAVIGATE —</div>'+
+      '<h3 class="lsHomeNav__title">You are here. Where do you want to go?</h3>'+
+      '<p class="lsHomeNav__body">Pick a destination state. The engine reads your stash and finds the best single strain or blend to reach it, with guardrails for fog, edge, sleep or heavy body.</p>'+
+      '<div class="lsHomeNav__btnRow">'+
+        ['CREATIVE','SOCIAL','CALM','BODY','SLEEP'].map(function(s){ return '<button type="button" class="lsHomeNav__btn" data-nstate="'+s+'">'+s+'</button>'; }).join('')+
+      '</div>';
+    var compassCard = home.querySelector('#lsHomeCompassCard');
+    var budCard = home.querySelector('#lsHomeBudCard');
+    var lsfoot = home.querySelector('.lsfoot');
+    if (compassCard) home.insertBefore(card, compassCard);
+    else if (budCard) home.insertBefore(card, budCard);
+    else if (lsfoot) home.insertBefore(card, lsfoot);
+    else home.appendChild(card);
+    card.querySelectorAll('.lsHomeNav__btn').forEach(function(b){
+      b.onclick = function(){ open(b.getAttribute('data-nstate')); };
+    });
+  }
+
+  function boot(){ injectHomeNavCard(); }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(boot, 100);
+  else document.addEventListener('DOMContentLoaded', boot);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(boot, 120); });
+
+  window.LS_NAVIGATE = { open: open, inject: injectHomeNavCard };
+})();
+</script>
+
+<style id="ls-navigate-styles">
+/* HOME navigate card */
+.lsHomeNavCard{margin:18px 14px 20px;padding:20px 20px 22px;background:linear-gradient(135deg,#14181c,#0f1316);border:1px solid #826b9e;border-radius:10px;text-align:center;box-shadow:0 2px 24px rgba(130,107,158,0.1)}
+.lsHomeNav__kicker{font-size:9px;letter-spacing:0.32em;color:#a87a96;margin-bottom:10px;font-family:Georgia,serif}
+.lsHomeNav__title{margin:0 0 10px;font-size:19px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;font-weight:400;letter-spacing:0.02em;line-height:1.35}
+.lsHomeNav__body{margin:0 0 16px;font-size:13px;color:#aab19a;font-family:ui-serif,Georgia,serif;line-height:1.55;font-style:italic}
+.lsHomeNav__btnRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.lsHomeNav__btn{background:transparent;color:#a87a96;border:1px solid #4a3a52;padding:9px 12px;font-size:9.5px;letter-spacing:0.22em;font-family:Georgia,serif;cursor:pointer;border-radius:3px;transition:background 0.15s,color 0.15s;font-weight:600;flex:1;max-width:100px}
+.lsHomeNav__btn:hover{background:#4a3a52;color:#e8e3cf}
+
+/* Navigate overlay */
+#lsNavOverlay{position:fixed;inset:0;background:rgba(5,8,10,0.86);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 12px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.lsNav{position:relative;width:100%;max-width:720px;margin-top:10px;background:#0f1316;border:1px solid #4a3a52;border-radius:10px;padding:24px 20px 20px;color:#e8e3cf;font-family:ui-serif,Georgia,"Times New Roman",serif;box-shadow:0 10px 60px rgba(0,0,0,0.6)}
+.lsNav__close{position:absolute;top:8px;right:10px;background:transparent;color:#a87a96;border:0;font-size:28px;cursor:pointer;line-height:1;padding:4px 10px;font-family:Georgia,serif}
+.lsNav__hdr{text-align:center;padding-bottom:16px;border-bottom:1px solid #2a1f2e}
+.lsNav__kicker{font-size:9px;letter-spacing:0.32em;color:#a87a96;margin-bottom:8px;font-family:Georgia,serif}
+.lsNav__title{margin:4px 0 6px;font-size:22px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;font-weight:400;letter-spacing:0.02em;line-height:1.3}
+.lsNav__sub{font-size:11.5px;color:#7b8574;font-style:italic;letter-spacing:0.02em;line-height:1.55;max-width:520px;margin:0 auto}
+.lsNav__dialWrap{display:flex;justify-content:center;margin:18px 0}
+.lsNav__dialRing{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:540px}
+.lsNav__stateBtn{background:transparent;color:#aab19a;border:1px solid #2a3028;padding:14px 8px;font-size:11px;letter-spacing:0.22em;font-family:Georgia,serif;cursor:pointer;border-radius:4px;font-weight:600;transition:all 0.15s}
+.lsNav__stateBtn:hover{border-color:#a87a96;color:#e8e3cf}
+.lsNav__stateBtn.on{background:linear-gradient(135deg,#7e5cb3,#a87a96);color:#0f1316;border-color:#a87a96}
+.lsNav__controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;padding:12px;background:#0b1114;border:1px solid #1e2a2d;border-radius:6px}
+@media(max-width:540px){.lsNav__controls{grid-template-columns:1fr}}
+.lsNav__ctlLab{font-size:9px;letter-spacing:0.26em;color:#a87a96;margin-bottom:8px;font-family:Georgia,serif}
+.lsNav__btnRow{display:flex;gap:6px;flex-wrap:wrap}
+.lsNav__intensity{background:transparent;color:#aab19a;border:1px solid #2a3028;padding:7px 12px;font-size:10px;letter-spacing:0.18em;font-family:Georgia,serif;cursor:pointer;border-radius:3px;flex:1}
+.lsNav__intensity.on{background:#a87a96;color:#0f1316;border-color:#a87a96}
+.lsNav__guard{font-size:11px;color:#aab19a;font-family:Georgia,serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-style:italic}
+.lsNav__guard input{margin:0}
+.lsNav__results{min-height:120px;display:flex;flex-direction:column;gap:12px}
+.lsNav__hint{text-align:center;padding:30px 14px;color:#7b8574;font-size:12px;font-style:italic;font-family:Georgia,serif;line-height:1.6}
+.lsNav__resultCard{padding:14px;background:#131f22;border:1px solid #2a3a3f;border-radius:6px}
+.lsNav__resultKicker{font-size:9px;letter-spacing:0.26em;color:#8aa37a;margin-bottom:6px;font-family:Georgia,serif}
+.lsNav__resultName{font-size:17px;color:#f3d9a0;letter-spacing:0.03em;font-family:ui-serif,Georgia,serif;margin-bottom:10px}
+.lsNav__v{display:inline-block;padding:2px 7px;background:linear-gradient(135deg,#1e3a28,#2a4a30);border:1px solid #4a7a4a;border-radius:3px;font-size:8px;letter-spacing:0.22em;color:#8aa37a;font-family:Georgia,serif;margin-left:6px;vertical-align:middle}
+.lsNav__coverBar{position:relative;background:#0b1114;border-radius:3px;overflow:hidden;height:20px;border:1px solid #2a3a3f;margin-bottom:10px}
+.lsNav__coverFill{height:100%;background:linear-gradient(90deg,#4a6a7e,#8aa37a);transition:width 0.4s}
+.lsNav__coverLab{position:absolute;inset:0;text-align:center;font-size:10.5px;letter-spacing:0.08em;color:#e8e3cf;line-height:20px;font-family:Georgia,serif}
+.lsNav__stats{display:flex;flex-wrap:wrap;gap:5px}
+.lsNav__stats span{padding:3px 7px;background:#17201f;border:1px solid #2a3a3f;border-radius:3px;font-size:9.5px;color:#8aa37a;letter-spacing:0.08em;font-family:Georgia,serif}
+.lsNav__penalty{margin-top:8px;font-size:11px;color:#d6a480;font-style:italic;font-family:Georgia,serif}
+.lsNav__blendRow{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:10px}
+.lsNav__blendStrain{padding:10px;background:#17201f;border:1px solid #2a3a3f;border-radius:4px;text-align:center;font-size:13px;color:#e8e3cf;font-family:ui-serif,Georgia,serif}
+.lsNav__blendStrain strong{color:#c5a93a;font-weight:400;display:block;font-size:11px;margin-top:4px;letter-spacing:0.14em}
+.lsNav__blendPlus{font-size:24px;color:#4a3a52;font-family:ui-serif,Georgia,serif}
+.lsNav__alternates{padding:10px;background:#0b1114;border:1px solid #1e2a2d;border-radius:5px}
+.lsNav__altKicker{font-size:9px;letter-spacing:0.22em;color:#7b8574;margin-bottom:6px;font-family:Georgia,serif}
+.lsNav__altRow{display:flex;justify-content:space-between;padding:4px 0;font-size:11.5px;color:#aab19a;font-family:Georgia,serif;border-bottom:1px dashed rgba(138,163,122,0.15)}
+.lsNav__altRow:last-child{border-bottom:0}
+</style>
+
 <script id="ls-stateconstellation-script">
 /* LIFTED STATES — STATE CONSTELLATION (UDA17)
  * Replaces the 2-axis MY STAR MAP with a real 5-anchor state field.
