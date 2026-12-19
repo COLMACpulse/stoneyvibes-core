@@ -205,4 +205,19 @@ html body #pageShowcase .uda-header img.uda-icon{width:auto!important;height:aut
  html body .temporalCard img{height:auto;aspect-ratio:3/2;max-height:260px;object-fit:cover}
 }
 
+/* UDA11 — HOME: stop clipping the "LIFTED STATES" title at top of viewport.
+   The hero row is flex-row with align-items:stretch by default, combined with
+   the page grid's align-content:stretch, which can leave the title
+   vertically centered in a row that's shorter than its content (because the
+   botanical art at 25dvh dominates the natural height). Result: the top of
+   the title letters clip above the row boundary.
+   Fix on desktop (≥700px): align hero items to the top (flex-start), add a
+   bit more top padding, and remove the grid's content-stretch so auto rows
+   stay at their natural height. Keeps scroll on so the long page stays
+   accessible. */
+@media(min-width:700px){
+ html body #pageHome:not([hidden]){align-content:start!important;padding-top:24px!important;}
+ html body #pageHome .lshero{align-items:flex-start!important;}
+}
+
 
