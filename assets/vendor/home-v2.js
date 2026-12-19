@@ -336,78 +336,72 @@
       anchorLean[k] = totalKnown > 0 ? (count / maxCount) : 0.5; // baseline brightness when no data
     });
 
-    var svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" class="lsHomeV2__heroSvg" preserveAspectRatio="xMidYMid meet">';
+    var svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" class="lsHomeV2__heroSvg" preserveAspectRatio="xMidYMid meet" shape-rendering="geometricPrecision">';
     svg += '<defs>';
-    Object.keys(anchors).forEach(function(k){
-      var a = anchors[k];
-      svg += '<radialGradient id="h2n-'+k+'" cx="50%" cy="50%" r="50%">'+
-        '<stop offset="0%" stop-color="'+a.core+'" stop-opacity="1"/>'+
-        '<stop offset="20%" stop-color="'+a.core+'" stop-opacity="0.75"/>'+
-        '<stop offset="55%" stop-color="'+a.ring+'" stop-opacity="0.4"/>'+
-        '<stop offset="100%" stop-color="'+a.ring+'" stop-opacity="0"/>'+
-      '</radialGradient>';
-    });
-    svg += '<filter id="h2Glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
-    svg += '<filter id="h2StarGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
-    svg += '<filter id="h2BigGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>';
-    svg += '<filter id="h2Trail" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>';
+    // Tight halo filter — small blur, not a spray
+    svg += '<filter id="h2Halo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
     svg += '<linearGradient id="h2Center" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff6d8"/><stop offset="60%" stop-color="#f3d9a0"/><stop offset="100%" stop-color="#c5a93a"/></linearGradient>';
     svg += '</defs>';
 
-    // ===== INSTRUMENT HOUSING =====
-    // Corner bezel brackets (top-left, top-right, bottom-left, bottom-right) in gold
-    svg += '<g fill="none" stroke="#d9b75d" stroke-width="1.2" opacity="0.75">';
-    svg += '<path d="M24 46 L24 24 L46 24"/>';       // TL
-    svg += '<path d="M876 46 L876 24 L854 24"/>';   // TR
-    svg += '<path d="M24 514 L24 536 L46 536"/>';   // BL
-    svg += '<path d="M876 514 L876 536 L854 536"/>';// BR
+    // ===== INSTRUMENT HOUSING — crisp 1px gold strokes =====
+    // Outer bezel
+    svg += '<rect x="20" y="20" width="860" height="520" rx="4" fill="none" stroke="#d9b75d" stroke-width="1" opacity="0.5"/>';
+    // Corner bracket accents
+    svg += '<g fill="none" stroke="#d9b75d" stroke-width="1.5" opacity="0.9">';
+    svg += '<path d="M14 36 L14 14 L36 14"/>';       // TL
+    svg += '<path d="M886 36 L886 14 L864 14"/>';    // TR
+    svg += '<path d="M14 524 L14 546 L36 546"/>';    // BL
+    svg += '<path d="M886 524 L886 546 L864 546"/>'; // BR
     svg += '</g>';
-
-    // Top bezel bar w/ title + reading date
-    svg += '<g font-family="Georgia,serif" fill="#d9b75d" opacity="0.8">';
-    svg += '<line x1="54" y1="34" x2="846" y2="34" stroke="#d9b75d" stroke-width="0.5" opacity="0.4"/>';
+    // Top bezel bar
+    svg += '<g font-family="Georgia,serif" fill="#d9b75d" opacity="0.85">';
+    svg += '<line x1="54" y1="34" x2="846" y2="34" stroke="#d9b75d" stroke-width="0.5" opacity="0.5"/>';
     svg += '<text x="60" y="28" font-size="10" letter-spacing="0.42em">STATE SPACE INSTRUMENT</text>';
     var dateStr = (new Date()).toISOString().slice(0,10).replace(/-/g,'·');
-    svg += '<text x="840" y="28" font-size="9" letter-spacing="0.28em" text-anchor="end" opacity="0.6">READING · '+dateStr+'</text>';
+    svg += '<text x="820" y="28" font-size="9" letter-spacing="0.28em" text-anchor="end" opacity="0.7">READING · '+dateStr+' · <tspan id="lsHomeClockText">00:00:00</tspan></text>';
     svg += '</g>';
 
-    // ===== BACKGROUND NEBULA FIELD =====
-    // Nebula glow discs, scaled by user's lean toward that state
-    svg += '<g filter="url(#h2BigGlow)">';
+    // ===== RADIAL NEBULA WASH (crisp — pure SVG radial gradients) =====
+    // Each anchor washes its color into the field, scaled by lean, but NOT blurred
+    svg += '<g opacity="0.6">';
     Object.keys(anchors).forEach(function(k){
       var a = anchors[k];
-      var r = 110 + anchorLean[k] * 90; // 110..200 based on lean
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="'+r+'" fill="url(#h2n-'+k+')" opacity="'+(0.55 + anchorLean[k]*0.35)+'"/>';
+      var r = 140 + anchorLean[k] * 60;
+      svg += '<defs><radialGradient id="h2wash-'+k+'" cx="50%" cy="50%" r="50%">'+
+        '<stop offset="0%" stop-color="'+a.ring+'" stop-opacity="'+(0.35 + anchorLean[k]*0.25)+'"/>'+
+        '<stop offset="60%" stop-color="'+a.ring+'" stop-opacity="0.08"/>'+
+        '<stop offset="100%" stop-color="'+a.ring+'" stop-opacity="0"/>'+
+      '</radialGradient></defs>';
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="'+r+'" fill="url(#h2wash-'+k+')"/>';
     });
     svg += '</g>';
 
-    // ===== SCALE RINGS + TICK MARKS =====
-    // Three concentric rings (0.33, 0.66, 1.00 of radius) from center
-    var scaleRadii = [60, 120, 180];
-    svg += '<g fill="none" stroke="rgba(217,183,93,0.18)" stroke-width="0.4">';
-    scaleRadii.forEach(function(r){
+    // ===== SCALE RINGS + TICK MARKS (crisp) =====
+    svg += '<g fill="none" stroke="#d9b75d" stroke-width="0.6" opacity="0.3">';
+    [60, 120, 180].forEach(function(r){
       svg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/>';
     });
     svg += '</g>';
-    // Outer ring tick marks at 24 positions
-    svg += '<g stroke="rgba(217,183,93,0.35)" stroke-width="0.5">';
+    // Outer tick ring — this one rotates via CSS
+    svg += '<g class="lsTickRing" stroke="#d9b75d" stroke-width="0.7" opacity="0.55">';
     for (var i = 0; i < 24; i++){
       var a_ = (i / 24) * Math.PI * 2 - Math.PI/2;
-      var r1 = 180, r2 = i % 6 === 0 ? 170 : 176;
+      var r1 = 182, r2 = i % 6 === 0 ? 170 : 177;
       var x1 = cx + Math.cos(a_)*r1, y1 = cy + Math.sin(a_)*r1;
       var x2 = cx + Math.cos(a_)*r2, y2 = cy + Math.sin(a_)*r2;
       svg += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'"/>';
     }
     svg += '</g>';
-    // Scale labels on left side
-    svg += '<g font-family="Georgia,serif" font-size="8" fill="#8a8f7e" letter-spacing="0.15em" opacity="0.6" text-anchor="middle">';
-    svg += '<text x="'+(cx)+'" y="'+(cy-62)+'">0.33</text>';
-    svg += '<text x="'+(cx)+'" y="'+(cy-122)+'">0.66</text>';
-    svg += '<text x="'+(cx)+'" y="'+(cy-182)+'">1.00 — SIGNAL</text>';
+    // Scale labels
+    svg += '<g font-family="Georgia,serif" font-size="8" fill="#d9b75d" letter-spacing="0.15em" opacity="0.65" text-anchor="middle">';
+    svg += '<text x="'+(cx+28)+'" y="'+(cy-62)+'">0.33</text>';
+    svg += '<text x="'+(cx+28)+'" y="'+(cy-122)+'">0.66</text>';
+    svg += '<text x="'+(cx+28)+'" y="'+(cy-182)+'">1.00</text>';
+    svg += '<text x="'+(cx+66)+'" y="'+(cy-182)+'">SIGNAL ←</text>';
     svg += '</g>';
 
-    // Pentagon connectors (axis lines from center to each anchor)
-    svg += '<g stroke="rgba(217,183,93,0.18)" stroke-width="0.5" stroke-dasharray="3,5" fill="none">';
+    // Pentagon axis lines (crisp dashes, brighter)
+    svg += '<g stroke="#d9b75d" stroke-width="0.5" stroke-dasharray="3,5" fill="none" opacity="0.32">';
     Object.keys(anchors).forEach(function(k){
       var a = anchors[k];
       svg += '<line x1="'+cx+'" y1="'+cy+'" x2="'+a.x+'" y2="'+a.y+'"/>';
@@ -415,44 +409,39 @@
     svg += '<path d="M450 90 L790 258 L660 472 L240 472 L110 258 Z"/>';
     svg += '</g>';
 
-    // ===== BACKGROUND STARFIELD =====
+    // ===== BACKGROUND STARFIELD (crisp dots, some twinkling) =====
     svg += '<g fill="#f3ead0">';
     var starPos = [
-      [40,110,1.4],[150,70,0.8],[280,46,1],[380,56,0.7],[560,54,1.1],[700,90,0.9],[830,56,0.8],[870,180,1],
-      [60,200,0.9],[180,160,1.2],[310,180,0.7],[840,330,1],[870,440,0.8],[800,420,0.9],[720,500,1.1],
-      [80,380,1],[160,460,0.8],[60,490,1.2],[370,510,0.9],[540,500,0.8],[220,46,1],[130,510,0.9],
-      [32,340,0.9],[868,260,1.1]
+      [40,110,1.2,1],[150,70,0.7,0],[280,46,0.9,1],[380,56,0.6,0],[560,54,1,1],[700,90,0.8,0],[830,56,0.7,1],[870,180,0.9,0],
+      [60,200,0.8,1],[180,160,1.1,0],[310,180,0.6,1],[840,330,0.9,0],[870,440,0.7,1],[800,420,0.8,0],[720,500,1,1],
+      [80,380,0.9,0],[160,460,0.7,1],[60,490,1.1,0],[370,510,0.8,1],[540,500,0.7,0],[220,46,0.9,1],[130,510,0.8,0],
+      [32,340,0.8,1],[868,260,1,0]
     ];
     starPos.forEach(function(p, idx){
-      svg += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" opacity="'+(0.3 + (idx%4)*0.1)+'"/>';
+      var cls_ = p[3] ? ' class="lsTwinkle" style="animation-delay:'+(idx*0.17).toFixed(2)+'s"' : '';
+      svg += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'"'+cls_+' opacity="'+(0.4 + (idx%4)*0.12)+'"/>';
     });
     svg += '</g>';
 
-    // ===== USER'S STASH PLOTTED AS STARS =====
-    // Each known specimen positions at its primary anchor, with golden-angle jitter
-    // Unknown specimens cluster near center
+    // ===== USER'S STASH SPECIMENS — crisp colored stars w/ gentle pulse =====
     var placedStars = [];
     cls.items.slice(0, 24).forEach(function(spec, idx){
-      var baseX, baseY, baseR;
+      var baseX, baseY;
       if (spec.state && anchors[spec.state]) {
         var a = anchors[spec.state];
-        // Pull toward anchor, strength = 0.65
-        baseX = cx + (a.x - cx) * 0.65;
-        baseY = cy + (a.y - cy) * 0.65;
+        baseX = cx + (a.x - cx) * 0.62;
+        baseY = cy + (a.y - cy) * 0.62;
       } else {
-        // Unknown — place near center
         baseX = cx + ((idx % 3) - 1) * 14;
         baseY = cy + Math.floor(idx / 3) * 6 - 12;
       }
-      // Golden-angle jitter to spread duplicates
       var ja = idx * 2.399963;
-      var jr = 8 + (idx % 4) * 5;
+      var jr = 10 + (idx % 4) * 5;
       var sx = baseX + Math.cos(ja) * jr;
       var sy = baseY + Math.sin(ja) * jr;
-      // Collision avoid
       var attempt = 0;
       while (attempt < 8 && placedStars.some(function(p){
-        return Math.sqrt((p.x-sx)*(p.x-sx) + (p.y-sy)*(p.y-sy)) < 10;
+        return Math.sqrt((p.x-sx)*(p.x-sx) + (p.y-sy)*(p.y-sy)) < 11;
       })){
         jr += 5;
         sx = baseX + Math.cos(ja + attempt*0.8) * jr;
@@ -460,56 +449,57 @@
         attempt++;
       }
       placedStars.push({ x: sx, y: sy });
-      // Specimen star — 3px glowing dot in archetype color
-      svg += '<g opacity="0.95">';
-      svg += '<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="4.5" fill="'+spec.color+'" opacity="0.35" filter="url(#h2StarGlow)"/>';
-      svg += '<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="2.2" fill="'+spec.color+'" filter="url(#h2StarGlow)"/>';
+      // Crisp specimen: tight halo + hard-edged core + tiny white hotspot
+      svg += '<g class="lsSpecimen" style="animation-delay:'+(idx*0.2).toFixed(2)+'s">';
+      svg += '<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="5" fill="'+spec.color+'" opacity="0.28"/>';
+      svg += '<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="2.4" fill="'+spec.color+'"/>';
+      svg += '<circle cx="'+(sx-0.6).toFixed(1)+'" cy="'+(sy-0.6).toFixed(1)+'" r="0.8" fill="#ffffff" opacity="0.8"/>';
       svg += '</g>';
     });
 
-    // ===== CENTER SIGIL =====
+    // ===== CENTER SIGIL — crisp strokes, gentle breathing =====
     svg += '<g transform="translate('+cx+','+cy+')">';
-    svg += '<circle r="42" fill="none" stroke="url(#h2Center)" stroke-width="0.6" opacity="0.35"/>';
-    svg += '<circle r="32" fill="none" stroke="url(#h2Center)" stroke-width="0.8" opacity="0.5"/>';
-    svg += '<circle r="26" fill="url(#h2Center)" opacity="0.22" filter="url(#h2BigGlow)"/>';
-    svg += '<circle r="18" fill="url(#h2Center)" opacity="0.92" filter="url(#h2StarGlow)"/>';
-    svg += '<circle r="18" fill="none" stroke="#151a12" stroke-width="0.5" opacity="0.4"/>';
-    svg += '<text y="4" fill="#151a12" font-size="13" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.24em" font-weight="700">LS</text>';
+    svg += '<circle r="42" fill="none" stroke="url(#h2Center)" stroke-width="0.6" opacity="0.4"/>';
+    svg += '<circle r="32" fill="none" stroke="url(#h2Center)" stroke-width="0.8" opacity="0.55"/>';
+    svg += '<circle class="lsSigilCore" r="20" fill="url(#h2Center)" opacity="0.95"/>';
+    svg += '<circle r="20" fill="none" stroke="#151a12" stroke-width="0.6" opacity="0.4"/>';
+    svg += '<text y="5" fill="#151a12" font-size="14" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.24em" font-weight="700" pointer-events="none">LS</text>';
     svg += '</g>';
 
-    // ===== ANCHOR STARS (clickable, brightness ∝ user lean) =====
+    // ===== ANCHOR STARS — crisp cores + tight breathing halos =====
     Object.keys(anchors).forEach(function(k){
       var a = anchors[k];
       var lean = anchorLean[k];
-      var coreR = 8 + lean * 5;   // 8..13
-      var haloR = 18 + lean * 10; // 18..28
+      var coreR = 7 + lean * 4;   // 7..11
+      var haloR = 16 + lean * 8;  // 16..24
       svg += '<g class="lsHomeV2__anchor" data-anchor-state="'+k+'" style="cursor:pointer;">';
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="36" fill="'+a.ring+'" opacity="'+(0.12 + lean*0.1)+'" filter="url(#h2BigGlow)"/>';
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="'+haloR+'" fill="'+a.ring+'" opacity="'+(0.3 + lean*0.25)+'" filter="url(#h2StarGlow)"/>';
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="'+coreR+'" fill="'+a.core+'" filter="url(#h2StarGlow)"/>';
-      svg += '<circle cx="'+(a.x-1)+'" cy="'+(a.y-1)+'" r="2.8" fill="#ffffff" opacity="0.85"/>';
-      // Label with count badge
+      // Soft outer halo — breathes
+      svg += '<circle class="lsAnchorHalo" cx="'+a.x+'" cy="'+a.y+'" r="'+haloR+'" fill="'+a.ring+'" opacity="'+(0.35 + lean*0.2)+'" filter="url(#h2Halo)"/>';
+      // Crisp core — breathes
+      svg += '<circle class="lsAnchorCore" cx="'+a.x+'" cy="'+a.y+'" r="'+coreR+'" fill="'+a.core+'"/>';
+      // Hard rim
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="'+coreR+'" fill="none" stroke="'+a.ring+'" stroke-width="0.5" opacity="0.8"/>';
+      // Specular highlight
+      svg += '<circle cx="'+(a.x-1)+'" cy="'+(a.y-1)+'" r="2" fill="#ffffff" opacity="0.9"/>';
+      // Label + count
       var count = cls.distribution[k] || 0;
       var ly, lx = a.x, align = 'middle';
-      if (k === 'CREATIVE') { ly = a.y - 42; }
-      else if (k === 'SLEEP' || k === 'BODY') { ly = a.y + 58; }
-      else if (k === 'SOCIAL') { lx = a.x - 40; ly = a.y + 6; align = 'end'; }
-      else /* CALM */ { lx = a.x + 40; ly = a.y + 6; align = 'start'; }
+      if (k === 'CREATIVE') { ly = a.y - 44; }
+      else if (k === 'SLEEP' || k === 'BODY') { ly = a.y + 60; }
+      else if (k === 'SOCIAL') { lx = a.x - 36; ly = a.y + 6; align = 'end'; }
+      else /* CALM */ { lx = a.x + 36; ly = a.y + 6; align = 'start'; }
       svg += '<text x="'+lx+'" y="'+ly+'" fill="'+a.core+'" font-size="14" text-anchor="'+align+'" font-family="Georgia,serif" letter-spacing="0.42em" font-style="italic" opacity="0.98">'+k+'</text>';
       if (count > 0) {
-        var cy2 = ly + 14;
-        svg += '<text x="'+lx+'" y="'+cy2+'" fill="#f3ead0" font-size="10" text-anchor="'+align+'" font-family="Georgia,serif" letter-spacing="0.15em" opacity="0.6">'+count+' specimen'+(count===1?'':'s')+'</text>';
+        svg += '<text x="'+lx+'" y="'+(ly+14)+'" fill="#f3ead0" font-size="10" text-anchor="'+align+'" font-family="Georgia,serif" letter-spacing="0.15em" opacity="0.7">'+count+' specimen'+(count===1?'':'s')+'</text>';
       }
       svg += '</g>';
     });
 
-    // ===== BOTTOM READOUT PANEL =====
-    // Show stash lean distribution or empty-state hint
+    // ===== BOTTOM READOUT BAR — crisp =====
     svg += '<g>';
-    svg += '<rect x="54" y="498" width="792" height="26" rx="2" fill="rgba(6,8,16,0.7)" stroke="rgba(217,183,93,0.3)" stroke-width="0.5"/>';
-    svg += '<text x="60" y="516" font-family="Georgia,serif" font-size="9" fill="#8a8f7e" letter-spacing="0.3em">— READOUT —</text>';
+    svg += '<rect x="54" y="498" width="792" height="26" rx="2" fill="rgba(6,8,16,0.75)" stroke="#d9b75d" stroke-width="0.6" opacity="0.95"/>';
+    svg += '<text x="60" y="516" font-family="Georgia,serif" font-size="9" fill="#d9b75d" letter-spacing="0.3em" opacity="0.8">— READOUT —</text>';
     if (totalKnown > 0) {
-      // Rank states by lean
       var ranked = Object.keys(cls.distribution)
         .filter(function(k){ return cls.distribution[k] > 0; })
         .sort(function(a,b){ return cls.distribution[b] - cls.distribution[a]; });
@@ -517,11 +507,11 @@
         var pct = Math.round((cls.distribution[k] / totalKnown) * 100);
         return k + ' ' + pct + '%';
       }).join('   ·   ');
-      svg += '<text x="156" y="516" font-family="Georgia,serif" font-size="11" fill="#f3ead0" letter-spacing="0.18em">STASH LEANS: '+readout+'</text>';
+      svg += '<text x="160" y="516" font-family="Georgia,serif" font-size="11" fill="#f3ead0" letter-spacing="0.18em">STASH LEANS: '+readout+'</text>';
     } else if (stash.length > 0) {
-      svg += '<text x="156" y="516" font-family="Georgia,serif" font-size="11" fill="#f3ead0" letter-spacing="0.18em" font-style="italic">'+stash.length+' unclassified specimen'+(stash.length===1?'':'s')+' — add cultivar details to plot</text>';
+      svg += '<text x="160" y="516" font-family="Georgia,serif" font-size="11" fill="#f3ead0" letter-spacing="0.18em" font-style="italic">'+stash.length+' unclassified specimen'+(stash.length===1?'':'s')+' — add cultivar details to plot</text>';
     } else {
-      svg += '<text x="156" y="516" font-family="Georgia,serif" font-size="11" fill="#f3ead0" letter-spacing="0.18em" font-style="italic">No specimens yet — add to stash to see the field fill</text>';
+      svg += '<text x="160" y="516" font-family="Georgia,serif" font-size="11" fill="#f3ead0" letter-spacing="0.18em" font-style="italic">No specimens yet — add to stash to see the field fill</text>';
     }
     svg += '</g>';
 
@@ -697,14 +687,30 @@
     document.head.appendChild(s);
   }
 
+  // Live clock — updates the HH:MM:SS text node in the instrument bezel every second
+  function startClock(){
+    if (window.__lsHomeClock) return; // already running
+    function tick(){
+      var el = document.getElementById('lsHomeClockText');
+      if (!el) return;
+      var d = new Date();
+      var hh = String(d.getHours()).padStart(2,'0');
+      var mm = String(d.getMinutes()).padStart(2,'0');
+      var ss = String(d.getSeconds()).padStart(2,'0');
+      el.textContent = hh+':'+mm+':'+ss;
+    }
+    tick();
+    window.__lsHomeClock = setInterval(tick, 1000);
+  }
+
   function boot(){
     installHideCSS();
-    setTimeout(render, 80);
-    setTimeout(render, 600);  // re-render once stash/engine etc. have loaded
+    setTimeout(function(){ render(); startClock(); }, 80);
+    setTimeout(function(){ render(); startClock(); }, 600);  // re-render once stash/engine etc. have loaded
   }
   if (document.readyState === 'complete' || document.readyState === 'interactive') boot();
   else document.addEventListener('DOMContentLoaded', boot);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(render, 200); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { setTimeout(render, 200); startClock(); } });
 
   window.LS_HOME_V2 = { render: render };
 })();
