@@ -205,5 +205,16 @@ html body #pageShowcase .uda-header img.uda-icon{width:auto!important;height:aut
  html body .temporalCard img{height:auto;aspect-ratio:3/2;max-height:260px;object-fit:cover}
 }
 
+/* UDA11 — HOME: hide YOUR BUSH and LOAD SAMPLE JOURNAL on desktop.
+   These two sections make HOME scroll past the fold on desktop. They
+   still show on phone where scrolling is expected. On desktop the user
+   sees the YOUR BUSH progress inside STASH naturally, and the explore
+   mode card is first-run onboarding that doesn't need to persist on
+   the main HOME surface once dismissed. */
+@media(min-width:850px){
+ html body #pageHome .bushCard{display:none!important;}
+ html body #pageHome #lsExploreCard{display:none!important;}
+}
+
 
 
