@@ -10440,7 +10440,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda24"></script><script src="assets/vendor/terpene-keyboard.js?v=uda24"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda24"></script><script src="assets/vendor/terpene-keyboard.js?v=uda24"></script><script src="assets/vendor/seed-bank.js?v=uda24"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
@@ -12886,6 +12886,122 @@ function forceRenderFingerprint(elId, blend){
 
 /* Color archetype badge in COMPASS */
 .lsCompass__colorBadge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:3px;font-size:8.5px;letter-spacing:0.22em;color:#0f1419;font-family:Georgia,serif;font-weight:600;text-shadow:0 1px 0 rgba(255,255,255,0.3)}
+</style>
+
+<script id="ls-seedbank-home-script">
+/* LIFTED STATES — CHEEBS SEED BANK home card (UDA25)
+ * Surfaces the 40-strain personal seed inventory. Each entry carries no
+ * terpene data per BLEND doctrine (UNKNOWN != 0). Lineage, user THC/CBG
+ * notes, and historical discussion categories are preserved as-recorded.
+ */
+(function LS_SEEDBANK_HOME(){
+  'use strict';
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
+
+  function inject(){
+    var home = document.getElementById('pageHome');
+    if (!home || home.querySelector('#lsHomeSeedCard')) return;
+    if (!window.LS_SEED_BANK) return;
+    var SB = window.LS_SEED_BANK;
+    var stash = loadStash();
+    var inStash = new Set();
+    stash.forEach(function(s){ if (SB.isInInventory(s.name)) inStash.add(String(s.name||'').toUpperCase().trim()); });
+
+    var card = document.createElement('details');
+    card.id = 'lsHomeSeedCard';
+    card.className = 'lsHomeSeedCard';
+    card.innerHTML =
+      '<summary class="lsHomeSeed__summary">'+
+        '<div class="lsHomeSeed__kicker">— CHEEBS SEED BANK —</div>'+
+        '<h3 class="lsHomeSeed__title">'+SB.count+' seeds on record · <em>'+inStash.size+' live in your stash</em></h3>'+
+      '</summary>'+
+      '<div class="lsHomeSeed__body">'+
+        '<p class="lsHomeSeed__intro">Your personal seed inventory. THC/CBG values are your own annotations — not lab verified (<span class="lsCompass__tier lsCompass__tier--UNKNOWN">UNKNOWN</span> for terpene math). Lineage is what you logged; chemistry is UNKNOWN until you COA a batch.</p>'+
+        '<div class="lsHomeSeed__list">'+
+          SB.INVENTORY.map(function(e){
+            var live = inStash.has(String(e.name||'').toUpperCase().trim());
+            var bits = [];
+            if (e.thc != null) bits.push(e.thc + '% THC');
+            if (e.cbg != null) bits.push(e.cbg + '% CBG');
+            if (e.cbd != null) bits.push(e.cbd + '% CBD');
+            return '<div class="lsHomeSeed__row'+(live?' lsHomeSeed__row--live':'')+'">'+
+              '<div class="lsHomeSeed__rowHead"><strong>'+esc(e.name)+'</strong>'+
+                (e.lean?'<span class="lsHomeSeed__lean lsHomeSeed__lean--'+e.lean+'">'+esc(e.lean)+'</span>':'')+
+                (live?'<span class="lsHomeSeed__live">IN STASH</span>':'')+
+              '</div>'+
+              (bits.length || e.notes ? '<div class="lsHomeSeed__rowMeta">'+(bits.length?'<span>'+bits.join(' · ')+'</span>':'')+(e.notes?' <em>'+esc(e.notes)+'</em>':'')+'</div>' : '')+
+            '</div>';
+          }).join('')+
+        '</div>'+
+        '<div class="lsHomeSeed__cats">'+
+          '<div class="lsHomeSeed__catsKicker">HISTORICAL DISCUSSION CATEGORIES</div>'+
+          '<p class="lsHomeSeed__disclaimer"><em>Unverified historical rankings from the seed-bank discussion record. Not validated effect predictions.</em></p>'+
+          '<div class="lsHomeSeed__catGrid">'+
+            [['original top six', SB.DISCUSSION.original_top_six],
+             ['experimental six', SB.DISCUSSION.experimental_six],
+             ['bedtime shortlist', SB.DISCUSSION.bedtime],
+             ['deep-thinking night', SB.DISCUSSION.deep_thinking_night],
+             ['heavy but happy', SB.DISCUSSION.heavy_but_happy]].map(function(cat){
+              return '<div class="lsHomeSeed__cat"><div class="lsHomeSeed__catLab">'+esc(cat[0])+'</div><div class="lsHomeSeed__catList">'+cat[1].map(esc).join(' · ')+'</div></div>';
+            }).join('')+
+          '</div>'+
+        '</div>'+
+        (SB.OBSERVATIONS['Lemon Tree'] ? '<div class="lsHomeSeed__obs">'+
+          '<div class="lsHomeSeed__catsKicker">OBSERVATION RECORD · LEMON TREE</div>'+
+          '<blockquote class="lsHomeSeed__verbatim">"'+esc(SB.OBSERVATIONS['Lemon Tree'].verbatim)+'"</blockquote>'+
+          '<div class="lsHomeSeed__obsLine"><strong>Observed:</strong> '+SB.OBSERVATIONS['Lemon Tree'].observed.map(esc).join(', ')+'</div>'+
+          '<div class="lsHomeSeed__obsLine"><strong>Unknown:</strong> '+SB.OBSERVATIONS['Lemon Tree'].unknown.map(esc).join(', ')+'</div>'+
+        '</div>' : '')+
+      '</div>';
+    var tkCard = home.querySelector('#lsHomeTKCard');
+    var lsfoot = home.querySelector('.lsfoot');
+    if (tkCard && tkCard.nextSibling) home.insertBefore(card, tkCard.nextSibling);
+    else if (lsfoot) home.insertBefore(card, lsfoot);
+    else home.appendChild(card);
+  }
+  function boot(){ setTimeout(inject, 200); }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') boot();
+  else document.addEventListener('DOMContentLoaded', boot);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(boot, 200); });
+})();
+</script>
+
+<style id="ls-seedbank-home-styles">
+.lsHomeSeedCard{margin:18px 14px 20px;padding:0;background:linear-gradient(135deg,#171913,#0f110c);border:1px solid #4a5a3a;border-radius:10px;overflow:hidden}
+.lsHomeSeed__summary{padding:18px 20px;cursor:pointer;list-style:none;border:0;background:transparent}
+.lsHomeSeed__summary::-webkit-details-marker{display:none}
+.lsHomeSeed__summary::after{content:'▾';float:right;color:#8aa37a;font-size:14px;transition:transform 0.2s}
+.lsHomeSeedCard[open] .lsHomeSeed__summary::after{transform:rotate(180deg)}
+.lsHomeSeed__kicker{font-size:9px;letter-spacing:0.32em;color:#8aa37a;margin-bottom:4px;font-family:Georgia,serif}
+.lsHomeSeed__title{margin:0;font-size:16px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;font-weight:400;letter-spacing:0.02em;line-height:1.3;display:inline-block}
+.lsHomeSeed__title em{color:#c5a93a;font-style:italic;letter-spacing:0.02em}
+.lsHomeSeed__body{padding:4px 20px 22px}
+.lsHomeSeed__intro{margin:0 0 14px;font-size:12.5px;color:#aab19a;line-height:1.55;font-family:ui-serif,Georgia,serif;font-style:italic}
+.lsHomeSeed__intro .lsCompass__tier{font-style:normal}
+.lsHomeSeed__list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-bottom:16px}
+.lsHomeSeed__row{padding:7px 10px;background:#0b1114;border:1px solid #2a3028;border-left:3px solid #2a3028;border-radius:4px}
+.lsHomeSeed__row--live{border-left-color:#8aa37a;background:#0d140f}
+.lsHomeSeed__rowHead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:Georgia,serif}
+.lsHomeSeed__rowHead strong{color:#e8e3cf;font-weight:400;font-size:11.5px;letter-spacing:0.02em;flex:1;min-width:0}
+.lsHomeSeed__lean{padding:1px 6px;border:1px solid;border-radius:3px;font-size:8px;letter-spacing:0.18em;font-family:Georgia,serif;font-weight:600}
+.lsHomeSeed__lean--INDICA{border-color:#7e5cb3;color:#9a7cc3;background:rgba(126,92,179,0.1)}
+.lsHomeSeed__lean--SATIVA{border-color:#c5a93a;color:#d6c35f;background:rgba(197,169,58,0.1)}
+.lsHomeSeed__lean--HYBRID{border-color:#8aa37a;color:#9fb58b;background:rgba(138,163,122,0.1)}
+.lsHomeSeed__live{padding:1px 6px;background:#4a5a3a;color:#e8e3cf;border-radius:3px;font-size:8px;letter-spacing:0.18em;font-family:Georgia,serif;font-weight:600}
+.lsHomeSeed__rowMeta{font-size:10px;color:#7b8574;font-family:Georgia,serif;margin-top:3px;letter-spacing:0.02em}
+.lsHomeSeed__rowMeta em{font-style:italic;color:#aab19a}
+.lsHomeSeed__cats{padding:14px;background:#0b0e0a;border:1px solid #2a3028;border-radius:6px;margin-bottom:14px}
+.lsHomeSeed__catsKicker{font-size:9px;letter-spacing:0.26em;color:#8aa37a;margin-bottom:8px;font-family:Georgia,serif}
+.lsHomeSeed__disclaimer{font-size:10.5px;color:#7b8574;font-style:italic;margin:0 0 10px;font-family:Georgia,serif;line-height:1.4}
+.lsHomeSeed__catGrid{display:grid;grid-template-columns:1fr;gap:6px}
+.lsHomeSeed__cat{padding:7px 10px;background:rgba(0,0,0,0.3);border:1px solid rgba(138,163,122,0.15);border-radius:4px}
+.lsHomeSeed__catLab{font-size:9.5px;letter-spacing:0.18em;color:#c5a93a;text-transform:uppercase;font-family:Georgia,serif;margin-bottom:3px}
+.lsHomeSeed__catList{font-size:11px;color:#aab19a;font-family:Georgia,serif;letter-spacing:0.02em;line-height:1.5}
+.lsHomeSeed__obs{padding:14px;background:#0b0e0a;border:1px solid #2a3028;border-radius:6px}
+.lsHomeSeed__verbatim{margin:0 0 10px;padding:12px 14px;background:rgba(197,169,58,0.06);border-left:3px solid #c5a93a;font-size:12px;color:#e8e3cf;font-family:ui-serif,Georgia,serif;font-style:italic;line-height:1.55;border-radius:0 4px 4px 0}
+.lsHomeSeed__obsLine{font-size:10.5px;color:#aab19a;font-family:Georgia,serif;margin-bottom:4px;line-height:1.5}
+.lsHomeSeed__obsLine strong{color:#8aa37a;font-weight:400;letter-spacing:0.14em;margin-right:6px}
 </style>
 
 <script id="ls-pess-script">
