@@ -206,18 +206,19 @@ html body #pageShowcase .uda-header img.uda-icon{width:auto!important;height:aut
 }
 
 /* UDA11 — HOME: stop clipping the "LIFTED STATES" title at top of viewport.
-   The hero row is flex-row with align-items:stretch by default, combined with
-   the page grid's align-content:stretch, which can leave the title
-   vertically centered in a row that's shorter than its content (because the
-   botanical art at 25dvh dominates the natural height). Result: the top of
-   the title letters clip above the row boundary.
-   Fix on desktop (≥700px): align hero items to the top (flex-start), add a
-   bit more top padding, and remove the grid's content-stretch so auto rows
-   stay at their natural height. Keeps scroll on so the long page stays
-   accessible. */
+   Combined fix on desktop (≥700px):
+   1. Cap title font-size at 42px (was 60px). Oversized clamp was blowing
+      the title past its row budget and clipping the ascenders.
+   2. Add 36px top padding on the page so the title has real headroom
+      above it, even if the pages container scrolls.
+   3. Align hero items to flex-start and the page grid to start, so auto
+      rows keep their natural height and nothing centers the title in a
+      cramped row. */
 @media(min-width:700px){
- html body #pageHome:not([hidden]){align-content:start!important;padding-top:24px!important;}
+ html body #pageHome:not([hidden]){align-content:start!important;padding-top:36px!important;}
  html body #pageHome .lshero{align-items:flex-start!important;}
+ html body #pageHome .lshero h2.botanical-title{font-size:clamp(22px,2.6vw,42px)!important;line-height:1.1!important;padding-top:4px!important;}
+ html body #pageHome .lshero:before{font-size:clamp(22px,2.6vw,42px)!important;line-height:1.1!important;padding-top:4px!important;}
 }
 
 
