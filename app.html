@@ -12315,6 +12315,20 @@ function forceRenderFingerprint(elId, blend){
   function scorePct(score){ return Math.round(Math.max(0, Math.min(1, score)) * 100); }
 
   function renderStrainCard(c, scorePctVal, whyText){
+    // Evidence tier badge per BLEND doctrine (MEASURED/REPORTED/ESTIMATED/UNKNOWN)
+    var tier = 'UNKNOWN';
+    var tierTitle = 'No terpene data available';
+    if (window.LS_STATE_ENGINE){
+      try {
+        var full = window.LS_STATE_ENGINE.catalogToVectorFull(c);
+        tier = full.confidence || 'UNKNOWN';
+        if (tier === 'MEASURED') tierTitle = (c.batch && c.batch.source) || 'Lab-sourced batch COA';
+        else if (tier === 'REPORTED') tierTitle = (c.batch && c.batch.source) || 'Published quantitative profile';
+        else if (tier === 'ESTIMATED') tierTitle = 'Ranked terpene list — rough estimate';
+        else tierTitle = 'No terpene data — cannot estimate';
+      } catch(e){}
+    }
+    var tierBadge = '<span class="lsCompass__tier lsCompass__tier--'+tier+'" title="'+esc(tierTitle)+'">'+esc(tier)+'</span>';
     var verifiedBadge = c.verified ? '<span class="lsCompass__verified" title="'+(c.batch && c.batch.source ? esc(c.batch.source) : 'Lab-sourced batch data')+'">✓ VERIFIED</span>' : '';
     var colorBadge = '';
     if (window.LS_TERPENE_KEYBOARD){
@@ -12331,9 +12345,9 @@ function forceRenderFingerprint(elId, blend){
       if (c.batch.source) bits.push(esc(c.batch.source));
       if (bits.length) batchLine = '<div class="lsCompass__batchLine">'+bits.join(' · ')+'</div>';
     }
-    return '<div class="lsCompass__strainCard'+(c.verified?' lsCompass__strainCard--verified':'')+'">'+
+    return '<div class="lsCompass__strainCard'+(c.verified?' lsCompass__strainCard--verified':'')+' lsCompass__strainCard--tier-'+tier+'">'+
       '<div class="lsCompass__strainHdr">'+
-        '<div class="lsCompass__strainName">'+esc(c.name)+verifiedBadge+colorBadge+'</div>'+
+        '<div class="lsCompass__strainName">'+esc(c.name)+verifiedBadge+colorBadge+tierBadge+'</div>'+
         '<div class="lsCompass__strainMeta">'+esc(c.split || c.lean)+'</div>'+
       '</div>'+
       (scorePctVal != null ? '<div class="lsCompass__scoreBar"><div class="lsCompass__scoreFill" style="width:'+scorePctVal+'%"></div><div class="lsCompass__scoreLab">'+scorePctVal+'% profile overlap</div></div>' : '')+
@@ -12818,6 +12832,13 @@ function forceRenderFingerprint(elId, blend){
             return '<div class="lsHomeTK__profile"><strong>'+esc(st)+'</strong> <span>'+esc(p.dom)+' ↑</span> <span>'+esc(p.mid)+' ↑</span> <span>'+esc(p.slight)+' slight</span></div>';
           }).join('')+
         '</div>'+
+        '<div class="lsHomeTK__profilesKicker" style="margin-top:14px;">EVIDENCE TIERS</div>'+
+        '<div class="lsHomeTK__evidence">'+
+          '<div class="lsHomeTK__evRow"><span class="lsCompass__tier lsCompass__tier--MEASURED">MEASURED</span> Batch COA — highest confidence.</div>'+
+          '<div class="lsHomeTK__evRow"><span class="lsCompass__tier lsCompass__tier--REPORTED">REPORTED</span> Published quantitative profile — moderate.</div>'+
+          '<div class="lsHomeTK__evRow"><span class="lsCompass__tier lsCompass__tier--ESTIMATED">ESTIMATED</span> Ranked terpene list — low.</div>'+
+          '<div class="lsHomeTK__evRow"><span class="lsCompass__tier lsCompass__tier--UNKNOWN">UNKNOWN</span> Insufficient data. Not treated as zero.</div>'+
+        '</div>'+
         '<p class="lsHomeTK__foot"><em>State Engineering Model:</em> STATE = Terpene Direction + Cannabinoid Dose + Onset Curve</p>'+
       '</div>';
     var compassCard = home.querySelector('#lsHomeCompassCard');
@@ -12857,6 +12878,9 @@ function forceRenderFingerprint(elId, blend){
 .lsHomeTK__profile{padding:6px 10px;background:#0b1114;border:1px solid #1e2a2d;border-radius:4px;font-size:10.5px;color:#aab19a;font-family:Georgia,serif;letter-spacing:0.02em;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
 .lsHomeTK__profile strong{color:#e8c547;font-weight:400;letter-spacing:0.16em;font-size:10px;min-width:60px}
 .lsHomeTK__profile span{color:#7b8574;font-size:10px;font-style:italic;text-transform:capitalize}
+.lsHomeTK__evidence{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.lsHomeTK__evRow{font-size:11px;color:#aab19a;font-family:Georgia,serif;line-height:1.55;display:flex;align-items:center;gap:10px}
+.lsHomeTK__evRow .lsCompass__tier{flex:none;min-width:84px;justify-content:center}
 .lsHomeTK__foot{margin:0;padding-top:10px;border-top:1px dashed rgba(138,163,122,0.2);font-size:11px;color:#7b8574;font-style:italic;font-family:ui-serif,Georgia,serif;line-height:1.5;text-align:center}
 .lsHomeTK__foot em{color:#8aa37a;font-style:italic}
 
@@ -13332,9 +13356,10 @@ function forceRenderFingerprint(elId, blend){
           var covPct = Math.round(cov*100);
           var A = window.LS_STATE_ENGINE.axes(best.sv.vector);
           var dosed = window.LS_STATE_ENGINE.applyDose(A, dose);
+          var tierForBest = (best.sv.vector && best.sv.vector.confidence) || 'UNKNOWN';
           html += '<div class="lsNav__resultCard">'+
             '<div class="lsNav__resultKicker">BEST SINGLE STRAIN FROM YOUR STASH</div>'+
-            '<div class="lsNav__resultName">'+esc(best.sv.stash.name || 'Unnamed')+(best.sv.source==='VERIFIED'?' <span class="lsNav__v">✓ VERIFIED</span>':'')+'</div>'+
+            '<div class="lsNav__resultName">'+esc(best.sv.stash.name || 'Unnamed')+(best.sv.source && best.sv.source.indexOf('VERIFIED')===0?' <span class="lsNav__v">✓ VERIFIED</span>':'')+' <span class="lsNav__tier lsNav__tier--'+tierForBest+'">'+tierForBest+'</span></div>'+
             '<div class="lsNav__coverBar"><div class="lsNav__coverFill" style="width:'+covPct+'%"></div><div class="lsNav__coverLab">'+covPct+'% coverage of '+selected+'</div></div>'+
             '<div class="lsNav__stats">'+
               '<span>Body '+A.B.toFixed(2)+'</span>'+
@@ -13464,6 +13489,11 @@ function forceRenderFingerprint(elId, blend){
 .lsNav__resultKicker{font-size:9px;letter-spacing:0.26em;color:#8aa37a;margin-bottom:6px;font-family:Georgia,serif}
 .lsNav__resultName{font-size:17px;color:#f3d9a0;letter-spacing:0.03em;font-family:ui-serif,Georgia,serif;margin-bottom:10px}
 .lsNav__v{display:inline-block;padding:2px 7px;background:linear-gradient(135deg,#1e3a28,#2a4a30);border:1px solid #4a7a4a;border-radius:3px;font-size:8px;letter-spacing:0.22em;color:#8aa37a;font-family:Georgia,serif;margin-left:6px;vertical-align:middle}
+.lsNav__tier{display:inline-block;padding:2px 7px;border:1px solid;border-radius:3px;font-size:8px;letter-spacing:0.22em;font-family:Georgia,serif;margin-left:6px;vertical-align:middle;font-weight:600}
+.lsNav__tier--MEASURED{background:rgba(138,163,122,0.14);border-color:#4a7a4a;color:#8aa37a}
+.lsNav__tier--REPORTED{background:rgba(197,169,58,0.14);border-color:#6a5a2a;color:#c5a93a}
+.lsNav__tier--ESTIMATED{background:rgba(214,164,128,0.14);border-color:#6a4a2a;color:#d6a480}
+.lsNav__tier--UNKNOWN{background:rgba(123,133,116,0.14);border-color:#2a3028;color:#7b8574}
 .lsNav__coverBar{position:relative;background:#0b1114;border-radius:3px;overflow:hidden;height:20px;border:1px solid #2a3a3f;margin-bottom:10px}
 .lsNav__coverFill{height:100%;background:linear-gradient(90deg,#4a6a7e,#8aa37a);transition:width 0.4s}
 .lsNav__coverLab{position:absolute;inset:0;text-align:center;font-size:10.5px;letter-spacing:0.08em;color:#e8e3cf;line-height:20px;font-family:Georgia,serif}
@@ -14463,6 +14493,13 @@ function forceRenderFingerprint(elId, blend){
 .lsCompass__strainHdr{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .lsCompass__strainName{font-size:16px;color:#f3d9a0;letter-spacing:0.03em;font-family:ui-serif,Georgia,serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lsCompass__verified{display:inline-flex;align-items:center;padding:2px 8px;background:linear-gradient(135deg,#1e3a28,#2a4a30);border:1px solid #4a7a4a;border-radius:3px;font-size:8.5px;letter-spacing:0.22em;color:#8aa37a;font-family:Georgia,serif;font-weight:600}
+/* Evidence tier badges (BLEND doctrine) */
+.lsCompass__tier{display:inline-flex;align-items:center;padding:2px 8px;border-radius:3px;font-size:8.5px;letter-spacing:0.22em;font-family:Georgia,serif;font-weight:600;border:1px solid}
+.lsCompass__tier--MEASURED{background:rgba(138,163,122,0.14);border-color:#4a7a4a;color:#8aa37a}
+.lsCompass__tier--REPORTED{background:rgba(197,169,58,0.14);border-color:#6a5a2a;color:#c5a93a}
+.lsCompass__tier--ESTIMATED{background:rgba(214,164,128,0.14);border-color:#6a4a2a;color:#d6a480}
+.lsCompass__tier--UNKNOWN{background:rgba(123,133,116,0.14);border-color:#2a3028;color:#7b8574}
+.lsCompass__strainCard--tier-UNKNOWN{opacity:0.75}
 .lsCompass__strainCard--verified{border-color:#3a5a3a;background:linear-gradient(135deg,#131f17,#131f22)}
 .lsCompass__batchLine{font-size:10.5px;color:#8aa37a;font-family:Georgia,serif;letter-spacing:0.02em;padding:4px 0;border-top:1px dashed rgba(138,163,122,0.2);border-bottom:1px dashed rgba(138,163,122,0.2);margin:2px 0}
 .lsCompass__strainMeta{font-size:9px;letter-spacing:0.22em;color:#8aa37a;font-family:Georgia,serif}
