@@ -10323,7 +10323,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda16"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
@@ -12076,6 +12076,13 @@ function forceRenderFingerprint(elId, blend){
   // ---- The three modes ----------------------------------------------------
   function findReplicates(seed, catalog, limit){
     var seenNames = new Set([String(seed.name||'').toUpperCase()]);
+    // If the state-engine is loaded AND we can build a seed vector from a
+    // verified catalog entry matching the seed name, use state-vector distance.
+    var engine = window.LS_STATE_ENGINE;
+    var seedEntry = engine ? catalog.find(function(c){ return c.verified && String(c.name||'').toUpperCase() === String(seed.name||'').toUpperCase(); }) : null;
+    var seedVec = seedEntry ? engine.catalogToVector(seedEntry) : null;
+    var seedCoverage = seedVec ? engine.allCoverage(seedVec) : null;
+
     var scored = catalog.filter(function(c){
       var k = String(c.name||'').toUpperCase();
       if (seenNames.has(k)) return false;
@@ -12083,9 +12090,24 @@ function forceRenderFingerprint(elId, blend){
       return true;
     }).map(function(c){
       var base = overlapScore(seed, c);
-      // VERIFIED tier gets a modest scoring boost — lab-backed data earns a tie-break
       var vboost = c.verified ? 0.05 : 0;
-      return { c: c, score: base + vboost, why: deltaReason(seed, c) };
+      // State-vector bonus: candidate close to seed in state-space adds up to 0.20
+      var stateBonus = 0;
+      var stateWhy = '';
+      if (seedVec && engine){
+        try {
+          var cvec = engine.catalogToVector(c);
+          var dist = engine.distance(seedVec, cvec);
+          stateBonus = Math.max(0, 0.20 * (1 - dist));  // dist 0 -> +0.20, dist 1 -> 0
+          // Add "nearest state" line to the why
+          var seedNear = engine.closestState(seedVec);
+          var candNear = engine.closestState(cvec);
+          if (seedNear && candNear && seedNear.state === candNear.state){
+            stateWhy = ' · both land near ' + candNear.state;
+          }
+        } catch(e){}
+      }
+      return { c: c, score: base + vboost + stateBonus, why: deltaReason(seed, c) + stateWhy };
     });
     scored.sort(function(a,b){ return b.score - a.score; });
     return scored.slice(0, limit||3);
