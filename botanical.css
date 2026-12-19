@@ -205,20 +205,5 @@ html body #pageShowcase .uda-header img.uda-icon{width:auto!important;height:aut
  html body .temporalCard img{height:auto;aspect-ratio:3/2;max-height:260px;object-fit:cover}
 }
 
-/* UDA11 — HOME: stop clipping the "LIFTED STATES" title at top of viewport.
-   Combined fix on desktop (≥700px):
-   1. Cap title font-size at 42px (was 60px). Oversized clamp was blowing
-      the title past its row budget and clipping the ascenders.
-   2. Add 36px top padding on the page so the title has real headroom
-      above it, even if the pages container scrolls.
-   3. Align hero items to flex-start and the page grid to start, so auto
-      rows keep their natural height and nothing centers the title in a
-      cramped row. */
-@media(min-width:700px){
- html body #pageHome:not([hidden]){align-content:start!important;padding-top:36px!important;}
- html body #pageHome .lshero{align-items:flex-start!important;}
- html body #pageHome .lshero h2.botanical-title{font-size:clamp(22px,2.6vw,42px)!important;line-height:1.1!important;padding-top:4px!important;}
- html body #pageHome .lshero:before{font-size:clamp(22px,2.6vw,42px)!important;line-height:1.1!important;padding-top:4px!important;}
-}
 
 
