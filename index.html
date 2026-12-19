@@ -142,6 +142,115 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
  .rsShelf{grid-template-columns:1fr 1fr}
 }
 
+/* ===== INSTRUMENT ICONS (engraved style) ===== */
+.heroInstHead{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+.heroInstIcon{width:64px;height:64px;flex:0 0 auto;border:0.5px solid currentColor;border-radius:50%;padding:8px;background:rgba(217,183,93,0.04);display:flex;align-items:center;justify-content:center;opacity:0.9}
+.heroInstIcon svg{width:100%;height:100%;display:block}
+.heroInst--navigate .heroInstIcon{border-color:rgba(217,183,93,0.4);background:radial-gradient(circle at center,rgba(217,183,93,0.08),transparent 70%)}
+.heroInst--compass .heroInstIcon{border-color:rgba(146,157,112,0.4);background:radial-gradient(circle at center,rgba(146,157,112,0.1),transparent 70%)}
+.heroInst--lenses .heroInstIcon{border-color:rgba(184,70,70,0.4);background:radial-gradient(circle at center,rgba(184,70,70,0.08),transparent 70%)}
+.heroInst--navigate .heroInstIcon svg use,
+.heroInst--compass .heroInstIcon svg use,
+.heroInst--lenses .heroInstIcon svg use{filter:drop-shadow(0 0 4px rgba(217,183,93,0.15))}
+.coreInstIco{width:52px;height:52px;flex:0 0 auto;border:0.5px solid rgba(217,183,93,0.3);border-radius:50%;padding:6px;background:rgba(21,26,18,0.6);margin-bottom:6px;display:flex;align-items:center;justify-content:center}
+.coreInstIco svg{width:100%;height:100%;display:block}
+.coreInst{align-items:center;text-align:center}
+.coreInst strong{text-align:center}
+.coreInst em{text-align:center}
+
+/* ===== BUDTENDER SHOWCASE ===== */
+.budShowcase{display:grid;grid-template-columns:420px 1fr;gap:34px;margin-top:22px;align-items:center}
+.budShowcaseCard{position:relative}
+.budShowcaseCard::before{content:"";position:absolute;inset:-20px;background:radial-gradient(ellipse at center,rgba(217,183,93,0.08),transparent 70%);border-radius:50%;z-index:0}
+.budShowcaseCardInner{position:relative;z-index:1;background:linear-gradient(145deg,#f3ead0,#e8d9a8);color:#2a2a1f;border-radius:14px;padding:18px 20px;box-shadow:0 20px 40px rgba(0,0,0,0.4),0 0 0 0.5px rgba(217,183,93,0.4);transform:rotate(-1deg);font-family:Georgia,serif}
+.bsCardHeader{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:0.5px solid rgba(42,42,31,0.3)}
+.bsCardBrandMark{flex:0 0 auto}
+.bsCardBrand{font-size:13px;letter-spacing:0.28em;color:#4a3d1e;font-weight:600}
+.bsCardBrandSub{font-size:8px;letter-spacing:0.3em;color:#7a6d4e;margin-top:2px}
+.bsCardHero{text-align:center;padding:16px 0 14px}
+.bsCardKicker{font-size:9px;letter-spacing:0.28em;color:#7a6d4e;font-style:italic;margin-bottom:6px}
+.bsCardName{font-size:26px;letter-spacing:0.1em;color:#2a2a1f;font-weight:700;margin-bottom:4px}
+.bsCardSub{font-size:11px;letter-spacing:0.08em;color:#5a4d2e;font-style:italic;margin-bottom:10px}
+.bsCardLean{margin-top:6px}
+.bsLeanTag{display:inline-block;padding:3px 10px;font-size:9px;letter-spacing:0.22em;border-radius:999px;border:0.5px solid}
+.bsLean--sat{background:rgba(217,183,93,0.25);border-color:#c89a4b;color:#4a3d1e}
+.bsCardCols{display:grid;grid-template-columns:1fr auto;gap:14px;padding:12px 0;border-top:0.5px solid rgba(42,42,31,0.2);border-bottom:0.5px solid rgba(42,42,31,0.2)}
+.bsRow{display:flex;gap:10px;margin-bottom:8px;align-items:baseline}
+.bsRowLab{font-size:8px;letter-spacing:0.28em;color:#7a6d4e;min-width:60px;padding-top:2px}
+.bsRowVal{font-size:11px;color:#2a2a1f;line-height:1.4}
+.bsCardQrCol{display:flex;flex-direction:column;align-items:center;gap:6px}
+.bsCardQr{width:80px;height:80px;background:#fff;padding:3px;border:0.5px solid rgba(42,42,31,0.3);border-radius:4px}
+.bsCardQr svg{width:100%;height:100%;display:block}
+.bsCardQrLab{font-size:7px;letter-spacing:0.28em;color:#7a6d4e;text-align:center}
+.bsCardFoot{margin-top:12px;font-size:8px;letter-spacing:0.04em;color:#7a6d4e;font-style:italic;text-align:center}
+.budShowcaseCopy{display:flex;flex-direction:column;gap:12px}
+.budCopyKicker{font-size:10px;letter-spacing:0.3em;color:var(--gold);font-family:Georgia,serif}
+.budShowcaseCopy h3{margin:0;font-weight:400;font-size:22px;letter-spacing:0.04em;color:var(--gold);font-family:Georgia,serif;line-height:1.3}
+.budShowcaseCopy p{margin:0;font-family:Georgia,serif;font-size:14px;color:#c5c2ae;line-height:1.6}
+.budCopyFeatures{margin-top:10px;display:flex;flex-direction:column;gap:12px}
+.budFeat{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;background:rgba(23,27,19,0.6);border:0.5px solid var(--line);border-radius:8px}
+.budFeat svg{width:36px;height:36px;flex:0 0 auto;opacity:0.9}
+.budFeat strong{display:block;font-family:Georgia,serif;font-size:13px;color:var(--gold);letter-spacing:0.04em;font-weight:400;margin-bottom:3px}
+.budFeat em{display:block;font-family:Georgia,serif;font-size:12px;color:#a7a894;font-style:italic;line-height:1.5}
+
+/* ===== SIGNATURE SHOWCASE ===== */
+.sigShowcase{display:grid;grid-template-columns:1fr 380px;gap:34px;margin-top:22px;align-items:center}
+.sigShowcaseCopy{display:flex;flex-direction:column;gap:12px}
+.sigCopyKicker{font-size:10px;letter-spacing:0.3em;color:#b18c9e;font-family:Georgia,serif}
+.sigShowcaseCopy h3{margin:0;font-weight:400;font-size:22px;letter-spacing:0.04em;color:#d6a6b8;font-family:Georgia,serif;line-height:1.3}
+.sigShowcaseCopy p{margin:0;font-family:Georgia,serif;font-size:14px;color:#c5c2ae;line-height:1.6}
+.sigShowcaseCopy em{color:#d6a6b8;font-style:italic}
+.sigChip{display:inline-block;padding:1px 8px;font-size:10px;letter-spacing:0.18em;color:#d6a6b8;border:0.5px solid rgba(214,166,184,0.5);border-radius:3px;font-family:Georgia,serif;margin:0 2px;vertical-align:1px}
+.sigPrinciple{margin-top:10px;padding:14px 16px;background:rgba(177,140,158,0.05);border:0.5px dashed rgba(214,166,184,0.3);border-radius:10px}
+.sigPrinKicker{font-size:9px;letter-spacing:0.3em;color:#d6a6b8;font-family:Georgia,serif;margin-bottom:10px;text-align:center}
+.sigPrinGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sigPrin{display:flex;flex-direction:column;gap:2px;text-align:center;padding:4px 0}
+.sigPrin strong{font-family:Georgia,serif;font-size:10px;letter-spacing:0.22em;color:#d9b75d;font-weight:400}
+.sigPrin em{font-family:Georgia,serif;font-size:10px;font-style:italic;color:#8a8f7e;line-height:1.3}
+
+.sigShowcaseCard{position:relative}
+.sigCardInner{padding:26px 24px;background:#171b13;border:0.5px solid rgba(214,166,184,0.4);border-radius:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;overflow:hidden}
+.sigCardInner::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#b18c9e,transparent)}
+.sigCardKicker{font-size:10px;letter-spacing:0.28em;color:#d6a6b8;font-family:Georgia,serif}
+.sigCardBadge{display:inline-block;padding:4px 12px;font-size:9px;letter-spacing:0.28em;color:#d6a6b8;background:rgba(214,166,184,0.1);border:0.5px solid rgba(214,166,184,0.4);border-radius:3px}
+.sigCardSigil{margin:6px 0 2px}
+.sigCardTitle{font-family:Georgia,serif;font-size:20px;color:#f3d9a0;font-style:italic;letter-spacing:0.04em;line-height:1.3}
+.sigCardBody{font-family:Georgia,serif;font-size:13px;color:#c2c6b7;font-style:italic;line-height:1.55;margin:0 4px}
+.sigCardStats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px;padding-top:14px;border-top:0.5px solid rgba(214,166,184,0.2);width:100%}
+.sigStat{display:flex;flex-direction:column;align-items:center;gap:2px}
+.sigStat strong{font-family:Georgia,serif;font-size:22px;color:#d9b75d;font-style:italic;font-weight:400}
+.sigStat em{font-family:Georgia,serif;font-size:9px;letter-spacing:0.18em;color:#8a8f7e;text-align:center;font-style:normal}
+
+/* ===== TERPENE KEYBOARD PREVIEW ===== */
+.kbdShowcase{margin-top:18px}
+.kbdArchetypes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kbdArch{padding:16px 14px;background:#171b13;border-left:3px solid currentColor;border-radius:4px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden}
+.kbdArch::before{content:"";position:absolute;top:0;right:0;bottom:0;width:60%;background:linear-gradient(90deg,transparent,currentColor);opacity:0.04;pointer-events:none}
+.kbdArchDot{width:14px;height:14px;background:currentColor;border-radius:50%;box-shadow:0 0 8px currentColor;margin-bottom:4px}
+.kbdArch strong{font-family:Georgia,serif;font-size:12px;letter-spacing:0.28em;color:currentColor;font-weight:400}
+.kbdArch em{font-family:Georgia,serif;font-size:12px;font-style:italic;color:#c5c2ae;line-height:1.4}
+.kbdArch small{font-family:Georgia,serif;font-size:10px;color:#8a8f7e;letter-spacing:0.04em;margin-top:4px}
+.kbdArch--purple{color:#a885c9}
+.kbdArch--yellow{color:#e8c547}
+.kbdArch--red{color:#c25959}
+.kbdArch--blue{color:#78a7c7}
+.kbdArch--green{color:#8ab060}
+.kbdArch--orange{color:#d89555}
+.kbdLegend{text-align:center;margin-top:16px;font-family:Georgia,serif;font-size:13px;color:#8a8f7e;letter-spacing:0.04em}
+.kbdLegend em{font-style:italic;color:#a7a894}
+
+@media (max-width:900px){
+ .budShowcase,.sigShowcase{grid-template-columns:1fr;gap:22px}
+ .sigShowcaseCard{order:-1}
+ .kbdArchetypes{grid-template-columns:repeat(2,1fr)}
+ .sigPrinGrid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:540px){
+ .kbdArchetypes{grid-template-columns:1fr}
+ .budShowcaseCard{max-width:100%}
+ .budShowcaseCardInner{transform:rotate(0)}
+}
+
 /* Hero constellation preview */
 .heroConstellation{margin:28px auto 0;max-width:720px;padding:14px;background:radial-gradient(ellipse at center,rgba(21,26,18,0.6) 0%,rgba(9,12,9,0.95) 100%);border:0.5px solid rgba(217,183,93,0.18);border-radius:14px}
 .heroConstellation svg{width:100%;height:auto;display:block}
@@ -262,24 +371,232 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 </header>
 
 <main>
+<!-- SVG icon defs used throughout -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Hatching pattern for engraved fill -->
+    <pattern id="ic-hatch-gold" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#d9b75d" stroke-width="0.5" opacity="0.4"/></pattern>
+    <pattern id="ic-hatch-sage" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#929d70" stroke-width="0.5" opacity="0.4"/></pattern>
+    <pattern id="ic-hatch-berry" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#b18c9e" stroke-width="0.5" opacity="0.4"/></pattern>
+    <pattern id="ic-hatch-mint" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#85a19c" stroke-width="0.5" opacity="0.4"/></pattern>
+    <pattern id="ic-hatch-rust" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#c87b58" stroke-width="0.5" opacity="0.4"/></pattern>
+
+    <!-- NAVIGATE: compass rose w/ 5-point star -->
+    <symbol id="ic-navigate" viewBox="0 0 96 96">
+      <g fill="none" stroke="#d9b75d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="48" cy="48" r="34" fill="url(#ic-hatch-gold)" fill-opacity="0.15"/>
+        <circle cx="48" cy="48" r="34"/>
+        <circle cx="48" cy="48" r="26" opacity="0.4"/>
+        <!-- 4 cardinal points as diamonds -->
+        <path d="M48 14 L54 48 L48 82 L42 48 Z" fill="#d9b75d" fill-opacity="0.2"/>
+        <path d="M14 48 L48 54 L82 48 L48 42 Z" fill="#d9b75d" fill-opacity="0.1"/>
+        <!-- intercardinal tick marks -->
+        <line x1="24" y1="24" x2="30" y2="30" opacity="0.6"/>
+        <line x1="72" y1="24" x2="66" y2="30" opacity="0.6"/>
+        <line x1="24" y1="72" x2="30" y2="66" opacity="0.6"/>
+        <line x1="72" y1="72" x2="66" y2="66" opacity="0.6"/>
+        <!-- N label marker -->
+        <circle cx="48" cy="48" r="3" fill="#d9b75d"/>
+        <text x="48" y="12" font-family="Georgia" font-size="7" fill="#d9b75d" text-anchor="middle" font-style="italic">N</text>
+      </g>
+    </symbol>
+
+    <!-- COMPASS: dial w/ needle -->
+    <symbol id="ic-compass" viewBox="0 0 96 96">
+      <g fill="none" stroke="#929d70" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="48" cy="48" r="36" fill="url(#ic-hatch-sage)" fill-opacity="0.18"/>
+        <circle cx="48" cy="48" r="36"/>
+        <circle cx="48" cy="48" r="29" opacity="0.5" stroke-dasharray="1,3"/>
+        <!-- needle -->
+        <path d="M30 60 L48 32 L66 60 Z" fill="#929d70" fill-opacity="0.35"/>
+        <path d="M30 60 L48 32 L66 60"/>
+        <line x1="48" y1="32" x2="48" y2="60" opacity="0.4"/>
+        <!-- ticks around dial -->
+        <g opacity="0.7">
+          <line x1="48" y1="12" x2="48" y2="17"/>
+          <line x1="84" y1="48" x2="79" y2="48"/>
+          <line x1="48" y1="84" x2="48" y2="79"/>
+          <line x1="12" y1="48" x2="17" y2="48"/>
+        </g>
+        <circle cx="48" cy="48" r="2.5" fill="#929d70"/>
+      </g>
+    </symbol>
+
+    <!-- LENSES: magnifying glass w/ cross + hatch -->
+    <symbol id="ic-lenses" viewBox="0 0 96 96">
+      <g fill="none" stroke="#b84646" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="38" cy="38" r="26" fill="url(#ic-hatch-berry)" fill-opacity="0.18"/>
+        <circle cx="38" cy="38" r="26"/>
+        <circle cx="38" cy="38" r="19" opacity="0.4"/>
+        <line x1="38" y1="20" x2="38" y2="56" opacity="0.5"/>
+        <line x1="20" y1="38" x2="56" y2="38" opacity="0.5"/>
+        <!-- handle -->
+        <line x1="58" y1="58" x2="82" y2="82" stroke-width="3.5"/>
+        <line x1="54" y1="62" x2="78" y2="86" opacity="0.4"/>
+        <circle cx="38" cy="38" r="3" fill="#b84646"/>
+      </g>
+    </symbol>
+
+    <!-- BUDTENDER: card w/ QR mark -->
+    <symbol id="ic-budtender" viewBox="0 0 96 96">
+      <g fill="none" stroke="#d9b75d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="12" y="20" width="72" height="56" rx="5" fill="url(#ic-hatch-gold)" fill-opacity="0.15"/>
+        <rect x="12" y="20" width="72" height="56" rx="5"/>
+        <!-- band -->
+        <rect x="12" y="20" width="72" height="12" rx="5" fill="#d9b75d" fill-opacity="0.2"/>
+        <line x1="20" y1="42" x2="48" y2="42" opacity="0.6"/>
+        <line x1="20" y1="48" x2="52" y2="48" opacity="0.4"/>
+        <line x1="20" y1="54" x2="45" y2="54" opacity="0.6"/>
+        <line x1="20" y1="60" x2="48" y2="60" opacity="0.4"/>
+        <!-- QR mock -->
+        <rect x="60" y="42" width="18" height="18"/>
+        <rect x="62" y="44" width="4" height="4" fill="#d9b75d"/>
+        <rect x="72" y="44" width="4" height="4" fill="#d9b75d"/>
+        <rect x="62" y="54" width="4" height="4" fill="#d9b75d"/>
+        <rect x="70" y="52" width="2" height="2" fill="#d9b75d"/>
+        <rect x="74" y="56" width="2" height="2" fill="#d9b75d"/>
+      </g>
+    </symbol>
+
+    <!-- STASH: apothecary jar w/ sprig -->
+    <symbol id="ic-stash" viewBox="0 0 96 96">
+      <g fill="none" stroke="#929d70" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <!-- lid -->
+        <rect x="26" y="14" width="44" height="6" rx="2" fill="#929d70" fill-opacity="0.3"/>
+        <rect x="30" y="20" width="36" height="6" rx="1" fill="#929d70" fill-opacity="0.2"/>
+        <!-- jar body -->
+        <path d="M22 28 Q22 28 22 34 L22 76 Q22 84 30 84 L66 84 Q74 84 74 76 L74 34 Q74 28 74 28 Z" fill="url(#ic-hatch-sage)" fill-opacity="0.2"/>
+        <path d="M22 28 Q22 28 22 34 L22 76 Q22 84 30 84 L66 84 Q74 84 74 76 L74 34 Q74 28 74 28 Z"/>
+        <!-- sprig/label hint -->
+        <path d="M34 54 Q40 44 48 46 Q56 48 56 60" opacity="0.6" stroke="#b5c48a"/>
+        <circle cx="38" cy="52" r="1.5" fill="#b5c48a" stroke="none"/>
+        <circle cx="46" cy="47" r="1.5" fill="#b5c48a" stroke="none"/>
+        <circle cx="52" cy="52" r="1.5" fill="#b5c48a" stroke="none"/>
+        <circle cx="55" cy="58" r="1.5" fill="#b5c48a" stroke="none"/>
+      </g>
+    </symbol>
+
+    <!-- PATTERNS: 5-anchor constellation -->
+    <symbol id="ic-patterns" viewBox="0 0 96 96">
+      <g fill="none" stroke="#d9b75d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <!-- pentagon connectors -->
+        <path d="M48 14 L84 42 L70 80 L26 80 L12 42 Z" opacity="0.4" stroke-dasharray="2,3"/>
+        <!-- anchor stars -->
+        <circle cx="48" cy="14" r="4" fill="#d9b75d" fill-opacity="0.6"/>
+        <circle cx="84" cy="42" r="4" fill="#aacfe6" fill-opacity="0.6"/>
+        <circle cx="70" cy="80" r="4" fill="#7e5cb3" fill-opacity="0.6"/>
+        <circle cx="26" cy="80" r="4" fill="#d6a480" fill-opacity="0.6"/>
+        <circle cx="12" cy="42" r="4" fill="#8ab060" fill-opacity="0.6"/>
+        <!-- center -->
+        <circle cx="48" cy="48" r="6" fill="url(#ic-hatch-gold)" fill-opacity="0.3"/>
+        <circle cx="48" cy="48" r="6"/>
+        <!-- lines from center -->
+        <line x1="48" y1="48" x2="48" y2="18" opacity="0.5"/>
+        <line x1="48" y1="48" x2="80" y2="42" opacity="0.5"/>
+        <line x1="48" y1="48" x2="68" y2="76" opacity="0.5"/>
+        <line x1="48" y1="48" x2="28" y2="76" opacity="0.5"/>
+        <line x1="48" y1="48" x2="16" y2="42" opacity="0.5"/>
+      </g>
+    </symbol>
+
+    <!-- EDIBLE: dropper bottle -->
+    <symbol id="ic-edible" viewBox="0 0 96 96">
+      <g fill="none" stroke="#c87b58" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <!-- cap -->
+        <rect x="36" y="12" width="24" height="10" rx="1" fill="#c87b58" fill-opacity="0.3"/>
+        <!-- dropper neck -->
+        <rect x="42" y="22" width="12" height="6"/>
+        <!-- body -->
+        <path d="M30 28 L66 28 L70 38 Q74 48 70 60 L68 76 Q66 84 58 84 L38 84 Q30 84 28 76 L26 60 Q22 48 26 38 Z" fill="url(#ic-hatch-rust)" fill-opacity="0.2"/>
+        <path d="M30 28 L66 28 L70 38 Q74 48 70 60 L68 76 Q66 84 58 84 L38 84 Q30 84 28 76 L26 60 Q22 48 26 38 Z"/>
+        <!-- fill level -->
+        <path d="M27 52 Q30 50 36 52 Q42 54 48 52 Q54 50 60 52 Q66 54 69 52" opacity="0.6" stroke="#c87b58"/>
+        <!-- drop -->
+        <path d="M48 60 Q46 65 48 68 Q50 65 48 60 Z" fill="#c87b58" fill-opacity="0.7"/>
+      </g>
+    </symbol>
+
+    <!-- ASK: speech bubble -->
+    <symbol id="ic-ask" viewBox="0 0 96 96">
+      <g fill="none" stroke="#85a19c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 24 Q12 16 20 16 L76 16 Q84 16 84 24 L84 56 Q84 64 76 64 L44 64 L28 78 L28 64 L20 64 Q12 64 12 56 Z" fill="url(#ic-hatch-mint)" fill-opacity="0.18"/>
+        <path d="M12 24 Q12 16 20 16 L76 16 Q84 16 84 24 L84 56 Q84 64 76 64 L44 64 L28 78 L28 64 L20 64 Q12 64 12 56 Z"/>
+        <circle cx="30" cy="40" r="3" fill="#85a19c"/>
+        <circle cx="48" cy="40" r="3" fill="#85a19c"/>
+        <circle cx="66" cy="40" r="3" fill="#85a19c"/>
+      </g>
+    </symbol>
+
+    <!-- JOURNAL: book w/ ribbon -->
+    <symbol id="ic-journal" viewBox="0 0 96 96">
+      <g fill="none" stroke="#d9b75d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="18" y="14" width="60" height="68" rx="3" fill="url(#ic-hatch-gold)" fill-opacity="0.15"/>
+        <rect x="18" y="14" width="60" height="68" rx="3"/>
+        <line x1="26" y1="14" x2="26" y2="82" opacity="0.5"/>
+        <line x1="32" y1="26" x2="70" y2="26" opacity="0.6"/>
+        <line x1="32" y1="34" x2="66" y2="34" opacity="0.5"/>
+        <line x1="32" y1="42" x2="70" y2="42" opacity="0.5"/>
+        <line x1="32" y1="50" x2="60" y2="50" opacity="0.5"/>
+        <line x1="32" y1="58" x2="68" y2="58" opacity="0.5"/>
+        <!-- ribbon -->
+        <path d="M60 14 L60 42 L64 38 L68 42 L68 14 Z" fill="#b84646" fill-opacity="0.6"/>
+      </g>
+    </symbol>
+
+    <!-- BLEND: 3 overlapping circles -->
+    <symbol id="ic-blend" viewBox="0 0 96 96">
+      <g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="38" cy="38" r="22" fill="#929d70" fill-opacity="0.3" stroke="#929d70"/>
+        <circle cx="58" cy="38" r="22" fill="#d9b75d" fill-opacity="0.3" stroke="#d9b75d"/>
+        <circle cx="48" cy="58" r="22" fill="#b18c9e" fill-opacity="0.3" stroke="#b18c9e"/>
+      </g>
+    </symbol>
+
+    <!-- SIGNATURE: fingerprint whorl -->
+    <symbol id="ic-signature" viewBox="0 0 96 96">
+      <g fill="none" stroke="#b18c9e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="48" cy="48" r="36" fill="url(#ic-hatch-berry)" fill-opacity="0.18"/>
+        <circle cx="48" cy="48" r="36"/>
+        <!-- concentric whorls -->
+        <path d="M48 24 Q68 30 68 48 Q68 68 48 70" opacity="0.7"/>
+        <path d="M48 30 Q62 36 62 48 Q62 62 48 64" opacity="0.6"/>
+        <path d="M48 36 Q56 40 56 48 Q56 56 48 58" opacity="0.5"/>
+        <circle cx="48" cy="48" r="4" fill="#b18c9e"/>
+        <!-- left side break -->
+        <path d="M32 44 L36 40" opacity="0.7"/>
+        <path d="M28 52 L34 50" opacity="0.7"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
 <section class="wrap" aria-labelledby="h-inst">
   <h2 id="h-inst">Three instruments, one engine</h2>
   <p class="kicker">Observation before classification. Experience before expectation.</p>
   <div class="heroInstruments">
     <div class="card heroInst heroInst--navigate">
-      <div class="heroInstKicker">NAVIGATE</div>
+      <div class="heroInstHead">
+        <div class="heroInstIcon"><svg viewBox="0 0 96 96"><use href="#ic-navigate"/></svg></div>
+        <div class="heroInstKicker">NAVIGATE</div>
+      </div>
       <h3>You are here. Where do you want to go?</h3>
       <p>Pick a destination state. The engine reads your stash and finds the best single strain or blend to reach it, with guardrails for fog, edge, sleep or heavy body.</p>
       <div class="heroInstTags"><span>CREATIVE</span><span>SOCIAL</span><span>CALM</span><span>BODY</span><span>SLEEP</span></div>
     </div>
     <div class="card heroInst heroInst--compass">
-      <div class="heroInstKicker">COMPASS</div>
+      <div class="heroInstHead">
+        <div class="heroInstIcon"><svg viewBox="0 0 96 96"><use href="#ic-compass"/></svg></div>
+        <div class="heroInstKicker">COMPASS</div>
+      </div>
       <h3>Where you are. Where you can go.</h3>
       <p>Pick a strain you love and find more like it. See strains adjacent to your go-to pattern. Find quadrants you haven't visited. Design a terpene accord and search the catalog for the closest match.</p>
       <div class="heroInstTags"><span>REPLICATE</span><span>ADJACENT</span><span>HORIZON</span><span>ACCORD</span></div>
     </div>
     <div class="card heroInst heroInst--lenses">
-      <div class="heroInstKicker">LENSES</div>
+      <div class="heroInstHead">
+        <div class="heroInstIcon"><svg viewBox="0 0 96 96"><use href="#ic-lenses"/></svg></div>
+        <div class="heroInstKicker">LENSES</div>
+      </div>
       <h3>Score your stash against a doctrine.</h3>
       <p>Frozen rubrics with gates and auto-cull flags. Pick a lens and your stash + catalog are scored KEEPER or CULLED with reasons. This is the only tool that says NO.</p>
       <div class="heroInstTags"><span>IRON BLOOM</span><span>HOLD FAST</span></div>
@@ -288,13 +605,152 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
   <div class="coreInstruments">
     <div class="coreInstKicker">PLUS THE FUNDAMENTALS</div>
     <div class="coreInstGrid">
-      <div class="coreInst"><strong>TRACK</strong><em>Log a session — voice, photo or notes.</em></div>
-      <div class="coreInst"><strong>STASH</strong><em>Your specimen library with photos and tags.</em></div>
-      <div class="coreInst"><strong>PATTERNS</strong><em>Constellation · sleep triangle · coverage score.</em></div>
-      <div class="coreInst"><strong>BLEND</strong><em>Explore pairings from your recorded stash.</em></div>
-      <div class="coreInst"><strong>EDIBLE</strong><em>Formula scoring + onset/peak/comedown timer.</em></div>
-      <div class="coreInst"><strong>BUDTENDER</strong><em>Share card with QR — match at the shop.</em></div>
+      <div class="coreInst"><div class="coreInstIco"><svg viewBox="0 0 96 96"><image href="assets/track_icon-alpha02.png" x="0" y="0" width="96" height="96"/></svg></div><strong>TRACK</strong><em>Log a session — voice, photo or notes.</em></div>
+      <div class="coreInst"><div class="coreInstIco"><svg viewBox="0 0 96 96"><use href="#ic-stash"/></svg></div><strong>STASH</strong><em>Your specimen library with photos and tags.</em></div>
+      <div class="coreInst"><div class="coreInstIco"><svg viewBox="0 0 96 96"><use href="#ic-patterns"/></svg></div><strong>PATTERNS</strong><em>Constellation · sleep triangle · coverage.</em></div>
+      <div class="coreInst"><div class="coreInstIco"><svg viewBox="0 0 96 96"><use href="#ic-blend"/></svg></div><strong>BLEND</strong><em>Explore pairings from your recorded stash.</em></div>
+      <div class="coreInst"><div class="coreInstIco"><svg viewBox="0 0 96 96"><use href="#ic-edible"/></svg></div><strong>EDIBLE</strong><em>Formula scoring + onset/peak timer.</em></div>
+      <div class="coreInst"><div class="coreInstIco"><svg viewBox="0 0 96 96"><use href="#ic-ask"/></svg></div><strong>ASK</strong><em>Query your own data in plain language.</em></div>
     </div>
+  </div>
+</section>
+
+<!-- BUDTENDER SHOWCASE -->
+<section class="wrap" aria-labelledby="h-budtender">
+  <h2 id="h-budtender">The card you hand your budtender</h2>
+  <p class="kicker">Walk into any shop with the signature of a strain that worked for you. Match it to what's on their shelf.</p>
+  <div class="budShowcase">
+    <div class="budShowcaseCard">
+      <div class="budShowcaseCardInner">
+        <div class="bsCardHeader">
+          <div class="bsCardBrandMark">
+            <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10" fill="none" stroke="#d9b75d" stroke-width="1.2"/><circle cx="12" cy="12" r="5" fill="#d9b75d" opacity="0.7"/></svg>
+          </div>
+          <div class="bsCardBrandTxt">
+            <div class="bsCardBrand">LIFTED STATES</div>
+            <div class="bsCardBrandSub">PERSONAL SIGNATURE · BUDTENDER MATCH</div>
+          </div>
+        </div>
+        <div class="bsCardHero">
+          <div class="bsCardKicker">— A STRAIN THAT WORKED FOR THEM —</div>
+          <div class="bsCardName">LEMON TREE</div>
+          <div class="bsCardSub">9 logged sessions · lab-verified batch</div>
+          <div class="bsCardLean"><span class="bsLeanTag bsLean--sat">Sativa-leaning hybrid</span></div>
+        </div>
+        <div class="bsCardCols">
+          <div class="bsCardCol">
+            <div class="bsRow"><div class="bsRowLab">AROMATIC</div><div class="bsRowVal">LEMON · PINE · PEPPER · diesel undertone</div></div>
+            <div class="bsRow"><div class="bsRowLab">MOOD</div><div class="bsRowVal">bright · chatty · focused · body-neutral</div></div>
+            <div class="bsRow"><div class="bsRowLab">TIME</div><div class="bsRowVal">midday · social hours · creative work</div></div>
+          </div>
+          <div class="bsCardQrCol">
+            <div class="bsCardQr" aria-hidden="true">
+              <svg viewBox="0 0 80 80">
+                <rect width="80" height="80" fill="#fff"/>
+                <!-- schematic QR -->
+                <g fill="#151a12">
+                  <rect x="4" y="4" width="18" height="18"/><rect x="8" y="8" width="10" height="10" fill="#fff"/><rect x="10" y="10" width="6" height="6"/>
+                  <rect x="58" y="4" width="18" height="18"/><rect x="62" y="8" width="10" height="10" fill="#fff"/><rect x="64" y="10" width="6" height="6"/>
+                  <rect x="4" y="58" width="18" height="18"/><rect x="8" y="62" width="10" height="10" fill="#fff"/><rect x="10" y="64" width="6" height="6"/>
+                  <!-- scatter -->
+                  <rect x="28" y="6" width="3" height="3"/><rect x="34" y="8" width="3" height="3"/><rect x="40" y="6" width="3" height="3"/><rect x="46" y="10" width="3" height="3"/>
+                  <rect x="28" y="14" width="3" height="3"/><rect x="40" y="14" width="3" height="3"/><rect x="50" y="14" width="3" height="3"/>
+                  <rect x="26" y="22" width="3" height="3"/><rect x="36" y="22" width="3" height="3"/><rect x="42" y="22" width="3" height="3"/><rect x="52" y="22" width="3" height="3"/>
+                  <rect x="30" y="30" width="3" height="3"/><rect x="38" y="30" width="3" height="3"/><rect x="48" y="30" width="3" height="3"/><rect x="58" y="30" width="3" height="3"/><rect x="68" y="30" width="3" height="3"/>
+                  <rect x="26" y="38" width="3" height="3"/><rect x="34" y="38" width="3" height="3"/><rect x="44" y="38" width="3" height="3"/><rect x="54" y="38" width="3" height="3"/>
+                  <rect x="30" y="46" width="3" height="3"/><rect x="40" y="46" width="3" height="3"/><rect x="50" y="46" width="3" height="3"/><rect x="60" y="46" width="3" height="3"/><rect x="68" y="46" width="3" height="3"/>
+                  <rect x="26" y="54" width="3" height="3"/><rect x="34" y="54" width="3" height="3"/><rect x="42" y="54" width="3" height="3"/><rect x="54" y="54" width="3" height="3"/><rect x="64" y="54" width="3" height="3"/>
+                  <rect x="30" y="62" width="3" height="3"/><rect x="40" y="62" width="3" height="3"/><rect x="48" y="62" width="3" height="3"/><rect x="60" y="62" width="3" height="3"/><rect x="70" y="62" width="3" height="3"/>
+                  <rect x="26" y="70" width="3" height="3"/><rect x="38" y="70" width="3" height="3"/><rect x="48" y="70" width="3" height="3"/><rect x="58" y="70" width="3" height="3"/><rect x="68" y="70" width="3" height="3"/>
+                </g>
+              </svg>
+            </div>
+            <div class="bsCardQrLab">SCAN FOR FULL PROFILE</div>
+          </div>
+        </div>
+        <div class="bsCardFoot">liftedstates.com · perceived characteristics based on personal observation · not laboratory data · not medical guidance</div>
+      </div>
+    </div>
+    <div class="budShowcaseCopy">
+      <div class="budCopyKicker">BUDTENDER MODULE</div>
+      <h3>Not a review. A translation.</h3>
+      <p>Years ago, the pattern would've been locked in your head and gone the moment you walked into a new shop. The card captures the shape of a strain that worked — aromatic signature, mood lean, time-of-day — in language a budtender actually uses behind the counter.</p>
+      <p>You scan or show it. They pull three strains off their shelf they think overlap. You carry the pattern now, not the strain name.</p>
+      <div class="budCopyFeatures">
+        <div class="budFeat"><svg viewBox="0 0 24 24"><use href="#ic-signature"/></svg><div><strong>Based on your actual sessions</strong><em>only strains with 3+ sessions and a confirmed lean generate a card</em></div></div>
+        <div class="budFeat"><svg viewBox="0 0 24 24"><use href="#ic-budtender"/></svg><div><strong>QR → full profile at liftedstates.com/match</strong><em>budtender can read the terpene breakdown and state vector in-shop</em></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNATURE SHOWCASE -->
+<section class="wrap" aria-labelledby="h-signature">
+  <h2 id="h-signature">When your bush names itself</h2>
+  <p class="kicker">Some strains aren't in any catalog. Fifteen sessions in, your journal becomes the only record.</p>
+  <div class="sigShowcase">
+    <div class="sigShowcaseCopy">
+      <div class="sigCopyKicker">UNDOCUMENTED SIGNATURE</div>
+      <h3>Not a fallback. A conscious choice.</h3>
+      <p>The system never makes you guess at a strain name. Tag the sample <span class="sigChip">UNKNOWN</span> at stash. Keep logging. The engine builds its signature from <em>your</em> observations — aromatic, mood, time-of-day, body — not from a label it can't verify.</p>
+      <p>At 15 sessions, FIND stops offering catalog matches that don't actually fit. Your bush names itself. The signature is defensible because <em>you built it</em>.</p>
+      <div class="sigPrinciple">
+        <div class="sigPrinKicker">THE EVIDENCE DOCTRINE</div>
+        <div class="sigPrinGrid">
+          <div class="sigPrin"><strong>MEASURED</strong><em>lab-verified COA batch</em></div>
+          <div class="sigPrin"><strong>REPORTED</strong><em>breeder or strain-sheet</em></div>
+          <div class="sigPrin"><strong>ESTIMATED</strong><em>ranked by lineage</em></div>
+          <div class="sigPrin"><strong>UNKNOWN</strong><em>never zeroed · masked</em></div>
+        </div>
+      </div>
+    </div>
+    <div class="sigShowcaseCard">
+      <div class="sigCardInner">
+        <div class="sigCardKicker">FIND · UNDOCUMENTED SIGNATURE</div>
+        <div class="sigCardBadge">NO CATALOG MATCH</div>
+        <div class="sigCardSigil">
+          <svg viewBox="0 0 120 120" width="120" height="120">
+            <defs><radialGradient id="sg-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#b18c9e" stop-opacity="0.4"/><stop offset="100%" stop-color="#b18c9e" stop-opacity="0"/></radialGradient></defs>
+            <circle cx="60" cy="60" r="58" fill="url(#sg-glow)"/>
+            <g fill="none" stroke="#b18c9e" stroke-width="1.2" stroke-linecap="round">
+              <circle cx="60" cy="60" r="45" opacity="0.5"/>
+              <circle cx="60" cy="60" r="36" opacity="0.4"/>
+              <path d="M60 28 Q82 34 85 60 Q88 86 60 92" opacity="0.8"/>
+              <path d="M60 34 Q76 40 78 60 Q80 80 60 86" opacity="0.7"/>
+              <path d="M60 40 Q70 46 70 60 Q70 74 60 80" opacity="0.6"/>
+              <circle cx="60" cy="60" r="5" fill="#b18c9e" fill-opacity="0.8"/>
+              <path d="M32 50 L38 48" opacity="0.5"/>
+              <path d="M28 62 L36 60" opacity="0.5"/>
+              <path d="M30 72 L38 70" opacity="0.5"/>
+            </g>
+          </svg>
+        </div>
+        <div class="sigCardTitle">This signature is uniquely yours.</div>
+        <div class="sigCardBody">No published lineage. No breeder sheet. Your sessions are the only record that exists. Keep logging — the signature becomes more defensible every time.</div>
+        <div class="sigCardStats">
+          <div class="sigStat"><strong>17</strong><em>sessions logged</em></div>
+          <div class="sigStat"><strong>4</strong><em>consistent aromatic notes</em></div>
+          <div class="sigStat"><strong>89%</strong><em>mood-lean confidence</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TERPENE KEYBOARD PREVIEW -->
+<section class="wrap" aria-labelledby="h-keyboard">
+  <h2 id="h-keyboard">The terpene keyboard</h2>
+  <p class="kicker">Seven keys · six color archetypes · one chemistry-based way to see the field.</p>
+  <div class="kbdShowcase">
+    <div class="kbdArchetypes">
+      <div class="kbdArch kbdArch--purple"><div class="kbdArchDot"></div><strong>PURPLE</strong><em>heavy · myrcene-led · couch-pull</em><small>GDP · Purple Punch · Granddaddy</small></div>
+      <div class="kbdArch kbdArch--yellow"><div class="kbdArchDot"></div><strong>YELLOW</strong><em>bright · limonene-led · uplift</em><small>Lemon Tree · Sour Diesel · Jack</small></div>
+      <div class="kbdArch kbdArch--red"><div class="kbdArchDot"></div><strong>RED</strong><em>spicy · caryophyllene-led · body</em><small>Original Glue · Chem · Bubba</small></div>
+      <div class="kbdArch kbdArch--blue"><div class="kbdArchDot"></div><strong>BLUE</strong><em>cool · linalool-led · calm</em><small>Granddaddy Purple · LA Confidential</small></div>
+      <div class="kbdArch kbdArch--green"><div class="kbdArchDot"></div><strong>GREEN</strong><em>sharp · pinene-led · focused</em><small>Jack Herer · Blue Dream · Dutch</small></div>
+      <div class="kbdArch kbdArch--orange"><div class="kbdArchDot"></div><strong>ORANGE</strong><em>wild · terpinolene-led · head</em><small>Durban · Tangie · Ghost Train</small></div>
+    </div>
+    <div class="kbdLegend"><em>Every strain gets classified by its dominant archetype and a secondary, then checked against your stash and your sessions. You start to see your own patterns in color.</em></div>
   </div>
 </section>
 
