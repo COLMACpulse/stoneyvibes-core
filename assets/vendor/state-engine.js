@@ -226,9 +226,36 @@
     return normalize(raw2).vector;
   }
 
+  // ---- Kief Extension V1 (strain-separated kief as precision modifier) -----
+  // X_total = alpha * X_flower + beta * (M_k * X_kief)
+  // M_k = 3 (locked), beta in [0.03, 0.10] recommended
+  // alpha + beta = 1 (normalization so output stays in same space)
+  function applyKief(flowerVec, kiefVec, beta){
+    beta = Math.max(0, Math.min(0.10, Number(beta) || 0));
+    if (!kiefVec || !flowerVec || beta === 0) return flowerVec.slice();
+    var M_k = 3;
+    var alpha = 1 - beta;
+    var out = [];
+    for (var i = 0; i < flowerVec.length; i++){
+      var v = alpha * flowerVec[i] + beta * (M_k * kiefVec[i]);
+      out.push(Math.max(0, Math.min(1, v)));  // clamp to unit cube
+    }
+    return out;
+  }
+
+  // Booster class (from Kief Extension doctrine) -> suggested kief for a target state
+  var KIEF_BOOSTERS = {
+    SLEEP:    { primary:['myrcene','caryophyllene','linalool'] },
+    BODY:     { primary:['myrcene','caryophyllene','humulene'] },
+    CALM:     { primary:['linalool','caryophyllene','myrcene'] },
+    SOCIAL:   { primary:['limonene','pinene','caryophyllene'] },
+    CREATIVE: { primary:['terpinolene','limonene','pinene'] }
+  };
+
   window.LS_STATE_ENGINE = {
     TERP_ORDER: TERP_ORDER,
     STATES: STATES,
+    KIEF_BOOSTERS: KIEF_BOOSTERS,
     normalize: normalize,
     normalize1: normalize1,
     normalizeLinalool: normalizeLinalool,
@@ -244,6 +271,7 @@
     blend: blend,
     bestBlend: bestBlend,
     catalogToVector: catalogToVector,
-    terpsFromBatch: terpsFromBatch
+    terpsFromBatch: terpsFromBatch,
+    applyKief: applyKief
   };
 })();

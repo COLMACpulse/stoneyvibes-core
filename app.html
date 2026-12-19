@@ -5051,6 +5051,42 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
               <span class="stashStat">Status: ${stash.status === "CURRENT" ? "IN STASH NOW" : "SAMPLED / ARCHIVE"}</span>
             </div>
 
+            <details class="stashKiefFold topgap">
+              <summary><strong>KIEF EXTENSION</strong> <span class="muted" style="font-size:11px;">— strain-separated kief as precision modifier</span></summary>
+              <div class="stashKiefBody">
+                <p class="muted" style="margin-top:6px;font-size:12px;line-height:1.5;">Flower sets state. Kief micro-tunes it. Store strain-separated kief and pick a booster direction below — the engine will apply a 3× multiplier at 3–10% weight when the stash item is used in NAVIGATE or COMPASS. Mixed grinder kief is vector noise; log it but don't rely on it predictively.</p>
+                <div class="pessGrid">
+                  <label class="field">
+                    <span class="label">Kief on hand?</span>
+                    <select class="stashKiefOnHand input" data-stash-id="${escapeHtml(stash.id)}">
+                      <option value="none">None</option>
+                      <option value="separated" ${stash.kief && stash.kief.type==='separated' ? 'selected':''}>Strain-separated</option>
+                      <option value="mixed" ${stash.kief && stash.kief.type==='mixed' ? 'selected':''}>Mixed / communal</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="label">Booster class</span>
+                    <select class="stashKiefBooster input" data-stash-id="${escapeHtml(stash.id)}">
+                      <option value="">Same as flower</option>
+                      <option value="SLEEP" ${stash.kief && stash.kief.booster==='SLEEP' ? 'selected':''}>SLEEP — myrcene + car + lin</option>
+                      <option value="BODY" ${stash.kief && stash.kief.booster==='BODY' ? 'selected':''}>BODY — myrcene + car + humu</option>
+                      <option value="CALM" ${stash.kief && stash.kief.booster==='CALM' ? 'selected':''}>CALM — lin + car + myrcene</option>
+                      <option value="SOCIAL" ${stash.kief && stash.kief.booster==='SOCIAL' ? 'selected':''}>SOCIAL — lim + pin + car</option>
+                      <option value="CREATIVE" ${stash.kief && stash.kief.booster==='CREATIVE' ? 'selected':''}>CREATIVE — terp + lim + pin</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="label">Kief ratio β (0.03–0.10)</span>
+                    <input class="stashKiefBeta input" type="number" min="0" max="0.10" step="0.01" placeholder="0.05" value="${stash.kief && stash.kief.beta ? stash.kief.beta : ''}" data-stash-id="${escapeHtml(stash.id)}" />
+                  </label>
+                </div>
+                <div class="row topgap">
+                  <button class="btn btnTiny stashKiefSaveBtn" type="button" data-stash-id="${escapeHtml(stash.id)}">Save kief config</button>
+                  <span class="stashKiefStatus muted" style="font-size:11px;"></span>
+                </div>
+              </div>
+            </details>
+
             <div class="stashShareRow topgap">
               <button class="stashShareBtn" type="button" onclick='window.LS_REPORT&&LS_REPORT.openBudtenderFromStash(${JSON.stringify(stash.id)})'>SHARE WITH BUDTENDER &rarr;</button>
               <div class="stashShareHint">${linked.length >= 3
@@ -12502,6 +12538,85 @@ function forceRenderFingerprint(elId, blend){
 })();
 </script>
 
+<script id="ls-kief-script">
+/* LIFTED STATES — KIEF EXTENSION wire-up (UDA20)
+ * Save kief config per stash item + enrich vectorForStashItem with
+ * strain-separated kief booster vectors applied via LS_STATE_ENGINE.applyKief.
+ */
+(function LS_KIEF(){
+  'use strict';
+
+  function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
+  function saveStash(arr){ try { localStorage.setItem('sv_stash_v1', JSON.stringify(arr)); } catch(e){} }
+
+  // Build a kief vector from a booster class. Dominant=1.0, mid=0.7, slight=0.4.
+  function kiefVectorFromBooster(boosterName){
+    var engine = window.LS_STATE_ENGINE;
+    if (!engine || !engine.KIEF_BOOSTERS || !engine.KIEF_BOOSTERS[boosterName]) return null;
+    var raw = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
+    var primary = engine.KIEF_BOOSTERS[boosterName].primary;
+    var levels = [1.5, 1.0, 0.6];
+    primary.forEach(function(terp, i){
+      if (raw.hasOwnProperty(terp)) raw[terp] = levels[i] || 0.6;
+    });
+    return engine.normalize(raw).vector;
+  }
+
+  document.addEventListener('click', function(ev){
+    var btn = ev.target && ev.target.closest && ev.target.closest('.stashKiefSaveBtn');
+    if (!btn) return;
+    var stashId = btn.getAttribute('data-stash-id');
+    var onHandEl = document.querySelector('.stashKiefOnHand[data-stash-id="'+stashId+'"]');
+    var boosterEl = document.querySelector('.stashKiefBooster[data-stash-id="'+stashId+'"]');
+    var betaEl = document.querySelector('.stashKiefBeta[data-stash-id="'+stashId+'"]');
+    var statusEl = btn.parentNode.querySelector('.stashKiefStatus');
+
+    var stash = loadStash();
+    var item = stash.find(function(s){ return String(s.id) === String(stashId); });
+    if (!item){ if (statusEl) statusEl.textContent = 'Stash item not found'; return; }
+
+    var onHand = onHandEl ? onHandEl.value : 'none';
+    if (onHand === 'none'){
+      delete item.kief;
+    } else {
+      item.kief = {
+        type: onHand,
+        booster: boosterEl ? boosterEl.value : '',
+        beta: betaEl && betaEl.value ? Math.max(0, Math.min(0.10, Number(betaEl.value))) : 0.05,
+        savedAt: Date.now()
+      };
+    }
+    saveStash(stash);
+    if (statusEl){ statusEl.textContent = 'Saved'; setTimeout(function(){ statusEl.textContent=''; }, 1800); }
+  });
+
+  // Expose for NAVIGATE/CONSTELLATION/COMPASS to call
+  window.LS_KIEF = {
+    kiefVectorFromBooster: kiefVectorFromBooster,
+    // Apply kief adjustment to a flower vector, given a stash item config
+    enrichVector: function(flowerVec, stashItem){
+      if (!flowerVec || !stashItem || !stashItem.kief) return flowerVec;
+      if (stashItem.kief.type !== 'separated') return flowerVec;  // mixed = noise, no adjustment
+      if (!stashItem.kief.booster) return flowerVec;  // booster must be chosen
+      var kv = kiefVectorFromBooster(stashItem.kief.booster);
+      if (!kv || !window.LS_STATE_ENGINE) return flowerVec;
+      var beta = stashItem.kief.beta || 0.05;
+      return window.LS_STATE_ENGINE.applyKief(flowerVec, kv, beta);
+    }
+  };
+})();
+</script>
+
+<style id="ls-kief-styles">
+.stashKiefFold{padding:14px;background:linear-gradient(135deg,rgba(214,186,126,0.04),rgba(214,186,126,0.01));border:1px solid rgba(214,186,126,0.3);border-radius:8px;margin:14px 0}
+.stashKiefFold summary{cursor:pointer;color:#d6ba7e;font-family:ui-serif,Georgia,serif;font-size:12px;letter-spacing:0.02em;list-style:none}
+.stashKiefFold summary::-webkit-details-marker{display:none}
+.stashKiefFold summary::before{content:'▸ ';color:#d6ba7e;font-size:10px;margin-right:4px}
+.stashKiefFold[open] summary::before{content:'▾ '}
+.stashKiefFold summary strong{color:#f3d9a0;font-weight:400;letter-spacing:0.14em;font-size:11px}
+.stashKiefBody{padding-top:10px}
+</style>
+
 <script id="ls-tk-home-script">
 /* LIFTED STATES — TERPENE KEYBOARD reference card on HOME (UDA19) */
 (function LS_TK_HOME(){
@@ -12759,10 +12874,15 @@ function forceRenderFingerprint(elId, blend){
     var catalog = window.LS_STRAIN_CATALOG || [];
     var engine = window.LS_STATE_ENGINE;
     if (!engine) return null;
+    function applyKief(v){
+      if (!v) return v;
+      return (window.LS_KIEF && typeof window.LS_KIEF.enrichVector === 'function')
+        ? window.LS_KIEF.enrichVector(v, item) : v;
+    }
     // Verified batch?
     var n = String(item.name||'').toUpperCase();
     var match = catalog.find(function(c){ return c.verified && String(c.name||'').toUpperCase() === n; });
-    if (match) return { vector: engine.catalogToVector(match), source:'VERIFIED' };
+    if (match) return { vector: applyKief(engine.catalogToVector(match)), source: item.kief && item.kief.type==='separated' ? 'VERIFIED+KIEF' : 'VERIFIED' };
     // Observed terpenes
     var sums = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
     var counts = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
@@ -12777,7 +12897,7 @@ function forceRenderFingerprint(elId, blend){
     if (!any) return null;
     var raw = {};
     Object.keys(sums).forEach(function(k){ raw[k] = counts[k] ? sums[k]/counts[k] : 0; });
-    return { vector: engine.normalize(raw).vector, source:'OBSERVED' };
+    return { vector: applyKief(engine.normalize(raw).vector), source: item.kief && item.kief.type==='separated' ? 'OBSERVED+KIEF' : 'OBSERVED' };
   }
 
   function rankAgainstState(stashVecs, targetState, guardrails){
@@ -13078,11 +13198,16 @@ function forceRenderFingerprint(elId, blend){
   function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
 
   function terpVectorForStashItem(stashItem, linkedSessions, catalog){
+    function applyKief(v){
+      if (!v) return v;
+      return (window.LS_KIEF && typeof window.LS_KIEF.enrichVector === 'function')
+        ? window.LS_KIEF.enrichVector(v, stashItem) : v;
+    }
     // Priority 1: verified catalog entry matching name
     if (catalog && window.LS_STATE_ENGINE){
       var n = String(stashItem.name||'').toUpperCase();
       var match = catalog.find(function(c){ return c.verified && String(c.name||'').toUpperCase() === n; });
-      if (match) return { vector: window.LS_STATE_ENGINE.catalogToVector(match), source:'VERIFIED' };
+      if (match) return { vector: applyKief(window.LS_STATE_ENGINE.catalogToVector(match)), source: stashItem.kief && stashItem.kief.type==='separated' ? 'VERIFIED+KIEF' : 'VERIFIED' };
     }
     // Priority 2: user's own observed terpenes across linked sessions
     var sums = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
@@ -13103,7 +13228,7 @@ function forceRenderFingerprint(elId, blend){
     Object.keys(sums).forEach(function(k){
       raw[k] = counts[k] > 0 ? sums[k] / counts[k] : 0;
     });
-    return { vector: window.LS_STATE_ENGINE.normalize(raw).vector, source:'OBSERVED' };
+    return { vector: applyKief(window.LS_STATE_ENGINE.normalize(raw).vector), source: stashItem.kief && stashItem.kief.type==='separated' ? 'OBSERVED+KIEF' : 'OBSERVED' };
   }
 
   function layoutAnchors(cx, cy, radius){
