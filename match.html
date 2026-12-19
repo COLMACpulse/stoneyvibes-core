@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>LIFTED STATES · Match</title>
+<link rel="icon" type="image/webp" href="assets/lunar-ascension-cutout.webp">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0f10;color:#e8e3cf;font-family:ui-serif,Georgia,"Times New Roman",serif;-webkit-font-smoothing:antialiased;min-height:100%}
+body{max-width:520px;margin:0 auto;padding:18px 18px 40px}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 0 18px;border-bottom:1px solid #1e2521}
+.brand img{width:36px;height:36px;object-fit:contain}
+.brand__txt{font-size:11px;letter-spacing:0.28em;color:#c5a93a}
+.brand__sub{font-size:9px;letter-spacing:0.22em;color:#6a7566;margin-top:3px}
+.card{margin-top:18px;padding:22px 18px;background:#121714;border:1px solid #2a3028;border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,0.35)}
+.kicker{font-size:9px;letter-spacing:0.3em;color:#8aa37a;text-align:center;margin-bottom:6px;font-family:Georgia,serif}
+.name{font-size:28px;letter-spacing:0.04em;color:#f3d9a0;text-align:center;line-height:1.1;margin:4px 0 2px}
+.sub{font-size:11px;color:#7b8574;text-align:center;letter-spacing:0.14em;margin-bottom:14px}
+.leanRow{display:flex;justify-content:center;gap:6px;margin-bottom:18px}
+.lean{display:inline-block;padding:4px 10px;font-size:10px;letter-spacing:0.22em;font-family:Georgia,serif;color:#141811;background:#c5a93a;border-radius:3px}
+.lean.sativa{background:#e8c547}
+.lean.hybrid{background:#9cae6a;color:#0b0f10}
+.lean.indica{background:#7e5cb3;color:#eee}
+.lean.ghost{background:transparent;color:#6a7566;border:1px solid #2a3028}
+.sec{margin-top:16px}
+.sec__kicker{font-size:9px;letter-spacing:0.26em;color:#c5a93a;margin-bottom:8px;font-family:Georgia,serif}
+.meter{display:grid;grid-template-columns:90px 1fr 32px;gap:8px;align-items:center;margin-bottom:6px;font-size:11px}
+.meter__lab{color:#d2cdb8;letter-spacing:0.12em;text-transform:uppercase;font-family:Georgia,serif}
+.meter__bar{height:7px;background:#1b1f1b;border-radius:2px;overflow:hidden}
+.meter__fill{height:100%;background:#9cae6a}
+.meter__val{text-align:right;color:#8aa37a;font-size:10px;font-family:Georgia,serif}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{padding:4px 9px;background:#1b1f1b;border:1px solid #2a3028;border-radius:3px;font-size:10px;letter-spacing:0.14em;color:#d2cdb8;font-family:Georgia,serif;text-transform:uppercase}
+.timeBlock{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-top:8px}
+.timeCell{padding:8px 4px;background:#1b1f1b;border:1px solid #2a3028;border-radius:3px}
+.timeCell.dom{border-color:#c5a93a;background:#2a2a16}
+.timeCell__lab{font-size:9px;letter-spacing:0.22em;color:#8aa37a;font-family:Georgia,serif}
+.timeCell__val{font-size:14px;color:#f3d9a0;margin-top:2px;font-family:Georgia,serif}
+.timeCell.dom .timeCell__lab{color:#f3d9a0}
+.legend{margin-top:24px;padding:14px 14px 16px;background:#0f1310;border:1px solid #2a3028;border-radius:6px}
+.legend__kicker{font-size:9px;letter-spacing:0.26em;color:#c5a93a;margin-bottom:8px;font-family:Georgia,serif}
+.legend__body{font-size:11.5px;line-height:1.55;color:#b5b9a6;font-family:Georgia,serif}
+.legend__body p{margin:0 0 7px}
+.legend__body strong{color:#d2cdb8;font-weight:400;letter-spacing:0.04em}
+.footer{text-align:center;margin-top:22px;font-size:9px;letter-spacing:0.22em;color:#5a6450;font-family:Georgia,serif}
+.footer a{color:#8aa37a;text-decoration:none}
+.err{margin-top:30px;padding:22px;text-align:center;color:#8a8f7e;font-size:12px;font-style:italic;border:1px dashed #2a3028;border-radius:6px}
+@media print{
+  html,body{background:#fff;color:#111}
+  .brand{border-color:#ccc}
+  .card{background:#fff;border-color:#ccc;box-shadow:none}
+  .kicker,.sub,.footer,.legend__kicker{color:#555}
+  .name{color:#2a1a0a}
+  .sec__kicker{color:#7a5a1a}
+  .meter__lab,.meter__val,.legend__body,.tag,.timeCell__lab,.timeCell__val{color:#333}
+  .meter__bar{background:#eee}
+  .tag,.timeCell,.legend{background:#f6f4ec;border-color:#d5ccb0}
+  .timeCell.dom{background:#efe6c7;border-color:#b58d2a}
+}
+</style>
+</head>
+<body>
+<div class="brand">
+  <img src="assets/lunar-ascension-cutout.webp" alt="">
+  <div>
+    <div class="brand__txt">LIFTED STATES</div>
+    <div class="brand__sub">PERSONAL SIGNATURE · BUDTENDER MATCH</div>
+  </div>
+</div>
+
+<div id="mount"></div>
+
+<div class="footer">
+  LIFTED STATES · <a href="/">liftedstates.com</a><br>
+  <span style="font-style:italic;letter-spacing:0;color:#5a6450;text-transform:none">Perceived characteristics based on personal observation. Not laboratory data. Not medical guidance.</span>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  function b64uDecode(s){
+    try {
+      s = String(s).replace(/-/g,'+').replace(/_/g,'/');
+      while (s.length % 4) s += '=';
+      return decodeURIComponent(escape(atob(s)));
+    } catch(e){ return null; }
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function pct(n){ return Math.round(n*100)+'%'; }
+
+  var hash = (window.location.hash || '').replace(/^#/, '');
+  var mount = document.getElementById('mount');
+  if (!hash) {
+    mount.innerHTML = '<div class="err">No profile data in this link.<br>Ask the sharer to regenerate the QR from their LIFTED STATES app.</div>';
+    return;
+  }
+  var raw = b64uDecode(hash);
+  if (!raw) {
+    mount.innerHTML = '<div class="err">Could not decode this profile link.</div>';
+    return;
+  }
+  var data;
+  try { data = JSON.parse(raw); } catch(e){
+    mount.innerHTML = '<div class="err">Profile data is malformed.</div>';
+    return;
+  }
+
+  var name = data.n || 'UNNAMED SIGNATURE';
+  var lean = (data.l || '').toUpperCase();
+  var sessions = data.s || 0;
+  var date = data.d || '';
+  var moods = data.m || [];     // [[label, share], ...]
+  var smells = data.a || [];    // [label, ...]
+  var time = data.t || {};      // {dom:'PM', buckets:{AM:x,MIDDAY:y,PM:z,NIGHT:w}}
+
+  var leanClass = 'ghost';
+  var leanLabel = lean || 'UNKNOWN LEAN';
+  if (lean === 'INDICA') leanClass = 'indica';
+  else if (lean === 'SATIVA') leanClass = 'sativa';
+  else if (lean === 'HYBRID') leanClass = 'hybrid';
+
+  var moodsHtml = '';
+  if (moods.length){
+    var maxShare = moods[0][1] || 1;
+    moodsHtml = '<div class="sec"><div class="sec__kicker">MOOD SIGNATURE</div>' +
+      moods.slice(0,5).map(function(m){
+        return '<div class="meter">'+
+          '<span class="meter__lab">'+esc(m[0])+'</span>'+
+          '<div class="meter__bar"><div class="meter__fill" style="width:'+pct(m[1]/maxShare)+'"></div></div>'+
+          '<span class="meter__val">'+pct(m[1])+'</span>'+
+        '</div>';
+      }).join('') + '</div>';
+  }
+
+  var smellsHtml = '';
+  if (smells.length){
+    smellsHtml = '<div class="sec"><div class="sec__kicker">AROMATIC PROFILE · PERCEIVED</div>' +
+      '<div class="tags">' + smells.slice(0,8).map(function(s){ return '<span class="tag">'+esc(s)+'</span>'; }).join('') + '</div>' +
+      '</div>';
+  }
+
+  var timeHtml = '';
+  if (time.buckets){
+    var order = ['AM','MIDDAY','PM','NIGHT'];
+    timeHtml = '<div class="sec"><div class="sec__kicker">TIME SIGNATURE · '+esc(time.dom||'')+' DOMINANT</div>' +
+      '<div class="timeBlock">' +
+      order.map(function(k){
+        var dom = (k === time.dom) ? ' dom' : '';
+        var v = time.buckets[k] || 0;
+        return '<div class="timeCell'+dom+'"><div class="timeCell__lab">'+k+'</div><div class="timeCell__val">'+v+'</div></div>';
+      }).join('') +
+      '</div></div>';
+  }
+
+  mount.innerHTML =
+    '<div class="card">'+
+      '<div class="kicker">— BUDTENDER MATCH CARD —</div>'+
+      '<h1 class="name">'+esc(name)+'</h1>'+
+      '<div class="sub">'+esc(date)+' · '+esc(String(sessions))+' sessions logged</div>'+
+      '<div class="leanRow"><span class="lean '+leanClass+'">'+esc(leanLabel)+'</span></div>'+
+      moodsHtml + smellsHtml + timeHtml +
+    '</div>'+
+    '<div class="legend">'+
+      '<div class="legend__kicker">HOW TO READ THIS</div>'+
+      '<div class="legend__body">'+
+        '<p>This is a <strong>personal signature</strong> — what this shopper noticed about a strain they liked, across '+esc(String(sessions))+' sessions.</p>'+
+        '<p><strong>Aromatic profile</strong> is what they smelled and tasted, in their words — useful for matching to terpene families on your shelf.</p>'+
+        '<p><strong>Mood signature</strong> is how they felt during use. <strong>Time signature</strong> is when they reach for it.</p>'+
+        '<p>Use this to find the closest match from what you carry — same lean, overlapping aromatics, similar effect window.</p>'+
+      '</div>'+
+    '</div>';
+})();
+</script>
+</body>
+</html>
