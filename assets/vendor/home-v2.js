@@ -263,18 +263,78 @@
   }
 
   // ---- HERO CONSTELLATION --------------------------------------------------
+  // Archetype → state pull direction (from Terpene Keyboard doctrine)
+  // Each archetype has a primary + secondary state it leans toward
+  var ARCH_TO_STATE = {
+    PURPLE: { primary:'CALM',     secondary:'SLEEP'    }, // linalool
+    YELLOW: { primary:'SOCIAL',   secondary:'CREATIVE' }, // limonene
+    RED:    { primary:'BODY',     secondary:'CALM'     }, // caryophyllene
+    BLUE:   { primary:'SLEEP',    secondary:'BODY'     }, // myrcene
+    GREEN:  { primary:'CREATIVE', secondary:'SOCIAL'   }, // pinene
+    ORANGE: { primary:'CREATIVE', secondary:'SOCIAL'   }  // terpinolene
+  };
+
+  function classifyStash(stash){
+    // For each stash item, resolve archetype via catalog + keyboard
+    // Return: { items: [{id, name, state, color}], distribution: { STATE: count } }
+    var catalog = window.LS_STRAIN_CATALOG || [];
+    var tk = window.LS_TERPENE_KEYBOARD;
+    var distribution = { CREATIVE:0, SOCIAL:0, CALM:0, BODY:0, SLEEP:0 };
+    var items = [];
+    (stash || []).forEach(function(s){
+      var catEntry = null;
+      // Match stash item to catalog (by cultivarId, catalogId, or name)
+      if (s.cultivarId || s.catalogId) {
+        var id = s.cultivarId || s.catalogId;
+        catEntry = catalog.find(function(c){ return c.id === id; });
+      }
+      if (!catEntry && s.name) {
+        var nm = String(s.name).toLowerCase().trim();
+        catEntry = catalog.find(function(c){ return String(c.name||'').toLowerCase().trim() === nm; });
+      }
+      if (!catEntry) {
+        // Unknown specimen — place on center-ish
+        items.push({ id:s.id, name:s.name, state:null, color:'#c5c2ae', arch:null });
+        return;
+      }
+      var arch = tk && tk.archetypeFor ? tk.archetypeFor(catEntry) : null;
+      if (!arch) {
+        items.push({ id:s.id, name:s.name||catEntry.name, state:null, color:'#c5c2ae', arch:null });
+        return;
+      }
+      var pull = ARCH_TO_STATE[arch.color] || null;
+      var state = pull ? pull.primary : null;
+      if (state && distribution.hasOwnProperty(state)) distribution[state]++;
+      items.push({ id:s.id, name:s.name||catEntry.name, state:state, color:arch.hex, arch:arch.color, pull:pull });
+    });
+    return { items: items, distribution: distribution };
+  }
+
   function renderHero(){
-    // Cosmic state space — dramatic nebula backdrop + SVG anchor overlay
-    // Wider + taller viewBox gives labels room; bigger anchors / glows / trails for drama.
+    // STATE SPACE INSTRUMENT — housing + scale + user's actual stash plotted
     var W = 900, H = 560;
     var anchors = {
-      CREATIVE: { x: 450, y: 90,  color:'#ffd76b', core:'#ffd76b', ring:'#e8a547' },
-      SOCIAL:   { x: 790, y: 258, color:'#d8e8f8', core:'#d8e8f8', ring:'#aacfe6' },
-      SLEEP:    { x: 660, y: 472, color:'#c2a0e8', core:'#c2a0e8', ring:'#7e5cb3' },
-      BODY:     { x: 240, y: 472, color:'#f5c598', core:'#f5c598', ring:'#d6a480' },
-      CALM:     { x: 110, y: 258, color:'#bdd28a', core:'#bdd28a', ring:'#8ab060' }
+      CREATIVE: { x: 450, y: 90,  core:'#ffd76b', ring:'#e8a547' },
+      SOCIAL:   { x: 790, y: 258, core:'#d8e8f8', ring:'#aacfe6' },
+      SLEEP:    { x: 660, y: 472, core:'#c2a0e8', ring:'#7e5cb3' },
+      BODY:     { x: 240, y: 472, core:'#f5c598', ring:'#d6a480' },
+      CALM:     { x: 110, y: 258, core:'#bdd28a', ring:'#8ab060' }
     };
     var cx = 450, cy = 290;
+
+    // Classify user's actual stash
+    var stash = loadStash();
+    var cls = classifyStash(stash);
+    var totalKnown = 0;
+    Object.keys(cls.distribution).forEach(function(k){ totalKnown += cls.distribution[k]; });
+
+    // Scale anchor brightness by user's lean toward that state (relative)
+    var maxCount = Math.max(1, Math.max.apply(null, Object.values(cls.distribution)));
+    var anchorLean = {};
+    Object.keys(anchors).forEach(function(k){
+      var count = cls.distribution[k] || 0;
+      anchorLean[k] = totalKnown > 0 ? (count / maxCount) : 0.5; // baseline brightness when no data
+    });
 
     var svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" class="lsHomeV2__heroSvg" preserveAspectRatio="xMidYMid meet">';
     svg += '<defs>';
@@ -294,104 +354,177 @@
     svg += '<linearGradient id="h2Center" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff6d8"/><stop offset="60%" stop-color="#f3d9a0"/><stop offset="100%" stop-color="#c5a93a"/></linearGradient>';
     svg += '</defs>';
 
-    // Nebula glow discs — much bigger, more presence
+    // ===== INSTRUMENT HOUSING =====
+    // Corner bezel brackets (top-left, top-right, bottom-left, bottom-right) in gold
+    svg += '<g fill="none" stroke="#d9b75d" stroke-width="1.2" opacity="0.75">';
+    svg += '<path d="M24 46 L24 24 L46 24"/>';       // TL
+    svg += '<path d="M876 46 L876 24 L854 24"/>';   // TR
+    svg += '<path d="M24 514 L24 536 L46 536"/>';   // BL
+    svg += '<path d="M876 514 L876 536 L854 536"/>';// BR
+    svg += '</g>';
+
+    // Top bezel bar w/ title + reading date
+    svg += '<g font-family="Georgia,serif" fill="#d9b75d" opacity="0.8">';
+    svg += '<line x1="54" y1="34" x2="846" y2="34" stroke="#d9b75d" stroke-width="0.5" opacity="0.4"/>';
+    svg += '<text x="60" y="28" font-size="10" letter-spacing="0.42em">STATE SPACE INSTRUMENT</text>';
+    var dateStr = (new Date()).toISOString().slice(0,10).replace(/-/g,'·');
+    svg += '<text x="840" y="28" font-size="9" letter-spacing="0.28em" text-anchor="end" opacity="0.6">READING · '+dateStr+'</text>';
+    svg += '</g>';
+
+    // ===== BACKGROUND NEBULA FIELD =====
+    // Nebula glow discs, scaled by user's lean toward that state
     svg += '<g filter="url(#h2BigGlow)">';
     Object.keys(anchors).forEach(function(k){
       var a = anchors[k];
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="175" fill="url(#h2n-'+k+')"/>';
+      var r = 110 + anchorLean[k] * 90; // 110..200 based on lean
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="'+r+'" fill="url(#h2n-'+k+')" opacity="'+(0.55 + anchorLean[k]*0.35)+'"/>';
     });
     svg += '</g>';
 
-    // Secondary glow pass for extra bloom
-    svg += '<g opacity="0.6">';
+    // ===== SCALE RINGS + TICK MARKS =====
+    // Three concentric rings (0.33, 0.66, 1.00 of radius) from center
+    var scaleRadii = [60, 120, 180];
+    svg += '<g fill="none" stroke="rgba(217,183,93,0.18)" stroke-width="0.4">';
+    scaleRadii.forEach(function(r){
+      svg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/>';
+    });
+    svg += '</g>';
+    // Outer ring tick marks at 24 positions
+    svg += '<g stroke="rgba(217,183,93,0.35)" stroke-width="0.5">';
+    for (var i = 0; i < 24; i++){
+      var a_ = (i / 24) * Math.PI * 2 - Math.PI/2;
+      var r1 = 180, r2 = i % 6 === 0 ? 170 : 176;
+      var x1 = cx + Math.cos(a_)*r1, y1 = cy + Math.sin(a_)*r1;
+      var x2 = cx + Math.cos(a_)*r2, y2 = cy + Math.sin(a_)*r2;
+      svg += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'"/>';
+    }
+    svg += '</g>';
+    // Scale labels on left side
+    svg += '<g font-family="Georgia,serif" font-size="8" fill="#8a8f7e" letter-spacing="0.15em" opacity="0.6" text-anchor="middle">';
+    svg += '<text x="'+(cx)+'" y="'+(cy-62)+'">0.33</text>';
+    svg += '<text x="'+(cx)+'" y="'+(cy-122)+'">0.66</text>';
+    svg += '<text x="'+(cx)+'" y="'+(cy-182)+'">1.00 — SIGNAL</text>';
+    svg += '</g>';
+
+    // Pentagon connectors (axis lines from center to each anchor)
+    svg += '<g stroke="rgba(217,183,93,0.18)" stroke-width="0.5" stroke-dasharray="3,5" fill="none">';
     Object.keys(anchors).forEach(function(k){
       var a = anchors[k];
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="90" fill="url(#h2n-'+k+')" filter="url(#h2Trail)"/>';
+      svg += '<line x1="'+cx+'" y1="'+cy+'" x2="'+a.x+'" y2="'+a.y+'"/>';
     });
+    svg += '<path d="M450 90 L790 258 L660 472 L240 472 L110 258 Z"/>';
     svg += '</g>';
 
-    // Orbital trails — thicker, brighter, with gold highlights
-    svg += '<g fill="none" stroke-linecap="round" filter="url(#h2Trail)">';
-    // CREATIVE → SOCIAL arc (warm gold)
-    svg += '<path d="M450 90 Q600 160 700 260 Q740 360 660 472" stroke="#f3c570" stroke-width="3" opacity="0.65"/>';
-    // CREATIVE → BODY arc (warm terracotta)
-    svg += '<path d="M450 90 Q340 180 230 260 Q180 380 240 472" stroke="#f5c598" stroke-width="3" opacity="0.6"/>';
-    // CALM → SOCIAL horizontal flow (green→blue)
-    svg += '<path d="M110 258 Q280 300 450 300 Q620 300 790 258" stroke="#bdd28a" stroke-width="2" opacity="0.5"/>';
-    // BODY → SLEEP bottom arc (warm → purple)
-    svg += '<path d="M240 472 Q450 520 660 472" stroke="#c2a0e8" stroke-width="2" opacity="0.5"/>';
-    // SOCIAL → SLEEP right curve
-    svg += '<path d="M790 258 Q740 380 660 472" stroke="#d8e8f8" stroke-width="2" opacity="0.45"/>';
-    // CREATIVE → CALM direct (hot pathway)
-    svg += '<path d="M450 90 Q280 170 110 258" stroke="#bdd28a" stroke-width="1.5" opacity="0.35"/>';
-    svg += '</g>';
-
-    // Strain-name trail labels — small cosmic hint tags on 3 of the arcs
-    svg += '<g font-family="Georgia,serif" font-size="11" font-style="italic" fill="#f3ead0" opacity="0.72" text-anchor="start">';
-    // Blue Dream riding the CREATIVE→SOCIAL arc
-    svg += '<text x="620" y="178"><tspan fill="#aacfe6">· </tspan>Blue Dream</text>';
-    // Purple Wookie riding toward SLEEP
-    svg += '<text x="520" y="482"><tspan fill="#c2a0e8">· </tspan>Purple Wookie</text>';
-    // Lemon Tree on the CREATIVE pole
-    svg += '<text x="358" y="60" text-anchor="end"><tspan fill="#ffd76b">· </tspan>Lemon Tree</text>';
-    // Granddaddy riding toward BODY
-    svg += '<text x="130" y="434" text-anchor="start"><tspan fill="#f5c598">· </tspan>Granddaddy</text>';
-    svg += '</g>';
-
-    // Pentagon connectors — subtle, gold dash
-    svg += '<path d="M450 90 L790 258 L660 472 L240 472 L110 258 Z" fill="none" stroke="rgba(217,183,93,0.22)" stroke-width="0.7" stroke-dasharray="3,5"/>';
-
-    // Scattered stars — more of them, varied sizes
+    // ===== BACKGROUND STARFIELD =====
     svg += '<g fill="#f3ead0">';
     var starPos = [
-      [40,110,1.4],[150,70,0.8],[280,46,1],[380,30,0.7],[560,54,1.1],[700,90,0.9],[830,56,0.8],[870,180,1],
-      [60,200,0.9],[180,160,1.2],[310,180,0.7],[840,330,1],[870,440,0.8],[800,420,0.9],[720,520,1.1],
-      [80,380,1],[160,460,0.8],[40,490,1.2],[450,540,1],[520,30,0.8],[220,30,1],[130,540,0.9],
-      [360,520,0.8],[590,540,1],[32,340,0.9],[868,260,1.1],[420,232,0.6],[480,232,0.6]
+      [40,110,1.4],[150,70,0.8],[280,46,1],[380,56,0.7],[560,54,1.1],[700,90,0.9],[830,56,0.8],[870,180,1],
+      [60,200,0.9],[180,160,1.2],[310,180,0.7],[840,330,1],[870,440,0.8],[800,420,0.9],[720,500,1.1],
+      [80,380,1],[160,460,0.8],[60,490,1.2],[370,510,0.9],[540,500,0.8],[220,46,1],[130,510,0.9],
+      [32,340,0.9],[868,260,1.1]
     ];
     starPos.forEach(function(p, idx){
-      svg += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" opacity="'+(0.55 + (idx%4)*0.12)+'"/>';
+      svg += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" opacity="'+(0.3 + (idx%4)*0.1)+'"/>';
     });
     svg += '</g>';
 
-    // CENTER SIGIL — bigger, more presence
-    svg += '<g transform="translate('+cx+','+cy+')">';
-    svg += '<circle r="54" fill="none" stroke="url(#h2Center)" stroke-width="0.6" opacity="0.3"/>';
-    svg += '<circle r="42" fill="none" stroke="url(#h2Center)" stroke-width="0.6" opacity="0.4"/>';
-    svg += '<circle r="32" fill="none" stroke="url(#h2Center)" stroke-width="0.8" opacity="0.55"/>';
-    // Big soft bloom
-    svg += '<circle r="26" fill="url(#h2Center)" opacity="0.22" filter="url(#h2BigGlow)"/>';
-    // Solid sigil disc
-    svg += '<circle r="20" fill="url(#h2Center)" opacity="0.95" filter="url(#h2StarGlow)"/>';
-    // Inner ring
-    svg += '<circle r="20" fill="none" stroke="#151a12" stroke-width="0.6" opacity="0.5"/>';
-    svg += '<text y="5" fill="#151a12" font-size="15" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.24em" font-weight="700">LS</text>';
-    svg += '</g>';
-
-    // ANCHOR STARS — much bigger cores and halos, dramatic bloom
-    Object.keys(anchors).forEach(function(k){
-      var a = anchors[k];
-      svg += '<g class="lsHomeV2__anchor" data-anchor-state="'+k+'" style="cursor:pointer;">';
-      // Outer bloom
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="38" fill="'+a.ring+'" opacity="0.18" filter="url(#h2BigGlow)"/>';
-      // Mid halo
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="22" fill="'+a.ring+'" opacity="0.4" filter="url(#h2StarGlow)"/>';
-      // Bright core
-      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="11" fill="'+a.core+'" filter="url(#h2StarGlow)"/>';
-      // Specular hot-spot
-      svg += '<circle cx="'+(a.x-1)+'" cy="'+(a.y-1)+'" r="3" fill="#ffffff" opacity="0.85"/>';
-      // Label — bigger, better placed
-      var ly, lx = a.x, align = 'middle';
-      if (k === 'CREATIVE') { ly = a.y - 38; }
-      else if (k === 'SLEEP' || k === 'BODY') { ly = a.y + 54; }
-      else if (k === 'SOCIAL') { lx = a.x - 36; ly = a.y + 6; align = 'end'; }
-      else /* CALM */ { lx = a.x + 36; ly = a.y + 6; align = 'start'; }
-      svg += '<text x="'+lx+'" y="'+ly+'" fill="'+a.core+'" font-size="15" text-anchor="'+align+'" font-family="Georgia,serif" letter-spacing="0.42em" font-style="italic" opacity="0.98">'+k+'</text>';
+    // ===== USER'S STASH PLOTTED AS STARS =====
+    // Each known specimen positions at its primary anchor, with golden-angle jitter
+    // Unknown specimens cluster near center
+    var placedStars = [];
+    cls.items.slice(0, 24).forEach(function(spec, idx){
+      var baseX, baseY, baseR;
+      if (spec.state && anchors[spec.state]) {
+        var a = anchors[spec.state];
+        // Pull toward anchor, strength = 0.65
+        baseX = cx + (a.x - cx) * 0.65;
+        baseY = cy + (a.y - cy) * 0.65;
+      } else {
+        // Unknown — place near center
+        baseX = cx + ((idx % 3) - 1) * 14;
+        baseY = cy + Math.floor(idx / 3) * 6 - 12;
+      }
+      // Golden-angle jitter to spread duplicates
+      var ja = idx * 2.399963;
+      var jr = 8 + (idx % 4) * 5;
+      var sx = baseX + Math.cos(ja) * jr;
+      var sy = baseY + Math.sin(ja) * jr;
+      // Collision avoid
+      var attempt = 0;
+      while (attempt < 8 && placedStars.some(function(p){
+        return Math.sqrt((p.x-sx)*(p.x-sx) + (p.y-sy)*(p.y-sy)) < 10;
+      })){
+        jr += 5;
+        sx = baseX + Math.cos(ja + attempt*0.8) * jr;
+        sy = baseY + Math.sin(ja + attempt*0.8) * jr;
+        attempt++;
+      }
+      placedStars.push({ x: sx, y: sy });
+      // Specimen star — 3px glowing dot in archetype color
+      svg += '<g opacity="0.95">';
+      svg += '<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="4.5" fill="'+spec.color+'" opacity="0.35" filter="url(#h2StarGlow)"/>';
+      svg += '<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="2.2" fill="'+spec.color+'" filter="url(#h2StarGlow)"/>';
       svg += '</g>';
     });
 
-    // Title overlay — bigger, softer
-    svg += '<text x="'+cx+'" y="32" fill="#f3ead0" font-size="11" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.6em" opacity="0.65">— STATE SPACE MAP —</text>';
+    // ===== CENTER SIGIL =====
+    svg += '<g transform="translate('+cx+','+cy+')">';
+    svg += '<circle r="42" fill="none" stroke="url(#h2Center)" stroke-width="0.6" opacity="0.35"/>';
+    svg += '<circle r="32" fill="none" stroke="url(#h2Center)" stroke-width="0.8" opacity="0.5"/>';
+    svg += '<circle r="26" fill="url(#h2Center)" opacity="0.22" filter="url(#h2BigGlow)"/>';
+    svg += '<circle r="18" fill="url(#h2Center)" opacity="0.92" filter="url(#h2StarGlow)"/>';
+    svg += '<circle r="18" fill="none" stroke="#151a12" stroke-width="0.5" opacity="0.4"/>';
+    svg += '<text y="4" fill="#151a12" font-size="13" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.24em" font-weight="700">LS</text>';
+    svg += '</g>';
+
+    // ===== ANCHOR STARS (clickable, brightness ∝ user lean) =====
+    Object.keys(anchors).forEach(function(k){
+      var a = anchors[k];
+      var lean = anchorLean[k];
+      var coreR = 8 + lean * 5;   // 8..13
+      var haloR = 18 + lean * 10; // 18..28
+      svg += '<g class="lsHomeV2__anchor" data-anchor-state="'+k+'" style="cursor:pointer;">';
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="36" fill="'+a.ring+'" opacity="'+(0.12 + lean*0.1)+'" filter="url(#h2BigGlow)"/>';
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="'+haloR+'" fill="'+a.ring+'" opacity="'+(0.3 + lean*0.25)+'" filter="url(#h2StarGlow)"/>';
+      svg += '<circle cx="'+a.x+'" cy="'+a.y+'" r="'+coreR+'" fill="'+a.core+'" filter="url(#h2StarGlow)"/>';
+      svg += '<circle cx="'+(a.x-1)+'" cy="'+(a.y-1)+'" r="2.8" fill="#ffffff" opacity="0.85"/>';
+      // Label with count badge
+      var count = cls.distribution[k] || 0;
+      var ly, lx = a.x, align = 'middle';
+      if (k === 'CREATIVE') { ly = a.y - 42; }
+      else if (k === 'SLEEP' || k === 'BODY') { ly = a.y + 58; }
+      else if (k === 'SOCIAL') { lx = a.x - 40; ly = a.y + 6; align = 'end'; }
+      else /* CALM */ { lx = a.x + 40; ly = a.y + 6; align = 'start'; }
+      svg += '<text x="'+lx+'" y="'+ly+'" fill="'+a.core+'" font-size="14" text-anchor="'+align+'" font-family="Georgia,serif" letter-spacing="0.42em" font-style="italic" opacity="0.98">'+k+'</text>';
+      if (count > 0) {
+        var cy2 = ly + 14;
+        svg += '<text x="'+lx+'" y="'+cy2+'" fill="#f3ead0" font-size="10" text-anchor="'+align+'" font-family="Georgia,serif" letter-spacing="0.15em" opacity="0.6">'+count+' specimen'+(count===1?'':'s')+'</text>';
+      }
+      svg += '</g>';
+    });
+
+    // ===== BOTTOM READOUT PANEL =====
+    // Show stash lean distribution or empty-state hint
+    svg += '<g>';
+    svg += '<rect x="54" y="498" width="792" height="26" rx="2" fill="rgba(6,8,16,0.7)" stroke="rgba(217,183,93,0.3)" stroke-width="0.5"/>';
+    svg += '<text x="60" y="516" font-family="Georgia,serif" font-size="9" fill="#8a8f7e" letter-spacing="0.3em">— READOUT —</text>';
+    if (totalKnown > 0) {
+      // Rank states by lean
+      var ranked = Object.keys(cls.distribution)
+        .filter(function(k){ return cls.distribution[k] > 0; })
+        .sort(function(a,b){ return cls.distribution[b] - cls.distribution[a]; });
+      var readout = ranked.map(function(k){
+        var pct = Math.round((cls.distribution[k] / totalKnown) * 100);
+        return k + ' ' + pct + '%';
+      }).join('   ·   ');
+      svg += '<text x="156" y="516" font-family="Georgia,serif" font-size="11" fill="#f3ead0" letter-spacing="0.18em">STASH LEANS: '+readout+'</text>';
+    } else if (stash.length > 0) {
+      svg += '<text x="156" y="516" font-family="Georgia,serif" font-size="11" fill="#f3ead0" letter-spacing="0.18em" font-style="italic">'+stash.length+' unclassified specimen'+(stash.length===1?'':'s')+' — add cultivar details to plot</text>';
+    } else {
+      svg += '<text x="156" y="516" font-family="Georgia,serif" font-size="11" fill="#f3ead0" letter-spacing="0.18em" font-style="italic">No specimens yet — add to stash to see the field fill</text>';
+    }
+    svg += '</g>';
+
     svg += '</svg>';
 
     return '<div class="lsHomeV2__heroWrap">'+
