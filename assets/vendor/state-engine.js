@@ -23,6 +23,16 @@
 
   var TERP_ORDER = ['myrcene','caryophyllene','limonene','pinene','linalool','terpinolene','humulene'];
 
+  // WHIFF-calibrated pseudo-% for user-perceived terpene levels
+  // (per WHIFF_OLFACTORY_SEVERITY_FORMULA v1.1, EXPLORATORY)
+  // I = log(C/T); T ≈ 0.05% per terpene; bands: whiff S≈0, noticeable S=1, dominant S=2.5
+  //   NP  -> below threshold
+  //   BG  -> whiff: C = T * e^0  ≈ 0.05%
+  //   N   -> noticeable: C = T * e^1  ≈ 0.14%
+  //   D   -> strong/dominant: C = T * e^2.5 ≈ 0.61%
+  // Linalool is more sensitive (lower T) — handled in-normalize via linalool knee.
+  var WHIFF_LEVEL_TO_PCT = { NOT_PRESENT:0, BACKGROUND:0.05, NOTICEABLE:0.14, DOMINANT:0.61 };
+
   // ---- LOCKED V1 canonical state vectors (from SYSTEM_SUMMARY_V1) ----------
   //                        m',   c',   l',   p',   n',   t',   h'
   var STATES = {
@@ -340,6 +350,7 @@
     NEUTRAL: NEUTRAL,
     KIEF_BOOSTERS: KIEF_BOOSTERS,
     EVIDENCE_TIERS: ['MEASURED','REPORTED','ESTIMATED','UNKNOWN'],
+    WHIFF_LEVEL_TO_PCT: WHIFF_LEVEL_TO_PCT,
     normalize: normalize,
     normalize1: normalize1,
     normalizeLinalool: normalizeLinalool,

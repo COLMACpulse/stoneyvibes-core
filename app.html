@@ -10440,7 +10440,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda24"></script><script src="assets/vendor/terpene-keyboard.js?v=uda24"></script><script src="assets/vendor/seed-bank.js?v=uda24"></script><script src="assets/vendor/calibration-lenses.js?v=uda25"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda08"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
@@ -13432,7 +13432,7 @@ function forceRenderFingerprint(elId, blend){
   function openDB(){ return new Promise(function(res, rej){ var r = indexedDB.open(DB_NAME, DB_VERSION); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
   function dbGetAllSessions(){ return openDB().then(function(db){ return new Promise(function(res, rej){ var tx = db.transaction('sessions','readonly'); var req = tx.objectStore('sessions').getAll(); req.onsuccess = function(){ res(req.result || []); }; req.onerror = function(){ rej(req.error); }; }); }); }
   function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
-  var LEVEL_TO_PCT = { NOT_PRESENT:0, BACKGROUND:0.3, NOTICEABLE:1.0, DOMINANT:2.0 };
+  var LEVEL_TO_PCT = (window.LS_STATE_ENGINE && window.LS_STATE_ENGINE.WHIFF_LEVEL_TO_PCT) || { NOT_PRESENT:0, BACKGROUND:0.05, NOTICEABLE:0.14, DOMINANT:0.61 };  // WHIFF-calibrated
 
   function vectorForStashItem(item, linkedSessions){
     var catalog = window.LS_STRAIN_CATALOG || [];
@@ -13897,7 +13897,7 @@ function forceRenderFingerprint(elId, blend){
   'use strict';
   var KEY = 'sv_personal_calibration_v1';
   var DB_NAME = 'stoneyvibes_db_v1', DB_VERSION = 2;
-  var LEVEL_TO_PCT = { NOT_PRESENT:0, BACKGROUND:0.3, NOTICEABLE:1.0, DOMINANT:2.0 };
+  var LEVEL_TO_PCT = (window.LS_STATE_ENGINE && window.LS_STATE_ENGINE.WHIFF_LEVEL_TO_PCT) || { NOT_PRESENT:0, BACKGROUND:0.05, NOTICEABLE:0.14, DOMINANT:0.61 };  // WHIFF-calibrated
 
   // Default weights (1.0 = neutral, >1 = more sensitive, <1 = less)
   function defaultWeights(){
@@ -14123,7 +14123,7 @@ function forceRenderFingerprint(elId, blend){
 (function LS_STASH_COVERAGE(){
   'use strict';
   var DB_NAME = 'stoneyvibes_db_v1', DB_VERSION = 2;
-  var LEVEL_TO_PCT = { NOT_PRESENT:0, BACKGROUND:0.3, NOTICEABLE:1.0, DOMINANT:2.0 };
+  var LEVEL_TO_PCT = (window.LS_STATE_ENGINE && window.LS_STATE_ENGINE.WHIFF_LEVEL_TO_PCT) || { NOT_PRESENT:0, BACKGROUND:0.05, NOTICEABLE:0.14, DOMINANT:0.61 };  // WHIFF-calibrated
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function openDB(){ return new Promise(function(res, rej){ var r = indexedDB.open(DB_NAME, DB_VERSION); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
@@ -14290,7 +14290,7 @@ function forceRenderFingerprint(elId, blend){
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
   var DB_NAME = 'stoneyvibes_db_v1', DB_VERSION = 2;
-  var LEVEL_TO_PCT = { NOT_PRESENT:0, BACKGROUND:0.3, NOTICEABLE:1.0, DOMINANT:2.0 };
+  var LEVEL_TO_PCT = (window.LS_STATE_ENGINE && window.LS_STATE_ENGINE.WHIFF_LEVEL_TO_PCT) || { NOT_PRESENT:0, BACKGROUND:0.05, NOTICEABLE:0.14, DOMINANT:0.61 };  // WHIFF-calibrated
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function openDB(){ return new Promise(function(res, rej){ var r = indexedDB.open(DB_NAME, DB_VERSION); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
@@ -14575,7 +14575,7 @@ function forceRenderFingerprint(elId, blend){
   var DB_NAME = 'stoneyvibes_db_v1', DB_VERSION = 2;
 
   // Observed terpene level -> pseudo-% for state engine normalization
-  var LEVEL_TO_PCT = { NOT_PRESENT:0, BACKGROUND:0.3, NOTICEABLE:1.0, DOMINANT:2.0 };
+  var LEVEL_TO_PCT = (window.LS_STATE_ENGINE && window.LS_STATE_ENGINE.WHIFF_LEVEL_TO_PCT) || { NOT_PRESENT:0, BACKGROUND:0.05, NOTICEABLE:0.14, DOMINANT:0.61 };  // WHIFF-calibrated
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function openDB(){ return new Promise(function(res, rej){ var r = indexedDB.open(DB_NAME, DB_VERSION); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
