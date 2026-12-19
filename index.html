@@ -36,8 +36,8 @@ a{color:var(--gold)}
 
 /* Minimal sigil: the raster artwork has its own bg + ring built in,
    so we only need to feather its square edges into the page bg. */
-.sigil-stage{position:relative;display:flex;align-items:center;justify-content:center;width:clamp(140px,22vw,230px);aspect-ratio:1;flex:none;isolation:isolate}
-.sigil{width:100%;height:auto;max-width:clamp(140px,22vw,220px);position:relative;z-index:3;-webkit-mask-image:radial-gradient(circle at center,#000 58%,transparent 72%);mask-image:radial-gradient(circle at center,#000 58%,transparent 72%);filter:drop-shadow(0 0 20px #d9b75d33)}
+.sigil-stage{position:relative;display:flex;align-items:center;justify-content:center;width:clamp(140px,22vw,230px);aspect-ratio:1;flex:none}
+.sigil{width:100%;height:auto;max-width:clamp(140px,22vw,220px);filter:drop-shadow(0 0 24px #d9b75d33)}
 .tag{max-width:640px;margin:30px auto 0;font-size:clamp(20px,3.2vw,28px);font-style:italic;line-height:1.35}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 30px;margin-top:28px;border:1px solid var(--gold);border-radius:12px;background:#39462e;color:#f1e5c5;text-decoration:none;font-size:16px;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 0 0 4px #d9b75d14,0 10px 30px #0006;transition:background .15s}
 .btn:hover{background:#45553a}
@@ -156,7 +156,7 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 <body>
 <div id="lsAgeGate" role="dialog" aria-modal="true" aria-labelledby="lsAgeTitle">
   <div class="box card p-gold">
-    <img class="sigil" src="assets/lunar-ascension.webp" alt="" width="800" height="800" style="width:90px">
+    <img class="sigil" src="assets/lunar-ascension-cutout.webp" alt="" width="676" height="700" style="width:90px">
     <h2 id="lsAgeTitle">LIFTED STATES</h2>
     <div class="caps" style="font-size:11px;color:var(--muted)">Personal observation · Private records</div>
     <p id="lsAgeMsg">This app is for adults 21 and over. Are you 21 or older?</p>
@@ -173,7 +173,7 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
       <div class="rule" aria-hidden="true"><i></i><b></b><i></i></div>
     </div>
     <div class="sigil-stage" aria-hidden="true">
-      <img class="sigil" src="assets/lunar-ascension.webp" alt="" width="800" height="800">
+      <img class="sigil" src="assets/lunar-ascension-cutout.webp" alt="" width="676" height="700">
     </div>
   </div>
   <p class="tag">A private journal for how cannabis actually lands on you.</p>
