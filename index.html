@@ -34,34 +34,72 @@ a{color:var(--gold)}
 .hero h1{margin:0;font-weight:400;font-size:clamp(38px,8vw,72px);letter-spacing:.12em;line-height:1.05}
 .hero .sub{margin-top:10px;font-size:clamp(11px,1.6vw,14px);letter-spacing:.28em;color:var(--muted)}
 
-/* Animated sigil stage: breathing leaf mark with rotating concentric rings.
-   Matches the colmacpulse diagnostic-HUD cadence but in the botanical palette. */
-.sigil-stage{position:relative;display:flex;align-items:center;justify-content:center;width:clamp(140px,22vw,240px);aspect-ratio:1;flex:none}
-.sigil{width:100%;height:auto;max-width:clamp(96px,16vw,170px);filter:drop-shadow(0 0 18px #d9b75d33);animation:sigil-breathe 5s ease-in-out infinite;position:relative;z-index:3}
-.sigil-ring{position:absolute;border-radius:50%;pointer-events:none;top:50%;left:50%;transform-origin:center center;transform:translate(-50%,-50%)}
-.sigil-ring-outer{width:100%;height:100%;border:1px solid #d9b75d44;animation:sigil-rotate 60s linear infinite}
-.sigil-ring-mid{width:82%;height:82%;border:1px solid #d9b75d55;animation:sigil-rotate-reverse 90s linear infinite}
-.sigil-ring-inner{width:64%;height:64%;border:1px dashed #d9b75d33;animation:sigil-rotate 120s linear infinite}
-.sigil-ticks{position:absolute;inset:0;z-index:1;pointer-events:none;animation:sigil-rotate 180s linear infinite}
-.sigil-ticks i{position:absolute;top:0;left:50%;width:1px;height:8px;background:#d9b75d99;transform-origin:50% 100%;margin-left:-.5px}
-.sigil-ticks i:nth-child(1){transform:rotate(0deg) translateY(-2px)}
-.sigil-ticks i:nth-child(2){transform:rotate(45deg) translateY(-2px)}
-.sigil-ticks i:nth-child(3){transform:rotate(90deg) translateY(-2px)}
-.sigil-ticks i:nth-child(4){transform:rotate(135deg) translateY(-2px)}
-.sigil-ticks i:nth-child(5){transform:rotate(180deg) translateY(-2px)}
-.sigil-ticks i:nth-child(6){transform:rotate(225deg) translateY(-2px)}
-.sigil-ticks i:nth-child(7){transform:rotate(270deg) translateY(-2px)}
-.sigil-ticks i:nth-child(8){transform:rotate(315deg) translateY(-2px)}
-.sigil-sweep{position:absolute;inset:0;z-index:2;pointer-events:none;background:conic-gradient(from 270deg,transparent 0deg,#d9b75d22 15deg,#d9b75d44 25deg,transparent 40deg,transparent 360deg);border-radius:50%;mask:radial-gradient(circle at center,transparent 36%,#000 38%,#000 50%,transparent 51%);-webkit-mask:radial-gradient(circle at center,transparent 36%,#000 38%,#000 50%,transparent 51%);animation:sigil-rotate 10s linear infinite}
+/* Trippy animated sigil: breath heartbeat drives ripples, moons cycle,
+   gears shift on the beat, warm amber gradient at peak. Shared 6s pulse. */
+.sigil-stage{position:relative;display:flex;align-items:center;justify-content:center;width:clamp(180px,26vw,300px);aspect-ratio:1;flex:none;isolation:isolate}
+.sigil{width:100%;height:auto;max-width:clamp(104px,18vw,190px);filter:drop-shadow(0 0 20px #d9b75d44);animation:sigil-breathe 6s cubic-bezier(.45,.05,.55,.95) infinite;position:relative;z-index:6}
+.sigil-ring{position:absolute;border-radius:50%;pointer-events:none;top:50%;left:50%;transform-origin:center center}
+.sigil-ring-outer{width:100%;height:100%;border:1px solid #d9b75d66;animation:sigil-gear-outer 24s cubic-bezier(.65,0,.35,1) infinite;z-index:1}
+.sigil-ring-mid{width:82%;height:82%;border:1px solid #d9b75d99;animation:sigil-gear-mid 24s cubic-bezier(.65,0,.35,1) infinite;z-index:2}
+.sigil-ring-inner{width:64%;height:64%;border:1px dashed #d9b75daa;animation:sigil-gear-inner 24s cubic-bezier(.65,0,.35,1) infinite;z-index:3}
 
-@keyframes sigil-breathe{0%,100%{transform:scale(1);filter:drop-shadow(0 0 16px #d9b75d33)}50%{transform:scale(1.04);filter:drop-shadow(0 0 30px #d9b75d88)}}
-@keyframes sigil-rotate{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-@keyframes sigil-rotate-reverse{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
-.sigil-ticks,.sigil-sweep{transform-origin:center center}
-.sigil-ticks{animation-name:sigil-rotate-simple}
-.sigil-sweep{animation-name:sigil-rotate-simple}
+/* Ripple pulses — radiate outward on each breath, 3 overlapping waves */
+.sigil-ripple{position:absolute;top:50%;left:50%;width:50%;height:50%;border-radius:50%;border:1px solid #d9b75d;pointer-events:none;z-index:0;transform:translate(-50%,-50%) scale(0);opacity:0;animation:sigil-ripple 6s ease-out infinite}
+.sigil-ripple:nth-child(2){animation-delay:-2s}
+.sigil-ripple:nth-child(3){animation-delay:-4s}
+
+/* Moons — orbiting phase marks that light up in sequence around the ring */
+.sigil-moons{position:absolute;inset:0;z-index:4;pointer-events:none;animation:sigil-rotate-simple 48s linear infinite}
+.sigil-moons i{position:absolute;top:0;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f3e3b8,#8a6530);box-shadow:0 0 8px #d9b75d33;transform-origin:50% calc(50% * 8);animation:sigil-moon-glow 6s ease-in-out infinite}
+.sigil-moons i:nth-child(1){transform:rotate(0deg) translateY(2px);animation-delay:0s}
+.sigil-moons i:nth-child(2){transform:rotate(45deg) translateY(2px);animation-delay:.75s}
+.sigil-moons i:nth-child(3){transform:rotate(90deg) translateY(2px);animation-delay:1.5s}
+.sigil-moons i:nth-child(4){transform:rotate(135deg) translateY(2px);animation-delay:2.25s}
+.sigil-moons i:nth-child(5){transform:rotate(180deg) translateY(2px);animation-delay:3s}
+.sigil-moons i:nth-child(6){transform:rotate(225deg) translateY(2px);animation-delay:3.75s}
+.sigil-moons i:nth-child(7){transform:rotate(270deg) translateY(2px);animation-delay:4.5s}
+.sigil-moons i:nth-child(8){transform:rotate(315deg) translateY(2px);animation-delay:5.25s}
+
+/* Conic sweep — slow radar pulse at mid depth */
+.sigil-sweep{position:absolute;inset:14%;z-index:2;pointer-events:none;background:conic-gradient(from 270deg,transparent 0deg,#d9b75d22 20deg,#d9b75d55 35deg,#d9b75d22 50deg,transparent 70deg,transparent 360deg);border-radius:50%;mask:radial-gradient(circle at center,transparent 38%,#000 42%,#000 50%,transparent 54%);-webkit-mask:radial-gradient(circle at center,transparent 38%,#000 42%,#000 50%,transparent 54%);animation:sigil-rotate-simple 12s linear infinite}
+
+/* Aurora glow at peak — soft amber bloom behind the sigil */
+.sigil-aura{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at center,#d9b75d66 0%,#c7965422 30%,transparent 65%);border-radius:50%;animation:sigil-aura 6s ease-in-out infinite;transform-origin:center}
+
+@keyframes sigil-breathe{
+  0%,100%{transform:scale(.94);filter:drop-shadow(0 0 16px #d9b75d33) hue-rotate(0deg) saturate(1)}
+  50%{transform:scale(1.12);filter:drop-shadow(0 0 48px #d9b75d) drop-shadow(0 0 12px #e8c47a99) hue-rotate(-8deg) saturate(1.25)}
+}
+@keyframes sigil-ripple{
+  0%{transform:translate(-50%,-50%) scale(.3);opacity:0;border-color:#d9b75d}
+  10%{opacity:.7}
+  100%{transform:translate(-50%,-50%) scale(2.6);opacity:0;border-color:#c79654}
+}
+@keyframes sigil-gear-outer{
+  0%,100%{transform:translate(-50%,-50%) rotate(0deg)}
+  40%,60%{transform:translate(-50%,-50%) rotate(30deg)}
+}
+@keyframes sigil-gear-mid{
+  0%,100%{transform:translate(-50%,-50%) rotate(0deg)}
+  40%,60%{transform:translate(-50%,-50%) rotate(-24deg)}
+}
+@keyframes sigil-gear-inner{
+  0%,100%{transform:translate(-50%,-50%) rotate(0deg)}
+  40%,60%{transform:translate(-50%,-50%) rotate(45deg)}
+}
+@keyframes sigil-moon-glow{
+  0%,85%,100%{background:radial-gradient(circle at 35% 35%,#8a6530,#3a2810);box-shadow:0 0 4px #d9b75d22;transform:rotate(var(--rot,0deg)) translateY(2px) scale(.8)}
+  10%,25%{background:radial-gradient(circle at 35% 35%,#fff5d1,#d9b75d);box-shadow:0 0 18px #f3e3b8,0 0 32px #d9b75daa;transform:rotate(var(--rot,0deg)) translateY(2px) scale(1.4)}
+}
 @keyframes sigil-rotate-simple{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.sigil,.sigil-ring,.sigil-ticks,.sigil-sweep{animation:none!important}}
+@keyframes sigil-aura{
+  0%,100%{transform:scale(.8);opacity:.2}
+  50%{transform:scale(1.3);opacity:.85}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .sigil,.sigil-ring,.sigil-sweep,.sigil-ripple,.sigil-moons,.sigil-moons i,.sigil-aura{animation:none!important}
+}
 .tag{max-width:640px;margin:30px auto 0;font-size:clamp(20px,3.2vw,28px);font-style:italic;line-height:1.35}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 30px;margin-top:28px;border:1px solid var(--gold);border-radius:12px;background:#39462e;color:#f1e5c5;text-decoration:none;font-size:16px;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 0 0 4px #d9b75d14,0 10px 30px #0006;transition:background .15s}
 .btn:hover{background:#45553a}
@@ -197,11 +235,15 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
       <div class="rule" aria-hidden="true"><i></i><b></b><i></i></div>
     </div>
     <div class="sigil-stage" aria-hidden="true">
+      <div class="sigil-aura"></div>
+      <div class="sigil-ripple"></div>
+      <div class="sigil-ripple"></div>
+      <div class="sigil-ripple"></div>
       <div class="sigil-ring sigil-ring-outer"></div>
       <div class="sigil-ring sigil-ring-mid"></div>
       <div class="sigil-ring sigil-ring-inner"></div>
-      <div class="sigil-ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="sigil-sweep"></div>
+      <div class="sigil-moons"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <img class="sigil" src="assets/botanical-hero-clear.webp?v=engraved01" alt="" width="231" height="263">
     </div>
   </div>
