@@ -54,23 +54,66 @@
     return clamp(Math.log(1 + T/KAPPA_T) / Math.log(1 + T_SAT/KAPPA_T));
   }
 
-  function normalize(rawTerps){
+  // State-neutral midpoint for each terpene (mean across 5 canonical states).
+  // Per BLEND doctrine ("UNKNOWN must never be treated as zero") this is the
+  // baseline we fall back to when a terpene is absent from source data —
+  // it keeps the vector from being falsely pulled toward CREATIVE/SOCIAL.
+  var NEUTRAL = (function(){
+    var acc = [0,0,0,0,0,0,0];
+    var count = 0;
+    Object.keys(STATES).forEach(function(k){
+      STATES[k].forEach(function(v,i){ acc[i] += v; });
+      count++;
+    });
+    return acc.map(function(v){ return v/count; });
+  })();
+
+  function normalize(rawTerps, opts){
     // rawTerps: { myrcene, caryophyllene, limonene, pinene, linalool, terpinolene, humulene }
-    //           values are % w/w (0..~3). Returns normalized vector [m',c',l',p',n',t',h'] + T'
+    //           values are % w/w (0..~3). null/undefined = UNKNOWN per BLEND doctrine.
+    // opts.explicitZero: when true, treat 0 as zero (user explicitly observed "not present")
+    //                    when false (default), treat 0/null/undefined as UNKNOWN
     rawTerps = rawTerps || {};
-    var m = normalize1(rawTerps.myrcene);
-    var c = normalize1(rawTerps.caryophyllene);
-    var l = normalize1(rawTerps.limonene);
-    var p = normalize1(rawTerps.pinene);
-    var n = normalizeLinalool(rawTerps.linalool);
-    var t = normalize1(rawTerps.terpinolene);
-    var h = normalize1(rawTerps.humulene);
-    var totalRaw = (Number(rawTerps.myrcene)||0) + (Number(rawTerps.caryophyllene)||0) +
-                   (Number(rawTerps.limonene)||0) + (Number(rawTerps.pinene)||0) +
-                   (Number(rawTerps.linalool)||0) + (Number(rawTerps.terpinolene)||0) +
-                   (Number(rawTerps.humulene)||0);
-    var T = normalizeTotal(totalRaw);
-    return { vector:[m,c,l,p,n,t,h], T:T, totalRaw:totalRaw };
+    opts = opts || {};
+    var explicitZero = !!opts.explicitZero;
+
+    // Mask: 1 = known, 0 = UNKNOWN
+    var mask = TERP_ORDER.map(function(terp){
+      var v = rawTerps[terp];
+      if (v == null) return 0;
+      if (!explicitZero && Number(v) === 0) return 0;
+      return 1;
+    });
+
+    // Build vector: known values get normalized, UNKNOWN uses state-neutral midpoint
+    var vector = TERP_ORDER.map(function(terp, i){
+      if (mask[i] === 0) return NEUTRAL[i];
+      var rawV = Number(rawTerps[terp]) || 0;
+      if (terp === 'linalool') return normalizeLinalool(rawV);
+      return normalize1(rawV);
+    });
+
+    var knownCount = mask.reduce(function(a,b){ return a+b; }, 0);
+    var totalRawKnown = TERP_ORDER.reduce(function(sum, terp, i){
+      return mask[i] ? sum + (Number(rawTerps[terp])||0) : sum;
+    }, 0);
+    var T = knownCount > 0 ? normalizeTotal(totalRawKnown * (7/Math.max(1, knownCount))) : 0;
+
+    // Confidence tier per BLEND evidence ladder
+    var confidence;
+    if (knownCount === 0) confidence = 'UNKNOWN';
+    else if (knownCount >= 5) confidence = 'MEASURED';
+    else if (knownCount >= 3) confidence = 'REPORTED';
+    else confidence = 'ESTIMATED';
+
+    return {
+      vector: vector,
+      mask: mask,
+      knownCount: knownCount,
+      confidence: confidence,
+      T: T,
+      totalRaw: totalRawKnown
+    };
   }
 
   // ---- V1 LOCKED axes ------------------------------------------------------
@@ -132,18 +175,34 @@
   }
 
   // ---- Coverage / distance -------------------------------------------------
-  function distance(vA, vB){
-    var sum = 0;
-    for (var i = 0; i < vA.length; i++){
-      var d = vA[i] - vB[i];
-      sum += d * d;
+  function distance(vA, vB, mask){
+    // If mask provided, only compare the dimensions marked known, with
+    // normalization so a partially-known vector isn't artificially closer.
+    if (mask && mask.length === vA.length){
+      var sum = 0, cnt = 0;
+      for (var i = 0; i < vA.length; i++){
+        if (!mask[i]) continue;
+        var d = vA[i] - vB[i];
+        sum += d * d;
+        cnt++;
+      }
+      if (cnt === 0) return Infinity; // nothing known => undefined distance
+      // Scale the sum up by (total dims / known dims) to prevent artificial
+      // closeness when only a few dims are known
+      return Math.sqrt(sum * (vA.length / cnt));
     }
-    return Math.sqrt(sum);
+    var sum2 = 0;
+    for (var j = 0; j < vA.length; j++){
+      var dd = vA[j] - vB[j];
+      sum2 += dd * dd;
+    }
+    return Math.sqrt(sum2);
   }
-  function coverage(vector, stateName){
+  function coverage(vector, stateName, mask){
     var s = STATES[String(stateName).toUpperCase()];
     if (!s) return 0;
-    var d = distance(vector, s);
+    var d = distance(vector, s, mask);
+    if (!isFinite(d)) return 0;
     return 1 / (1 + d);
   }
   function coverageBand(c){
@@ -152,15 +211,15 @@
     if (c >= 0.40) return 'weak';
     return 'missing';
   }
-  function allCoverage(vector){
+  function allCoverage(vector, mask){
     var out = {};
-    Object.keys(STATES).forEach(function(k){ out[k] = coverage(vector, k); });
+    Object.keys(STATES).forEach(function(k){ out[k] = coverage(vector, k, mask); });
     return out;
   }
-  function closestState(vector){
+  function closestState(vector, mask){
     var best = null;
     Object.keys(STATES).forEach(function(k){
-      var d = distance(vector, STATES[k]);
+      var d = distance(vector, STATES[k], mask);
       if (!best || d < best.d) best = { state:k, d:d, coverage: 1/(1+d) };
     });
     return best;
@@ -207,23 +266,46 @@
       humulene:      t.humulene || 0
     };
   }
+  // Vector + confidence. Returns an object with .vector .mask .confidence
+  // Callers that want just the vector can read .vector.
   function catalogToVector(catalogEntry){
-    // Verified entries: use batch %. Non-verified: fallback to presence vector built
-    // from the terps[] array (rough ternary indicator).
+    // MEASURED: VERIFIED entries with batch.terps carrying real % values
     if (catalogEntry.verified && catalogEntry.batch && catalogEntry.batch.terps){
       var raw = terpsFromBatch(catalogEntry.batch);
-      return normalize(raw).vector;
+      var out = normalize(raw);
+      // Promote or demote confidence based on how many terps were present in batch
+      var confidence = catalogEntry.batch.source && catalogEntry.batch.source.indexOf('COA') >= 0
+        ? (out.knownCount >= 5 ? 'MEASURED' : 'REPORTED')
+        : (out.knownCount >= 5 ? 'REPORTED' : 'ESTIMATED');
+      out.confidence = confidence;
+      // Backward compat: callers that use the returned value directly as a vector
+      // should still work (array-indexed access via .vector).
+      out.vector.mask = out.mask;
+      out.vector.confidence = confidence;
+      return out.vector;
     }
-    // Presence fallback: each listed terp = 0.6% (midrange), unlisted = 0
-    var raw2 = { myrcene:0, caryophyllene:0, limonene:0, pinene:0, linalool:0, terpinolene:0, humulene:0 };
+    // ESTIMATED: non-verified entries with a ranked terps[] list.
+    // Per BLEND doctrine: these are RANKED only, not measured. Fill the named
+    // terps with their rank-estimated % and leave others UNKNOWN (not zero).
+    var raw2 = {};
     (catalogEntry.terps || []).forEach(function(name, idx){
       var k = String(name).toLowerCase();
-      // Dominant gets 0.9, support 0.5, trailing 0.3
+      if (k.indexOf('caryo') === 0) k = 'caryophyllene';
+      // Dominant gets 0.9%, support 0.5%, trailing 0.3%
       var level = idx === 0 ? 0.9 : (idx === 1 ? 0.5 : 0.3);
-      if (raw2.hasOwnProperty(k)) raw2[k] = level;
-      else if (k === 'caryophyllene' || k.indexOf('caryo') === 0) raw2.caryophyllene = level;
+      if (TERP_ORDER.indexOf(k) >= 0) raw2[k] = level;
     });
-    return normalize(raw2).vector;
+    var out2 = normalize(raw2);
+    // Rank-only data = ESTIMATED tier at best
+    out2.confidence = 'ESTIMATED';
+    out2.vector.mask = out2.mask;
+    out2.vector.confidence = 'ESTIMATED';
+    return out2.vector;
+  }
+  // Convenience: returns a full {vector,mask,confidence} object
+  function catalogToVectorFull(catalogEntry){
+    var v = catalogToVector(catalogEntry);
+    return { vector: v, mask: v.mask, confidence: v.confidence };
   }
 
   // ---- Kief Extension V1 (strain-separated kief as precision modifier) -----
@@ -255,7 +337,9 @@
   window.LS_STATE_ENGINE = {
     TERP_ORDER: TERP_ORDER,
     STATES: STATES,
+    NEUTRAL: NEUTRAL,
     KIEF_BOOSTERS: KIEF_BOOSTERS,
+    EVIDENCE_TIERS: ['MEASURED','REPORTED','ESTIMATED','UNKNOWN'],
     normalize: normalize,
     normalize1: normalize1,
     normalizeLinalool: normalizeLinalool,
@@ -271,6 +355,7 @@
     blend: blend,
     bestBlend: bestBlend,
     catalogToVector: catalogToVector,
+    catalogToVectorFull: catalogToVectorFull,
     terpsFromBatch: terpsFromBatch,
     applyKief: applyKief
   };
