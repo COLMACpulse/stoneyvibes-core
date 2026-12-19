@@ -213,5 +213,32 @@ html body #pageShowcase .uda-header img.uda-icon{width:auto!important;height:aut
  html body #pageHome #lsExploreCard{display:none!important;}
 }
 
+/* UDA12 — MY STAR MAP: re-skin the former MY CONSTELLATION panel as a
+   vintage star chart. Deep navy field, cream star points, warm gold
+   descriptor caps, serif labels. Bridges the engraved botanical
+   aesthetic with the "map of your stash" concept. */
+html body .constellation-panel.starmap-panel{background:radial-gradient(ellipse at 50% 42%,#1f2a3e,#0b1020 72%);border:1px solid #4a4d6a;border-radius:16px;padding:20px 18px;margin:12px 0 24px;color:#eee5ce;position:relative;overflow:hidden}
+html body .constellation-panel.starmap-panel:before{content:"";position:absolute;inset:0;background:radial-gradient(1px 1px at 15% 20%,#eee5ce99,transparent),radial-gradient(1px 1px at 72% 48%,#eee5ce77,transparent),radial-gradient(1px 1px at 38% 78%,#eee5ce55,transparent),radial-gradient(1.5px 1.5px at 88% 15%,#eee5ceaa,transparent),radial-gradient(1px 1px at 22% 62%,#eee5ce66,transparent);pointer-events:none;opacity:.6}
+html body .constellation-panel.starmap-panel>*{position:relative}
+html body .constellation-panel.starmap-panel h2{color:#eee5ce;letter-spacing:.14em;font:400 clamp(20px,2.6vw,30px)/1.2 Georgia,serif;margin:0 0 6px}
+html body .constellation-panel.starmap-panel .constellation-key{font:italic 13px/1.5 Georgia,serif;color:#c5c2ae;max-width:680px}
+html body .constellation-panel.starmap-panel .constellation-sky{margin:12px 0;border:1px solid #2a3351;border-radius:12px;background:linear-gradient(180deg,#0a0e1c 0%,#131a2e 50%,#0a0e1c 100%);overflow:hidden}
+html body .constellation-panel.starmap-panel .constellation-sky svg{width:100%;height:auto;max-height:520px;display:block}
+html body .constellation-panel.starmap-panel .constellation-star{fill:#f3e3b8;filter:drop-shadow(0 0 6px #eee5ce88);cursor:pointer;transition:filter .2s}
+html body .constellation-panel.starmap-panel .constellation-star:hover,html body .constellation-panel.starmap-panel .constellation-star:focus{filter:drop-shadow(0 0 10px #d9b75d)}
+html body .constellation-panel.starmap-panel .constellation-sky svg line{stroke:#c79654;stroke-opacity:.45;stroke-width:.8}
+html body .constellation-panel.starmap-panel .constellation-detail{background:#0e1427cc;border:1px solid #3a4162;border-radius:10px;padding:14px;color:#eee5ce;margin-top:12px}
+html body .constellation-panel.starmap-panel .constellation-detail h3{color:#f3e3b8;font:400 18px/1.2 Georgia,serif;letter-spacing:.08em;margin:0 0 6px}
+html body .constellation-panel.starmap-panel .constellation-detail p{font:italic 13px/1.5 Georgia,serif;color:#c5c2ae;margin:4px 0}
+html body .constellation-panel.starmap-panel .constellation-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+html body .constellation-panel.starmap-panel .constellation-list button{font-size:12px;min-height:40px;background:#131a2e;border:1px solid #3a4162;color:#eee5ce;font-family:Georgia,serif;letter-spacing:.06em}
+html body .constellation-panel.starmap-panel .constellation-list button:hover{background:#1a2341;border-color:#c79654}
+html body .constellation-panel.starmap-panel .constellation-refresh{background:#1a2341;color:#eee5ce;border:1px solid #c7965466;font-family:Georgia,serif;letter-spacing:.14em;font-size:11px;padding:10px 16px}
+html body .constellation-panel.starmap-panel .constellation-refresh:hover{border-color:#c79654;background:#242c4d}
+html body .constellation-panel.starmap-panel .atlas-example{display:none}
+html body .constellation-panel.starmap-panel .atlas-grid{display:block}
+html body .constellation-panel.starmap-panel .constellation-sky svg path[stroke="#85a19c"],html body .constellation-panel.starmap-panel .constellation-sky svg path[stroke="#a87a96"]{display:none}
+html body .constellation-panel.starmap-panel .constellation-sky svg circle[fill="#85a19c"]{fill:#eee5ce;opacity:.3}
+
 
 
