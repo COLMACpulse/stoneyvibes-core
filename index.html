@@ -254,7 +254,7 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 /* ===== COSMIC HERO (nebula-backed state space) ===== */
 .cosmoHero{position:relative;margin:36px auto 0;max-width:1180px;padding:12px;background:#04060c;border:0.5px solid rgba(217,183,93,0.28);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,0.65),inset 0 0 160px rgba(0,0,0,0.5),inset 0 0 40px rgba(217,183,93,0.05);overflow:hidden}
 /* Deep-space backdrop — soft nebula glows in CSS, then the SVG state field on top */
-.cosmoHeroBg{position:absolute;inset:12px;border-radius:12px;pointer-events:none;background:
+.cosmoHeroBg{position:absolute;inset:12px;border-radius:12px;pointer-events:none;z-index:0;background:
   radial-gradient(ellipse 520px 340px at 50% 16%, rgba(232,165,71,0.22), transparent 70%),
   radial-gradient(ellipse 380px 260px at 88% 48%, rgba(170,207,230,0.18), transparent 70%),
   radial-gradient(ellipse 380px 260px at 76% 86%, rgba(126,92,179,0.20), transparent 70%),
@@ -262,7 +262,12 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
   radial-gradient(ellipse 380px 260px at 12% 48%, rgba(138,176,96,0.14), transparent 70%),
   radial-gradient(ellipse at center, #0a0e1a 0%, #04060c 100%)}
 .cosmoHeroBg::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 25%,rgba(4,6,12,0.55) 80%,rgba(4,6,12,0.75) 100%);border-radius:12px}
-.cosmoHeroSvg{position:relative;z-index:1;width:100%;height:auto;display:block;aspect-ratio:1400/600;shape-rendering:geometricPrecision}
+/* Faint crystalline facet pattern — SVG-tiled triangles across the WHOLE frame.
+   No JS, no measurement, no clumping possible. Pulses with a slow opacity breath. */
+.cosmoHeroPattern{position:absolute;inset:12px;border-radius:12px;pointer-events:none;z-index:1;width:calc(100% - 24px);height:calc(100% - 24px);opacity:0.32;mix-blend-mode:screen;animation:cosmoHeroPatternPulse 14s ease-in-out infinite}
+@keyframes cosmoHeroPatternPulse{0%,100%{opacity:0.24}50%{opacity:0.40}}
+@media (prefers-reduced-motion: reduce){.cosmoHeroPattern{animation:none;opacity:0.26}}
+.cosmoHeroSvg{position:relative;z-index:2;width:100%;height:auto;display:block;aspect-ratio:1400/600;shape-rendering:geometricPrecision}
 .cosmoHeroCaption{position:relative;z-index:1;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:12px;color:#c5c2ae;letter-spacing:0.22em;margin-top:4px;padding:8px}
 
 /* === HERO COSMIC ANIMATIONS === */
@@ -512,6 +517,23 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
   <!-- Cosmic state space hero -->
   <div class="cosmoHero" aria-hidden="true">
     <div class="cosmoHeroBg"></div>
+    <svg class="cosmoHeroPattern" viewBox="0 0 1400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="cosmoCrystalFacets" x="0" y="0" width="140" height="121" patternUnits="userSpaceOnUse">
+          <!-- Triangular facet lines forming an isometric crystalline tiling -->
+          <path d="M0,0 L70,60.5 L140,0" stroke="rgba(170,207,230,0.22)" stroke-width="0.5" fill="none"/>
+          <path d="M0,121 L70,60.5 L140,121" stroke="rgba(170,207,230,0.22)" stroke-width="0.5" fill="none"/>
+          <path d="M70,0 L70,121" stroke="rgba(170,207,230,0.10)" stroke-width="0.35" fill="none"/>
+          <!-- Vertex dots -->
+          <circle cx="70" cy="60.5" r="1.1" fill="rgba(170,207,230,0.45)"/>
+          <circle cx="0" cy="0" r="0.9" fill="rgba(170,207,230,0.35)"/>
+          <circle cx="140" cy="0" r="0.9" fill="rgba(170,207,230,0.35)"/>
+          <circle cx="0" cy="121" r="0.9" fill="rgba(170,207,230,0.35)"/>
+          <circle cx="140" cy="121" r="0.9" fill="rgba(170,207,230,0.35)"/>
+        </pattern>
+      </defs>
+      <rect width="1400" height="600" fill="url(#cosmoCrystalFacets)"/>
+    </svg>
     <svg class="cosmoHeroSvg" viewBox="0 0 1400 600" preserveAspectRatio="xMidYMid meet">
       <defs>
         <radialGradient id="ch-glow-cre" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd76b" stop-opacity="0.9"/><stop offset="30%" stop-color="#e8a547" stop-opacity="0.5"/><stop offset="100%" stop-color="#e8a547" stop-opacity="0"/></radialGradient>
