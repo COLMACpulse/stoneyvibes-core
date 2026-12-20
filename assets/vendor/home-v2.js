@@ -45,170 +45,153 @@
 
     // ===== NEW SVG ICONS (cream-gold, hatched, single-object, nothing extra) =====
 
-    // NAVIGATE — compass rose star w/ cross-hatch + outer ring + cardinal ticks
+    // NAVIGATE — compass rose star. VERTICAL-point has HORIZONTAL hatching; HORIZONTAL-point has VERTICAL hatching.
     navigate:
-      '<defs>'+
-        '<pattern id="h2p-nv" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.6"/></pattern>'+
-        '<pattern id="h2p-nv2" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.3" opacity="0.4"/></pattern>'+
-      '</defs>'+
-      '<g fill="none" stroke="#e8d5a8" stroke-linecap="round" stroke-linejoin="round">'+
-        // Outer ring
-        '<circle cx="48" cy="48" r="40" stroke-width="0.6" opacity="0.5"/>'+
-        '<circle cx="48" cy="48" r="38" stroke-width="1.2"/>'+
-        // Cardinal tick marks (N/S/E/W)
-        '<g stroke-width="0.8" opacity="0.7">'+
-          '<line x1="48" y1="6" x2="48" y2="10"/>'+
-          '<line x1="48" y1="86" x2="48" y2="90"/>'+
-          '<line x1="6" y1="48" x2="10" y2="48"/>'+
-          '<line x1="86" y1="48" x2="90" y2="48"/>'+
-        '</g>'+
-        // Vertical diamond (primary) — cross-hatched
-        '<path d="M48 10 L54 48 L48 86 L42 48 Z" fill="url(#h2p-nv)"/>'+
-        '<path d="M48 10 L54 48 L48 86 L42 48 Z" fill="url(#h2p-nv2)"/>'+
+      '<g fill="none" stroke="#d9b75d" stroke-linecap="round" stroke-linejoin="round">'+
+        // Horizontal point (background) — vertical hatching, explicit lines
+        '<path d="M10 48 L48 54 L86 48 L48 42 Z" stroke-width="1.6"/>'+
+        '<line x1="20" y1="45.5" x2="20" y2="50.5" stroke-width="0.7"/>'+
+        '<line x1="26" y1="44" x2="26" y2="52" stroke-width="0.7"/>'+
+        '<line x1="32" y1="43" x2="32" y2="53" stroke-width="0.7"/>'+
+        '<line x1="38" y1="42.5" x2="38" y2="53.5" stroke-width="0.7"/>'+
+        '<line x1="58" y1="42.5" x2="58" y2="53.5" stroke-width="0.7"/>'+
+        '<line x1="64" y1="43" x2="64" y2="53" stroke-width="0.7"/>'+
+        '<line x1="70" y1="44" x2="70" y2="52" stroke-width="0.7"/>'+
+        '<line x1="76" y1="45.5" x2="76" y2="50.5" stroke-width="0.7"/>'+
+        // Vertical point (foreground) — horizontal hatching, explicit lines
         '<path d="M48 10 L54 48 L48 86 L42 48 Z" stroke-width="1.6"/>'+
-        '<line x1="48" y1="10" x2="48" y2="86" stroke-width="0.5" opacity="0.5"/>'+
-        // Horizontal diamond (secondary)
-        '<path d="M10 48 L48 54 L86 48 L48 42 Z" fill="url(#h2p-nv)" fill-opacity="0.7"/>'+
-        '<path d="M10 48 L48 54 L86 48 L48 42 Z" stroke-width="1.4"/>'+
-        '<line x1="10" y1="48" x2="86" y2="48" stroke-width="0.5" opacity="0.5"/>'+
-        // Diagonal rays (shorter, less emphasis)
-        '<line x1="48" y1="48" x2="28" y2="28" stroke-width="0.7" opacity="0.6"/>'+
-        '<line x1="48" y1="48" x2="68" y2="28" stroke-width="0.7" opacity="0.6"/>'+
-        '<line x1="48" y1="48" x2="68" y2="68" stroke-width="0.7" opacity="0.6"/>'+
-        '<line x1="48" y1="48" x2="28" y2="68" stroke-width="0.7" opacity="0.6"/>'+
-        // Center hub
-        '<circle cx="48" cy="48" r="3.5" fill="#e8d5a8" stroke="none"/>'+
-        '<circle cx="48" cy="48" r="1.5" fill="#1a1a14" stroke="none"/>'+
+        '<line x1="45.5" y1="20" x2="50.5" y2="20" stroke-width="0.7"/>'+
+        '<line x1="44" y1="26" x2="52" y2="26" stroke-width="0.7"/>'+
+        '<line x1="43" y1="32" x2="53" y2="32" stroke-width="0.7"/>'+
+        '<line x1="42.5" y1="38" x2="53.5" y2="38" stroke-width="0.7"/>'+
+        '<line x1="42.5" y1="58" x2="53.5" y2="58" stroke-width="0.7"/>'+
+        '<line x1="43" y1="64" x2="53" y2="64" stroke-width="0.7"/>'+
+        '<line x1="44" y1="70" x2="52" y2="70" stroke-width="0.7"/>'+
+        '<line x1="45.5" y1="76" x2="50.5" y2="76" stroke-width="0.7"/>'+
       '</g>',
 
-    // LENSES — magnifying glass w/ cross-hatched lens + grip hatched handle
+    // LENSES — magnifier. Lens has DIAGONAL hatching (clipPath to circle). Solid thick handle.
     lenses:
-      '<defs>'+
-        '<pattern id="h2p-ln" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.6"/></pattern>'+
-        '<pattern id="h2p-ln2" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.3" opacity="0.4"/></pattern>'+
-      '</defs>'+
-      '<g fill="none" stroke="#e8d5a8" stroke-linecap="round" stroke-linejoin="round">'+
-        // Lens outer thick rim
-        '<circle cx="38" cy="38" r="26" stroke-width="0.6" opacity="0.5"/>'+
-        // Lens cross-hatched glass
-        '<circle cx="38" cy="38" r="23" fill="url(#h2p-ln)" fill-opacity="0.9"/>'+
-        '<circle cx="38" cy="38" r="23" fill="url(#h2p-ln2)" fill-opacity="0.7"/>'+
-        '<circle cx="38" cy="38" r="23" stroke-width="1.8"/>'+
-        // Inner reflection arc (highlight suggesting glass)
-        '<path d="M22 32 Q28 20 42 20" stroke-width="1.1" opacity="0.7" fill="none"/>'+
-        '<path d="M24 36 Q30 26 40 26" stroke-width="0.6" opacity="0.5" fill="none"/>'+
-        // Handle — thick with inner line for depth + hatching grip
-        '<line x1="55" y1="55" x2="82" y2="82" stroke-width="5"/>'+
-        '<line x1="55" y1="55" x2="82" y2="82" stroke="#1a1a14" stroke-width="0.4" opacity="0.5"/>'+
-        '<g stroke-width="0.5" opacity="0.5">'+
-          '<line x1="64" y1="70" x2="70" y2="64"/>'+
-          '<line x1="68" y1="74" x2="74" y2="68"/>'+
-          '<line x1="72" y1="78" x2="78" y2="72"/>'+
+      '<defs><clipPath id="h2cp-ln"><circle cx="38" cy="38" r="23"/></clipPath></defs>'+
+      '<g fill="none" stroke="#d9b75d" stroke-linecap="round" stroke-linejoin="round">'+
+        // Diagonal hatching clipped to lens interior
+        '<g clip-path="url(#h2cp-ln)" stroke-width="0.8">'+
+          '<line x1="4" y1="20" x2="60" y2="-36"/>'+
+          '<line x1="4" y1="28" x2="68" y2="-36"/>'+
+          '<line x1="4" y1="36" x2="76" y2="-36"/>'+
+          '<line x1="4" y1="44" x2="80" y2="-32"/>'+
+          '<line x1="4" y1="52" x2="80" y2="-24"/>'+
+          '<line x1="4" y1="60" x2="80" y2="-16"/>'+
+          '<line x1="8" y1="64" x2="80" y2="-8"/>'+
+          '<line x1="16" y1="64" x2="80" y2="0"/>'+
+          '<line x1="24" y1="64" x2="80" y2="8"/>'+
+          '<line x1="32" y1="64" x2="80" y2="16"/>'+
+          '<line x1="40" y1="64" x2="80" y2="24"/>'+
+          '<line x1="48" y1="64" x2="80" y2="32"/>'+
+          '<line x1="56" y1="64" x2="80" y2="40"/>'+
         '</g>'+
+        // Lens rim
+        '<circle cx="38" cy="38" r="23" stroke-width="1.9"/>'+
+        // Handle — solid thick gold
+        '<line x1="55" y1="55" x2="82" y2="82" stroke-width="5.5"/>'+
       '</g>',
 
-    // PATTERNS — pentagon constellation w/ cross-hatch + inner pentagon + radial spokes
+    // PATTERNS — pentagon w/ DIAGONAL hatching inside (clipPath). 5 dots on vertices.
     patterns:
-      '<defs>'+
-        '<pattern id="h2p-pt" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.55"/></pattern>'+
-        '<pattern id="h2p-pt2" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.3" opacity="0.35"/></pattern>'+
-      '</defs>'+
-      '<g fill="none" stroke="#e8d5a8" stroke-linecap="round" stroke-linejoin="round">'+
-        // Outer pentagon — cross-hatched
-        '<path d="M48 10 L84 38 L70 82 L26 82 L12 38 Z" fill="url(#h2p-pt)" fill-opacity="0.7"/>'+
-        '<path d="M48 10 L84 38 L70 82 L26 82 L12 38 Z" fill="url(#h2p-pt2)" fill-opacity="0.5"/>'+
-        '<path d="M48 10 L84 38 L70 82 L26 82 L12 38 Z" stroke-width="1.6"/>'+
-        // Inner pentagon (half size)
-        '<path d="M48 30 L66 42 L60 64 L36 64 L30 42 Z" stroke-width="0.8" opacity="0.65"/>'+
-        // Radial spokes from center to each vertex
-        '<g stroke-width="0.5" opacity="0.5">'+
-          '<line x1="48" y1="48" x2="48" y2="12"/>'+
-          '<line x1="48" y1="48" x2="82" y2="38"/>'+
-          '<line x1="48" y1="48" x2="68" y2="80"/>'+
-          '<line x1="48" y1="48" x2="28" y2="80"/>'+
-          '<line x1="48" y1="48" x2="14" y2="38"/>'+
+      '<defs><clipPath id="h2cp-pt"><path d="M48 12 L82 38 L70 80 L26 80 L14 38 Z"/></clipPath></defs>'+
+      '<g fill="none" stroke="#d9b75d" stroke-linecap="round" stroke-linejoin="round">'+
+        // Hatching clipped to pentagon interior
+        '<g clip-path="url(#h2cp-pt)" stroke-width="0.8">'+
+          '<line x1="4" y1="24" x2="64" y2="-36"/>'+
+          '<line x1="4" y1="32" x2="72" y2="-36"/>'+
+          '<line x1="4" y1="40" x2="80" y2="-36"/>'+
+          '<line x1="4" y1="48" x2="88" y2="-36"/>'+
+          '<line x1="4" y1="56" x2="92" y2="-32"/>'+
+          '<line x1="4" y1="64" x2="92" y2="-24"/>'+
+          '<line x1="4" y1="72" x2="92" y2="-16"/>'+
+          '<line x1="4" y1="80" x2="92" y2="-8"/>'+
+          '<line x1="4" y1="88" x2="92" y2="0"/>'+
+          '<line x1="12" y1="92" x2="92" y2="12"/>'+
+          '<line x1="20" y1="92" x2="92" y2="20"/>'+
+          '<line x1="28" y1="92" x2="92" y2="28"/>'+
+          '<line x1="36" y1="92" x2="92" y2="36"/>'+
+          '<line x1="44" y1="92" x2="92" y2="44"/>'+
+          '<line x1="52" y1="92" x2="92" y2="52"/>'+
+          '<line x1="60" y1="92" x2="92" y2="60"/>'+
+          '<line x1="68" y1="92" x2="92" y2="68"/>'+
         '</g>'+
-        // 5 node dots + outer ring around each
-        '<circle cx="48" cy="10" r="3.5" fill="#e8d5a8" stroke="none"/>'+
-        '<circle cx="48" cy="10" r="2" fill="#1a1a14" stroke="none"/>'+
-        '<circle cx="84" cy="38" r="3" fill="#e8d5a8" stroke="none"/>'+
-        '<circle cx="70" cy="82" r="3" fill="#e8d5a8" stroke="none"/>'+
-        '<circle cx="26" cy="82" r="3" fill="#e8d5a8" stroke="none"/>'+
-        '<circle cx="12" cy="38" r="3" fill="#e8d5a8" stroke="none"/>'+
-        // Center hub
-        '<circle cx="48" cy="48" r="2.5" fill="#e8d5a8" stroke="none"/>'+
-        '<circle cx="48" cy="48" r="1" fill="#1a1a14" stroke="none"/>'+
+        // Pentagon outline
+        '<path d="M48 12 L82 38 L70 80 L26 80 L14 38 Z" stroke-width="1.8"/>'+
+        // 5 node dots at vertices
+        '<circle cx="48" cy="12" r="3" fill="#d9b75d" stroke="none"/>'+
+        '<circle cx="82" cy="38" r="3" fill="#d9b75d" stroke="none"/>'+
+        '<circle cx="70" cy="80" r="3" fill="#d9b75d" stroke="none"/>'+
+        '<circle cx="26" cy="80" r="3" fill="#d9b75d" stroke="none"/>'+
+        '<circle cx="14" cy="38" r="3" fill="#d9b75d" stroke="none"/>'+
       '</g>',
 
-    // EDIBLE — dropper bottle w/ cross-hatch + label band + fill level + droplet
+    // EDIBLE — dropper bottle. Body has VERTICAL hatching (follows bottle axis). Solid cap.
     edible:
-      '<defs>'+
-        '<pattern id="h2p-ed" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.6"/></pattern>'+
-        '<pattern id="h2p-ed2" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.3" opacity="0.35"/></pattern>'+
-      '</defs>'+
-      '<g fill="none" stroke="#e8d5a8" stroke-linecap="round" stroke-linejoin="round">'+
-        // Cap — ridged top
-        '<rect x="36" y="10" width="24" height="12" rx="1.5" fill="#e8d5a8" fill-opacity="0.7"/>'+
-        '<rect x="36" y="10" width="24" height="12" rx="1.5" stroke-width="1.4"/>'+
-        '<line x1="38" y1="14" x2="58" y2="14" stroke="#1a1a14" stroke-width="0.4" opacity="0.4"/>'+
-        '<line x1="38" y1="18" x2="58" y2="18" stroke="#1a1a14" stroke-width="0.4" opacity="0.4"/>'+
-        // Neck ring
-        '<rect x="42" y="22" width="12" height="6" stroke-width="1.3"/>'+
-        '<line x1="42" y1="25" x2="54" y2="25" stroke-width="0.4" opacity="0.5"/>'+
-        // Bottle body — cross-hatched
-        '<path d="M28 28 L68 28 L72 40 Q76 54 70 66 L68 78 Q66 86 58 86 L38 86 Q30 86 28 78 L26 66 Q20 54 24 40 Z" fill="url(#h2p-ed)" fill-opacity="0.85"/>'+
-        '<path d="M28 28 L68 28 L72 40 Q76 54 70 66 L68 78 Q66 86 58 86 L38 86 Q30 86 28 78 L26 66 Q20 54 24 40 Z" fill="url(#h2p-ed2)" fill-opacity="0.6"/>'+
-        '<path d="M28 28 L68 28 L72 40 Q76 54 70 66 L68 78 Q66 86 58 86 L38 86 Q30 86 28 78 L26 66 Q20 54 24 40 Z" stroke-width="1.7"/>'+
-        // Label band
-        '<rect x="28" y="44" width="43" height="14" stroke-width="0.6" opacity="0.5"/>'+
-        '<line x1="32" y1="50" x2="66" y2="50" stroke-width="0.5" opacity="0.5"/>'+
-        '<line x1="32" y1="54" x2="60" y2="54" stroke-width="0.4" opacity="0.4"/>'+
-        // Fill level line
-        '<path d="M26 66 Q35 62 48 64 Q60 66 72 62" stroke-width="0.8" opacity="0.7"/>'+
-        // Droplet forming at bottle bottom
-        '<path d="M48 76 Q46 82 48 86 Q50 82 48 76 Z" fill="#e8d5a8" fill-opacity="0.8" stroke-width="0.8"/>'+
+      '<defs><clipPath id="h2cp-ed"><path d="M28 28 L68 28 L72 40 Q76 54 70 66 L68 78 Q66 86 58 86 L38 86 Q30 86 28 78 L26 66 Q20 54 24 40 Z"/></clipPath></defs>'+
+      '<g fill="none" stroke="#d9b75d" stroke-linecap="round" stroke-linejoin="round">'+
+        // Cap — solid gold fill
+        '<rect x="36" y="12" width="24" height="10" rx="1.5" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="36" y="12" width="24" height="10" rx="1.5" stroke-width="1.6"/>'+
+        // Neck
+        '<rect x="42" y="22" width="12" height="6" stroke-width="1.5"/>'+
+        // Bottle body — VERTICAL hatching lines, clipped
+        '<g clip-path="url(#h2cp-ed)" stroke-width="0.8">'+
+          '<line x1="28" y1="28" x2="28" y2="90"/>'+
+          '<line x1="32" y1="28" x2="32" y2="90"/>'+
+          '<line x1="36" y1="28" x2="36" y2="90"/>'+
+          '<line x1="40" y1="28" x2="40" y2="90"/>'+
+          '<line x1="44" y1="28" x2="44" y2="90"/>'+
+          '<line x1="48" y1="28" x2="48" y2="90"/>'+
+          '<line x1="52" y1="28" x2="52" y2="90"/>'+
+          '<line x1="56" y1="28" x2="56" y2="90"/>'+
+          '<line x1="60" y1="28" x2="60" y2="90"/>'+
+          '<line x1="64" y1="28" x2="64" y2="90"/>'+
+          '<line x1="68" y1="28" x2="68" y2="90"/>'+
+        '</g>'+
+        // Bottle outline
+        '<path d="M28 28 L68 28 L72 40 Q76 54 70 66 L68 78 Q66 86 58 86 L38 86 Q30 86 28 78 L26 66 Q20 54 24 40 Z" stroke-width="1.8"/>'+
       '</g>',
 
-    // BUDTENDER — card w/ cross-hatched body + content lines + detailed QR + corner fold
+    // BUDTENDER — card. Body has HORIZONTAL hatching (follows card axis). Solid band + QR.
     budtender:
-      '<defs>'+
-        '<pattern id="h2p-bd" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.65"/></pattern>'+
-        '<pattern id="h2p-bd2" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.3" opacity="0.35"/></pattern>'+
-      '</defs>'+
-      '<g fill="none" stroke="#e8d5a8" stroke-linecap="round" stroke-linejoin="round">'+
-        // Card shadow hint (offset layer)
-        '<rect x="12" y="24" width="76" height="52" rx="5" opacity="0.25" stroke-width="0.6"/>'+
-        // Card body — cross-hatched
-        '<rect x="10" y="22" width="76" height="52" rx="5" fill="url(#h2p-bd)" fill-opacity="0.75"/>'+
-        '<rect x="10" y="22" width="76" height="52" rx="5" fill="url(#h2p-bd2)" fill-opacity="0.5"/>'+
-        '<rect x="10" y="22" width="76" height="52" rx="5" stroke-width="1.7"/>'+
-        // Top brand band (filled) w/ divider
-        '<rect x="10" y="22" width="76" height="12" rx="5" fill="#e8d5a8" fill-opacity="0.8"/>'+
-        '<rect x="10" y="22" width="76" height="12" rx="5" stroke-width="1.3"/>'+
-        '<line x1="10" y1="34" x2="86" y2="34" stroke-width="0.8" opacity="0.6"/>'+
-        // Brand mark on band (small circle)
-        '<circle cx="18" cy="28" r="2" fill="#1a1a14" stroke="none"/>'+
-        '<circle cx="18" cy="28" r="1" fill="#e8d5a8" stroke="none"/>'+
-        // Content lines (rows of text)
-        '<line x1="16" y1="43" x2="54" y2="43" stroke-width="0.9" opacity="0.75"/>'+
-        '<line x1="16" y1="49" x2="58" y2="49" stroke-width="0.6" opacity="0.5"/>'+
-        '<line x1="16" y1="55" x2="50" y2="55" stroke-width="0.9" opacity="0.75"/>'+
-        '<line x1="16" y1="61" x2="56" y2="61" stroke-width="0.6" opacity="0.5"/>'+
-        '<line x1="16" y1="67" x2="48" y2="67" stroke-width="0.6" opacity="0.5"/>'+
-        // Row bullets
-        '<circle cx="13" cy="43" r="0.8" fill="#e8d5a8" stroke="none"/>'+
-        '<circle cx="13" cy="55" r="0.8" fill="#e8d5a8" stroke="none"/>'+
-        // QR square — more cells for realism
-        '<rect x="60" y="42" width="20" height="20" fill="#1a1a14" fill-opacity="0.3" stroke-width="1.3"/>'+
-        '<rect x="62" y="44" width="4" height="4" fill="#e8d5a8" stroke="none"/>'+
-        '<rect x="74" y="44" width="4" height="4" fill="#e8d5a8" stroke="none"/>'+
-        '<rect x="62" y="56" width="4" height="4" fill="#e8d5a8" stroke="none"/>'+
-        '<rect x="68" y="46" width="2" height="2" fill="#e8d5a8" stroke="none"/>'+
-        '<rect x="71" y="50" width="2" height="2" fill="#e8d5a8" stroke="none"/>'+
-        '<rect x="66" y="52" width="2" height="2" fill="#e8d5a8" stroke="none"/>'+
-        '<rect x="74" y="54" width="2" height="2" fill="#e8d5a8" stroke="none"/>'+
-        '<rect x="70" y="56" width="2" height="2" fill="#e8d5a8" stroke="none"/>'+
-        '<rect x="76" y="58" width="2" height="2" fill="#e8d5a8" stroke="none"/>'+
+      '<defs><clipPath id="h2cp-bd"><rect x="10" y="34" width="76" height="40" rx="2"/></clipPath></defs>'+
+      '<g fill="none" stroke="#d9b75d" stroke-linecap="round" stroke-linejoin="round">'+
+        // Card body outline
+        '<rect x="10" y="22" width="76" height="52" rx="5" stroke-width="1.8"/>'+
+        // Top brand band — solid gold fill
+        '<rect x="10" y="22" width="76" height="12" rx="5" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="10" y="22" width="76" height="12" rx="5" stroke-width="1.8"/>'+
+        '<line x1="10" y1="34" x2="86" y2="34" stroke-width="1.2"/>'+
+        // Body hatching — HORIZONTAL parallel lines (clipped to card lower region)
+        '<g clip-path="url(#h2cp-bd)" stroke-width="0.8">'+
+          '<line x1="10" y1="38" x2="56" y2="38"/>'+
+          '<line x1="10" y1="41" x2="56" y2="41"/>'+
+          '<line x1="10" y1="44" x2="56" y2="44"/>'+
+          '<line x1="10" y1="47" x2="56" y2="47"/>'+
+          '<line x1="10" y1="50" x2="56" y2="50"/>'+
+          '<line x1="10" y1="53" x2="56" y2="53"/>'+
+          '<line x1="10" y1="56" x2="56" y2="56"/>'+
+          '<line x1="10" y1="59" x2="56" y2="59"/>'+
+          '<line x1="10" y1="62" x2="56" y2="62"/>'+
+          '<line x1="10" y1="65" x2="56" y2="65"/>'+
+          '<line x1="10" y1="68" x2="56" y2="68"/>'+
+          '<line x1="10" y1="71" x2="56" y2="71"/>'+
+        '</g>'+
+        // QR square — solid outline, cells
+        '<rect x="60" y="42" width="20" height="20" fill="none" stroke-width="1.6"/>'+
+        '<rect x="62" y="44" width="4" height="4" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="74" y="44" width="4" height="4" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="62" y="56" width="4" height="4" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="68" y="46" width="2" height="2" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="71" y="50" width="2" height="2" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="66" y="52" width="2" height="2" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="74" y="54" width="2" height="2" fill="#d9b75d" stroke="none"/>'+
+        '<rect x="70" y="56" width="2" height="2" fill="#d9b75d" stroke="none"/>'+
       '</g>',
 
     about:
