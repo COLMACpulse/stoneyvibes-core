@@ -265,6 +265,69 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 .cosmoHeroSvg{position:relative;z-index:1;width:100%;height:auto;display:block;aspect-ratio:1400/600;shape-rendering:geometricPrecision}
 .cosmoHeroCaption{position:relative;z-index:1;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:12px;color:#c5c2ae;letter-spacing:0.22em;margin-top:4px;padding:8px}
 
+/* === HERO COSMIC ANIMATIONS === */
+@keyframes hero-breathe{0%,100%{opacity:0.65;transform:scale(1)}50%{opacity:0.95;transform:scale(1.08)}}
+@keyframes hero-breathe-slow{0%,100%{opacity:0.5;transform:scale(1)}50%{opacity:0.88;transform:scale(1.12)}}
+@keyframes hero-core-pulse{0%,100%{opacity:0.85;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes hero-core-dim{0%,100%{opacity:0.6;transform:scale(1)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes hero-twinkle-a{0%,100%{opacity:0.3}50%{opacity:1}}
+@keyframes hero-twinkle-b{0%,100%{opacity:0.6}30%{opacity:0.15}70%{opacity:0.9}}
+@keyframes hero-twinkle-c{0%,100%{opacity:0.5}25%{opacity:1}60%{opacity:0.25}}
+@keyframes hero-dash-flow{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-14}}
+@keyframes hero-trail-breathe{0%,100%{opacity:0.25}50%{opacity:0.7}}
+@keyframes hero-ring-rotate{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes hero-center-glow{0%,100%{opacity:0.75}50%{opacity:1}}
+@keyframes hero-spark-1{0%{offset-distance:0%;opacity:0}5%{opacity:1}95%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes hero-spark-2{0%{offset-distance:0%;opacity:0}5%{opacity:1}95%{opacity:1}100%{offset-distance:100%;opacity:0}}
+
+.cosmoHeroSvg .hn-cre,.cosmoHeroSvg .hn-soc,.cosmoHeroSvg .hn-sle,.cosmoHeroSvg .hn-bod,.cosmoHeroSvg .hn-cal{transform-origin:center;transform-box:fill-box;animation:hero-breathe-slow 7s ease-in-out infinite}
+.cosmoHeroSvg .hn-cre{animation-delay:0s}
+.cosmoHeroSvg .hn-soc{animation-delay:-1.4s}
+.cosmoHeroSvg .hn-sle{animation-delay:-2.8s}
+.cosmoHeroSvg .hn-bod{animation-delay:-4.2s}
+.cosmoHeroSvg .hn-cal{animation-delay:-5.6s}
+
+.cosmoHeroSvg .ha-halo{transform-origin:center;transform-box:fill-box;animation:hero-breathe 4s ease-in-out infinite}
+.cosmoHeroSvg .ha-cre .ha-halo{animation-delay:0s}
+.cosmoHeroSvg .ha-soc .ha-halo{animation-delay:-0.8s}
+.cosmoHeroSvg .ha-sle .ha-halo{animation-delay:-1.6s}
+.cosmoHeroSvg .ha-bod .ha-halo{animation-delay:-2.4s}
+.cosmoHeroSvg .ha-cal .ha-halo{animation-delay:-3.2s}
+
+.cosmoHeroSvg .ha-core{transform-origin:center;transform-box:fill-box;animation:hero-core-pulse 3s ease-in-out infinite}
+.cosmoHeroSvg .ha-cre .ha-core{animation-delay:-0.3s}
+.cosmoHeroSvg .ha-soc .ha-core{animation-delay:-0.9s}
+.cosmoHeroSvg .ha-sle .ha-core{animation-delay:-1.5s}
+.cosmoHeroSvg .ha-bod .ha-core{animation-delay:-2.1s}
+.cosmoHeroSvg .ha-cal .ha-core{animation-delay:-2.7s}
+
+.cosmoHeroSvg .hero-star{animation:hero-twinkle-a 3.2s ease-in-out infinite}
+.cosmoHeroSvg .hero-star:nth-child(3n){animation:hero-twinkle-b 4.1s ease-in-out infinite}
+.cosmoHeroSvg .hero-star:nth-child(5n){animation:hero-twinkle-c 2.6s ease-in-out infinite}
+.cosmoHeroSvg .hero-star:nth-child(2n){animation-delay:-1s}
+.cosmoHeroSvg .hero-star:nth-child(4n){animation-delay:-2s}
+.cosmoHeroSvg .hero-star:nth-child(7n){animation-delay:-3s}
+
+.cosmoHeroSvg .hero-pentagon{animation:hero-dash-flow 2.4s linear infinite}
+.cosmoHeroSvg .hero-trail{animation:hero-trail-breathe 5s ease-in-out infinite}
+.cosmoHeroSvg .hero-trail:nth-of-type(1){animation-delay:0s}
+.cosmoHeroSvg .hero-trail:nth-of-type(2){animation-delay:-1s}
+.cosmoHeroSvg .hero-trail:nth-of-type(3){animation-delay:-2s}
+.cosmoHeroSvg .hero-trail:nth-of-type(4){animation-delay:-3s}
+.cosmoHeroSvg .hero-trail:nth-of-type(5){animation-delay:-4s}
+
+.cosmoHeroSvg .hero-center-inner{transform-origin:center;transform-box:fill-box;animation:hero-core-pulse 5s ease-in-out infinite}
+.cosmoHeroSvg .hero-center-glow{transform-origin:center;transform-box:fill-box;animation:hero-core-dim 5s ease-in-out infinite;animation-delay:-2s}
+.cosmoHeroSvg .hero-center-ring{transform-origin:center;transform-box:fill-box;animation:hero-center-glow 6s ease-in-out infinite}
+
+/* Moving sparks on orbital paths */
+.cosmoHeroSvg .hero-spark{offset-rotate:0deg;animation:hero-spark-1 8s linear infinite}
+.cosmoHeroSvg .hero-spark-cre-soc{offset-path:path('M700 110 Q900 180 1030 300 Q1080 400 1030 500');animation:hero-spark-1 9s linear infinite}
+.cosmoHeroSvg .hero-spark-cre-bod{offset-path:path('M700 110 Q560 200 380 290 Q280 380 370 500');animation:hero-spark-2 11s linear infinite;animation-delay:-3s}
+.cosmoHeroSvg .hero-spark-cal-soc{offset-path:path('M170 290 Q400 340 700 350 Q1000 360 1230 290');animation:hero-spark-1 13s linear infinite;animation-delay:-5s}
+
+@media(prefers-reduced-motion:reduce){.cosmoHeroSvg *{animation:none !important}}
+
 /* === SCROLL-DRIVEN DEMOS === */
 .demos{max-width:1180px;margin:60px auto 40px;padding:0 20px;display:flex;flex-direction:column;gap:80px}
 .demos-intro{text-align:center;max-width:720px;margin:0 auto}
@@ -429,66 +492,75 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 
       <!-- Nebula glows beneath each state -->
       <g filter="url(#ch-bigglow)" opacity="0.75">
-        <circle cx="700" cy="110" r="90" fill="url(#ch-glow-cre)"/>
-        <circle cx="1230" cy="290" r="80" fill="url(#ch-glow-soc)"/>
-        <circle cx="1030" cy="500" r="80" fill="url(#ch-glow-sle)"/>
-        <circle cx="370" cy="500" r="80" fill="url(#ch-glow-bod)"/>
-        <circle cx="170" cy="290" r="80" fill="url(#ch-glow-cal)"/>
+        <circle class="hn-cre" cx="700" cy="110" r="90" fill="url(#ch-glow-cre)"/>
+        <circle class="hn-soc" cx="1230" cy="290" r="80" fill="url(#ch-glow-soc)"/>
+        <circle class="hn-sle" cx="1030" cy="500" r="80" fill="url(#ch-glow-sle)"/>
+        <circle class="hn-bod" cx="370" cy="500" r="80" fill="url(#ch-glow-bod)"/>
+        <circle class="hn-cal" cx="170" cy="290" r="80" fill="url(#ch-glow-cal)"/>
       </g>
 
       <!-- Strain orbital trails (indicative — illustrative, not literal) -->
       <g fill="none" stroke-linecap="round" filter="url(#ch-trail)">
-        <path d="M700 110 Q900 180 1030 300 Q1080 400 1030 500" stroke="#f3c570" stroke-width="2" opacity="0.5"/>
-        <path d="M700 110 Q560 200 380 290 Q280 380 370 500" stroke="#f5c598" stroke-width="2" opacity="0.45"/>
-        <path d="M170 290 Q400 340 700 350 Q1000 360 1230 290" stroke="#bdd28a" stroke-width="1.5" opacity="0.4"/>
-        <path d="M370 500 Q700 560 1030 500" stroke="#c2a0e8" stroke-width="1.5" opacity="0.4"/>
-        <path d="M1230 290 Q1100 400 1030 500" stroke="#d8e8f8" stroke-width="1.5" opacity="0.35"/>
+        <path class="hero-trail" d="M700 110 Q900 180 1030 300 Q1080 400 1030 500" stroke="#f3c570" stroke-width="2"/>
+        <path class="hero-trail" d="M700 110 Q560 200 380 290 Q280 380 370 500" stroke="#f5c598" stroke-width="2"/>
+        <path class="hero-trail" d="M170 290 Q400 340 700 350 Q1000 360 1230 290" stroke="#bdd28a" stroke-width="1.5"/>
+        <path class="hero-trail" d="M370 500 Q700 560 1030 500" stroke="#c2a0e8" stroke-width="1.5"/>
+        <path class="hero-trail" d="M1230 290 Q1100 400 1030 500" stroke="#d8e8f8" stroke-width="1.5"/>
       </g>
 
       <!-- Faint pentagon connectors -->
-      <g fill="none" stroke="rgba(217,183,93,0.18)" stroke-width="0.6" stroke-dasharray="3,4">
-        <path d="M700 110 L1230 290 L1030 500 L370 500 L170 290 Z"/>
+      <g fill="none" stroke="rgba(217,183,93,0.28)" stroke-width="0.8" stroke-dasharray="7 7">
+        <path class="hero-pentagon" d="M700 110 L1230 290 L1030 500 L370 500 L170 290 Z"/>
       </g>
 
       <!-- Scattered stars -->
       <g fill="#f3ead0">
-        <circle cx="90" cy="120" r="1"/><circle cx="240" cy="180" r="0.8"/><circle cx="430" cy="90" r="1.2"/>
-        <circle cx="580" cy="220" r="0.8"/><circle cx="860" cy="60" r="1"/><circle cx="1020" cy="190" r="1.1"/>
-        <circle cx="1280" cy="130" r="0.9"/><circle cx="1330" cy="440" r="1"/><circle cx="1150" cy="440" r="0.8"/>
-        <circle cx="820" cy="430" r="0.9"/><circle cx="560" cy="440" r="1"/><circle cx="240" cy="430" r="0.9"/>
-        <circle cx="80" cy="450" r="0.8"/><circle cx="130" cy="560" r="1"/><circle cx="700" cy="560" r="0.9"/>
-        <circle cx="1270" cy="540" r="1.1"/><circle cx="950" cy="80" r="0.7"/><circle cx="550" cy="100" r="0.8"/>
+        <circle class="hero-star" cx="90" cy="120" r="1"/><circle class="hero-star" cx="240" cy="180" r="0.8"/><circle class="hero-star" cx="430" cy="90" r="1.2"/>
+        <circle class="hero-star" cx="580" cy="220" r="0.8"/><circle class="hero-star" cx="860" cy="60" r="1"/><circle class="hero-star" cx="1020" cy="190" r="1.1"/>
+        <circle class="hero-star" cx="1280" cy="130" r="0.9"/><circle class="hero-star" cx="1330" cy="440" r="1"/><circle class="hero-star" cx="1150" cy="440" r="0.8"/>
+        <circle class="hero-star" cx="820" cy="430" r="0.9"/><circle class="hero-star" cx="560" cy="440" r="1"/><circle class="hero-star" cx="240" cy="430" r="0.9"/>
+        <circle class="hero-star" cx="80" cy="450" r="0.8"/><circle class="hero-star" cx="130" cy="560" r="1"/><circle class="hero-star" cx="700" cy="560" r="0.9"/>
+        <circle class="hero-star" cx="1270" cy="540" r="1.1"/><circle class="hero-star" cx="950" cy="80" r="0.7"/><circle class="hero-star" cx="550" cy="100" r="0.8"/>
       </g>
 
       <!-- Anchor stars w/ bright cores -->
-      <g>
-        <circle cx="700" cy="110" r="18" fill="url(#ch-center)" opacity="0.4" filter="url(#ch-glow)"/>
-        <circle cx="700" cy="110" r="7" fill="#ffd76b" filter="url(#ch-glow)"/>
+      <g class="ha-cre">
+        <circle class="ha-halo" cx="700" cy="110" r="18" fill="url(#ch-center)" opacity="0.4" filter="url(#ch-glow)"/>
+        <circle class="ha-core" cx="700" cy="110" r="7" fill="#ffd76b" filter="url(#ch-glow)"/>
         <text x="700" y="60" fill="#ffd76b" font-size="18" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.4em" font-style="italic">CREATIVE</text>
-
-        <circle cx="1230" cy="290" r="18" fill="#aacfe6" opacity="0.35" filter="url(#ch-glow)"/>
-        <circle cx="1230" cy="290" r="7" fill="#d8e8f8" filter="url(#ch-glow)"/>
+      </g>
+      <g class="ha-soc">
+        <circle class="ha-halo" cx="1230" cy="290" r="18" fill="#aacfe6" opacity="0.35" filter="url(#ch-glow)"/>
+        <circle class="ha-core" cx="1230" cy="290" r="7" fill="#d8e8f8" filter="url(#ch-glow)"/>
         <text x="1290" y="296" fill="#d8e8f8" font-size="18" text-anchor="start" font-family="Georgia,serif" letter-spacing="0.4em" font-style="italic">SOCIAL</text>
-
-        <circle cx="1030" cy="500" r="18" fill="#7e5cb3" opacity="0.4" filter="url(#ch-glow)"/>
-        <circle cx="1030" cy="500" r="7" fill="#c2a0e8" filter="url(#ch-glow)"/>
+      </g>
+      <g class="ha-sle">
+        <circle class="ha-halo" cx="1030" cy="500" r="18" fill="#7e5cb3" opacity="0.4" filter="url(#ch-glow)"/>
+        <circle class="ha-core" cx="1030" cy="500" r="7" fill="#c2a0e8" filter="url(#ch-glow)"/>
         <text x="1030" y="555" fill="#c2a0e8" font-size="18" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.4em" font-style="italic">SLEEP</text>
-
-        <circle cx="370" cy="500" r="18" fill="#d6a480" opacity="0.4" filter="url(#ch-glow)"/>
-        <circle cx="370" cy="500" r="7" fill="#f5c598" filter="url(#ch-glow)"/>
+      </g>
+      <g class="ha-bod">
+        <circle class="ha-halo" cx="370" cy="500" r="18" fill="#d6a480" opacity="0.4" filter="url(#ch-glow)"/>
+        <circle class="ha-core" cx="370" cy="500" r="7" fill="#f5c598" filter="url(#ch-glow)"/>
         <text x="370" y="555" fill="#f5c598" font-size="18" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.4em" font-style="italic">BODY</text>
-
-        <circle cx="170" cy="290" r="18" fill="#8ab060" opacity="0.4" filter="url(#ch-glow)"/>
-        <circle cx="170" cy="290" r="7" fill="#bdd28a" filter="url(#ch-glow)"/>
+      </g>
+      <g class="ha-cal">
+        <circle class="ha-halo" cx="170" cy="290" r="18" fill="#8ab060" opacity="0.4" filter="url(#ch-glow)"/>
+        <circle class="ha-core" cx="170" cy="290" r="7" fill="#bdd28a" filter="url(#ch-glow)"/>
         <text x="110" y="296" fill="#bdd28a" font-size="18" text-anchor="end" font-family="Georgia,serif" letter-spacing="0.4em" font-style="italic">CALM</text>
       </g>
 
+      <!-- Moving specimen sparks drifting along orbital paths -->
+      <circle class="hero-spark hero-spark-cre-soc" r="3.5" fill="#ffd76b" filter="url(#ch-glow)"/>
+      <circle class="hero-spark hero-spark-cre-bod" r="3" fill="#f5c598" filter="url(#ch-glow)"/>
+      <circle class="hero-spark hero-spark-cal-soc" r="2.8" fill="#bdd28a" filter="url(#ch-glow)"/>
+
       <!-- Center LS sigil -->
       <g transform="translate(700,310)">
-        <circle r="48" fill="none" stroke="url(#ch-center)" stroke-width="0.8" opacity="0.4"/>
-        <circle r="36" fill="none" stroke="url(#ch-center)" stroke-width="0.5" opacity="0.3"/>
-        <circle r="22" fill="url(#ch-center)" opacity="0.14" filter="url(#ch-glow)"/>
-        <circle r="18" fill="url(#ch-center)" opacity="0.85"/>
+        <circle class="hero-center-ring" r="48" fill="none" stroke="url(#ch-center)" stroke-width="0.8" opacity="0.4"/>
+        <circle class="hero-center-ring" r="36" fill="none" stroke="url(#ch-center)" stroke-width="0.5" opacity="0.3"/>
+        <circle class="hero-center-glow" r="22" fill="url(#ch-center)" opacity="0.14" filter="url(#ch-glow)"/>
+        <circle class="hero-center-inner" r="18" fill="url(#ch-center)" opacity="0.85"/>
         <text y="4" fill="#151a12" font-size="14" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.2em" font-weight="700">LS</text>
       </g>
 
