@@ -10440,7 +10440,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda10"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda33"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda11"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda33"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
@@ -10870,16 +10870,16 @@ function forceRenderFingerprint(elId, blend){
     var i = 0;
     var placedStars = []; // [{x,y,r}] for star-position collision
     var placedLabels = []; // [{x,y,w,h}] for label collision
+    // --- PASS 1: compute raw projected positions for every strain ---
+    var rawItems = [];
     scores.forEach(function(e, id){
       var item = byId.get(id);
       if (!item || !e._n) return;
       var vec = AXES.map(function(a){ return e[a] / Math.max(1, e._n); });
       var total = vec.reduce(function(a,b){ return a+b; }, 0);
-      var maxAxis = 0, maxIdx = 0;
-      vec.forEach(function(v, idx){ if (v > maxAxis){ maxAxis = v; maxIdx = idx; } });
+      var maxAxis = 0;
+      vec.forEach(function(v){ if (v > maxAxis) maxAxis = v; });
       if (maxAxis === 0 || total === 0) return;
-      // Weighted-vector placement: position reflects the strain's full profile, not just dominant axis.
-      // A pure-CREATIVE strain lands at the CREATIVE pole; a CREATIVE+SOCIAL blend lands between them.
       var dx = 0, dy = 0;
       vec.forEach(function(v, idx){
         var ap = axisPts[idx];
@@ -10888,21 +10888,44 @@ function forceRenderFingerprint(elId, blend){
       });
       dx /= total; dy /= total;
       var strength = Math.min(1, maxAxis / 5);
-      var sx = cx + dx * strength;
-      var sy = cy + dy * strength;
-      // Deterministic radial jitter for stars whose base position overlaps a prior star
-      // Uses golden-angle spiral so clusters spread evenly
-      var jitterAttempts = 0;
-      while (jitterAttempts < 20 && placedStars.some(function(p){
-        var d = Math.sqrt((p.x-sx)*(p.x-sx) + (p.y-sy)*(p.y-sy));
-        return d < (p.r + 5 + strength*3);
-      })){
-        var ja = (i * 2.399963) + jitterAttempts * 0.9; // golden angle in radians
-        var jr = 7 + jitterAttempts * 2;
-        sx = cx + dx * strength + Math.cos(ja) * jr;
-        sy = cy + dy * strength + Math.sin(ja) * jr;
-        jitterAttempts++;
+      rawItems.push({ e:e, id:id, item:item, rawX: cx + dx*strength, rawY: cy + dy*strength, strength: strength });
+    });
+    // --- PASS 2: cluster detection — group items within 22px ---
+    var clusters = [];
+    var CLUSTER_R = 22;
+    rawItems.forEach(function(r){
+      var cl = clusters.find(function(c){
+        return Math.sqrt((c.x-r.rawX)*(c.x-r.rawX) + (c.y-r.rawY)*(c.y-r.rawY)) < CLUSTER_R;
+      });
+      if (cl){
+        cl.members.push(r);
+        cl.x = (cl.x * (cl.members.length-1) + r.rawX) / cl.members.length;
+        cl.y = (cl.y * (cl.members.length-1) + r.rawY) / cl.members.length;
+      } else {
+        clusters.push({ x: r.rawX, y: r.rawY, members: [r] });
       }
+    });
+    // --- PASS 3: assign final positions, spreading clusters around rings ---
+    clusters.forEach(function(cl){
+      if (cl.members.length === 1){
+        cl.members[0].sx = cl.members[0].rawX;
+        cl.members[0].sy = cl.members[0].rawY;
+        return;
+      }
+      var ringR = 18 + cl.members.length * 5;
+      if (ringR < 24) ringR = 24;
+      var startAngle = Math.atan2(cl.y - cy, cl.x - cx);
+      var step = (2 * Math.PI) / cl.members.length;
+      cl.members.forEach(function(m, idx){
+        var a = startAngle + idx * step;
+        m.sx = cl.x + Math.cos(a) * ringR;
+        m.sy = cl.y + Math.sin(a) * ringR;
+      });
+    });
+    // --- PASS 4: draw each item ---
+    rawItems.forEach(function(r){
+      var e = r.e, item = r.item, strength = r.strength;
+      var sx = r.sx, sy = r.sy;
       var color = colors[i % colors.length];
       var starR = 3 + strength*3;
       svg += '<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="'+starR.toFixed(1)+'" fill="'+color+'" opacity="'+(0.5 + strength*0.5)+'"/>';

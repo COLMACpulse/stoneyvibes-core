@@ -287,49 +287,57 @@ if (!document.getElementById('ls-studio-art-svg-css')){
 // Replaces thick-white-line studio-*.webp assets (which looked foreign).
 // Each goal gets its own archetype color: CALM=green, FOCUS=gold, CREATIVE=yellow, SLEEP=purple, SOCIAL=blue.
 const GOAL_ICONS = {
-  calm: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true"><defs><pattern id="gi-calm" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#8ab060" stroke-width="0.5" opacity="0.4"/></pattern></defs><g fill="none" stroke="#bdd28a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-    // botanical leaf flourishes top corners
-    +'<g opacity="0.65" stroke-width="0.8"><path d="M6 14 Q10 10 14 12 Q12 15 8 15 Z" fill="#8ab060" fill-opacity="0.35"/><path d="M90 14 Q86 10 82 12 Q84 15 88 15 Z" fill="#8ab060" fill-opacity="0.35"/></g>'
-    // outer ring
-    +'<circle cx="48" cy="48" r="32" fill="url(#gi-calm)" fill-opacity="0.18"/><circle cx="48" cy="48" r="32"/>'
-    // three calm waves
-    +'<path d="M24 40 Q32 34 40 40 T56 40 T72 40"/><path d="M24 50 Q32 44 40 50 T56 50 T72 50"/><path d="M24 60 Q32 54 40 60 T56 60 T72 60" opacity="0.7"/>'
-    +'</g></svg>',
-  focus: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true"><defs><pattern id="gi-focus" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#d9b75d" stroke-width="0.5" opacity="0.4"/></pattern></defs><g fill="none" stroke="#f3d9a0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-    +'<g opacity="0.65" stroke-width="0.8"><circle cx="12" cy="12" r="1.3" fill="#d9b75d"/><circle cx="84" cy="12" r="1.3" fill="#d9b75d"/><circle cx="12" cy="84" r="1.3" fill="#d9b75d"/><circle cx="84" cy="84" r="1.3" fill="#d9b75d"/></g>'
-    +'<circle cx="48" cy="48" r="32" fill="url(#gi-focus)" fill-opacity="0.2"/><circle cx="48" cy="48" r="32"/><circle cx="48" cy="48" r="22" opacity="0.5"/><circle cx="48" cy="48" r="12" opacity="0.4" stroke-dasharray="1,2"/>'
-    // cross hairs
-    +'<line x1="48" y1="10" x2="48" y2="30" stroke-width="1.4"/><line x1="48" y1="66" x2="48" y2="86" stroke-width="1.4"/><line x1="10" y1="48" x2="30" y2="48" stroke-width="1.4"/><line x1="66" y1="48" x2="86" y2="48" stroke-width="1.4"/>'
-    // bull\'s-eye jewel
-    +'<circle cx="48" cy="48" r="4" fill="#f3d9a0"/><circle cx="48" cy="48" r="2" fill="#fff6d8" stroke="none"/>'
-    +'</g></svg>',
-  creative: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true"><defs><pattern id="gi-cre" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#e8c547" stroke-width="0.5" opacity="0.4"/></pattern></defs><g fill="none" stroke="#ffd76b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-    +'<g opacity="0.7" stroke-width="0.8"><path d="M8 10 Q12 8 14 12" fill="none"/><path d="M82 10 Q86 12 88 10" fill="none"/></g>'
-    +'<circle cx="48" cy="48" r="32" fill="url(#gi-cre)" fill-opacity="0.18"/><circle cx="48" cy="48" r="32"/>'
-    // big 4-point star
-    +'<path d="M48 18 L54 42 L78 48 L54 54 L48 78 L42 54 L18 48 L42 42 Z" fill="#ffd76b" fill-opacity="0.35"/><path d="M48 18 L54 42 L78 48 L54 54 L48 78 L42 54 L18 48 L42 42 Z"/>'
-    // small outer stars
-    +'<circle cx="24" cy="24" r="1.5" fill="#ffd76b" stroke="none"/><circle cx="72" cy="24" r="1.5" fill="#ffd76b" stroke="none"/><circle cx="24" cy="72" r="1.2" fill="#ffd76b" stroke="none"/><circle cx="72" cy="72" r="1.2" fill="#ffd76b" stroke="none"/>'
-    +'<circle cx="48" cy="48" r="3" fill="#fff6d8" stroke="none"/>'
-    +'</g></svg>',
-  sleep: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true"><defs><pattern id="gi-sl" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#7e5cb3" stroke-width="0.5" opacity="0.4"/></pattern></defs><g fill="none" stroke="#c2a0e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-    +'<g opacity="0.7" stroke-width="0.8"><circle cx="78" cy="18" r="1.2" fill="#c2a0e8" stroke="none"/><circle cx="84" cy="24" r="0.8" fill="#c2a0e8" stroke="none"/><circle cx="72" cy="24" r="0.8" fill="#c2a0e8" stroke="none"/></g>'
-    +'<circle cx="48" cy="48" r="32" fill="url(#gi-sl)" fill-opacity="0.2"/><circle cx="48" cy="48" r="32"/>'
-    // crescent moon — circle minus offset circle
-    +'<path d="M62 32 A20 20 0 1 0 62 64 A16 16 0 1 1 62 32 Z" fill="#c2a0e8" fill-opacity="0.35"/><path d="M62 32 A20 20 0 1 0 62 64 A16 16 0 1 1 62 32 Z"/>'
-    // little stars around moon
-    +'<circle cx="28" cy="28" r="1.4" fill="#c2a0e8" stroke="none"/><circle cx="32" cy="20" r="0.8" fill="#c2a0e8" stroke="none"/><circle cx="22" cy="40" r="0.9" fill="#c2a0e8" stroke="none"/><circle cx="24" cy="66" r="1.1" fill="#c2a0e8" stroke="none"/>'
-    +'</g></svg>',
-  social: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true"><defs><pattern id="gi-so" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#aacfe6" stroke-width="0.5" opacity="0.4"/></pattern></defs><g fill="none" stroke="#d8e8f8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-    +'<g opacity="0.65" stroke-width="0.8"><circle cx="12" cy="12" r="1.2" fill="#aacfe6" stroke="none"/><circle cx="84" cy="12" r="1.2" fill="#aacfe6" stroke="none"/></g>'
-    +'<circle cx="48" cy="48" r="32" fill="url(#gi-so)" fill-opacity="0.18"/><circle cx="48" cy="48" r="32"/>'
-    // two figures (left + right)
-    +'<circle cx="36" cy="40" r="7" fill="#aacfe6" fill-opacity="0.45"/><circle cx="36" cy="40" r="7"/>'
-    +'<circle cx="60" cy="40" r="7" fill="#aacfe6" fill-opacity="0.45"/><circle cx="60" cy="40" r="7"/>'
-    // shoulders / torsos
-    +'<path d="M24 74 Q24 56 36 56 Q48 56 48 74" fill="#aacfe6" fill-opacity="0.25"/><path d="M24 74 Q24 56 36 56 Q48 56 48 74"/>'
-    +'<path d="M48 74 Q48 56 60 56 Q72 56 72 74" fill="#aacfe6" fill-opacity="0.25"/><path d="M48 74 Q48 56 60 56 Q72 56 72 74"/>'
-    +'</g></svg>'
+  // Cream-gold hatched line-art — matches sidebar icon style.
+  // Single object per icon. Nothing extra.
+  calm: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true">'
+    + '<defs><pattern id="gi-h-calm" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.55"/></pattern></defs>'
+    + '<g fill="none" stroke="#e8d5a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+    + '<circle cx="48" cy="48" r="34" fill="url(#gi-h-calm)" fill-opacity="0.5"/>'
+    + '<circle cx="48" cy="48" r="34"/>'
+    + '<path d="M22 40 Q30 32 40 40 T60 40 T74 40" opacity="0.85"/>'
+    + '<path d="M22 50 Q30 42 40 50 T60 50 T74 50" opacity="0.75"/>'
+    + '<path d="M22 60 Q30 52 40 60 T60 60 T74 60" opacity="0.65"/>'
+    + '</g></svg>',
+
+  focus: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true">'
+    + '<defs><pattern id="gi-h-fcs" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.55"/></pattern></defs>'
+    + '<g fill="none" stroke="#e8d5a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+    + '<circle cx="48" cy="48" r="34" fill="url(#gi-h-fcs)" fill-opacity="0.4"/>'
+    + '<circle cx="48" cy="48" r="34"/>'
+    + '<circle cx="48" cy="48" r="20"/>'
+    + '<line x1="48" y1="8" x2="48" y2="22"/>'
+    + '<line x1="48" y1="74" x2="48" y2="88"/>'
+    + '<line x1="8" y1="48" x2="22" y2="48"/>'
+    + '<line x1="74" y1="48" x2="88" y2="48"/>'
+    + '<circle cx="48" cy="48" r="4" fill="#e8d5a8" stroke="none"/>'
+    + '</g></svg>',
+
+  creative: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true">'
+    + '<defs><pattern id="gi-h-cre" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.55"/></pattern></defs>'
+    + '<g fill="none" stroke="#e8d5a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M48 10 L56 42 L88 48 L56 54 L48 86 L40 54 L8 48 L40 42 Z" fill="url(#gi-h-cre)" fill-opacity="0.7"/>'
+    + '<path d="M48 10 L56 42 L88 48 L56 54 L48 86 L40 54 L8 48 L40 42 Z"/>'
+    + '</g></svg>',
+
+  sleep: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true">'
+    + '<defs><pattern id="gi-h-sl" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.55"/></pattern></defs>'
+    + '<g fill="none" stroke="#e8d5a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M66 20 A28 28 0 1 0 66 76 A22 22 0 1 1 66 20 Z" fill="url(#gi-h-sl)" fill-opacity="0.6"/>'
+    + '<path d="M66 20 A28 28 0 1 0 66 76 A22 22 0 1 1 66 20 Z"/>'
+    + '</g></svg>',
+
+  social: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true">'
+    + '<defs><pattern id="gi-h-so" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.55"/></pattern></defs>'
+    + '<g fill="none" stroke="#e8d5a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+    + '<circle cx="34" cy="36" r="10" fill="url(#gi-h-so)" fill-opacity="0.65"/>'
+    + '<circle cx="34" cy="36" r="10"/>'
+    + '<circle cx="62" cy="36" r="10" fill="url(#gi-h-so)" fill-opacity="0.65"/>'
+    + '<circle cx="62" cy="36" r="10"/>'
+    + '<path d="M18 80 Q18 54 34 54 Q48 54 48 80" fill="url(#gi-h-so)" fill-opacity="0.45"/>'
+    + '<path d="M18 80 Q18 54 34 54 Q48 54 48 80"/>'
+    + '<path d="M48 80 Q48 54 62 54 Q78 54 78 80" fill="url(#gi-h-so)" fill-opacity="0.45"/>'
+    + '<path d="M48 80 Q48 54 62 54 Q78 54 78 80"/>'
+    + '</g></svg>'
 };
 const art=(name)=>{
   if (GOAL_ICONS[name]){
@@ -477,7 +485,7 @@ fold.addEventListener('toggle',()=>{if(fold.open)refresh();});new MutationObserv
     // 1b) CLUSTER SPREAD — when multiple stars land at the same mood coord,
     // detect their cluster and rearrange them in a ring around the centroid.
     // Each star carries its matched name/desc labels along via nearest-neighbor matching.
-    const CLUSTER_RADIUS = 28;
+    const CLUSTER_RADIUS = 60; // wider — was 28; many strains share identical mood profiles
     const nameLabels0 = [...svg.querySelectorAll('.starmap-name-label')];
     const descLabels0 = [...svg.querySelectorAll('.starmap-desc-label')];
     function matchLabel(labels, x, y){
@@ -512,7 +520,7 @@ fold.addEventListener('toggle',()=>{if(fold.open)refresh();});new MutationObserv
     const fcx = vb[0] + vb[2]/2, fcy = vb[1] + vb[3]/2;
     clusters.forEach(cl => {
       if (cl.members.length < 2) return;
-      const ringR = 32 + cl.members.length * 8;
+      const ringR = 52 + cl.members.length * 10; // bigger — was 32 + Nx8
       const step = (2 * Math.PI) / cl.members.length;
       const start = Math.atan2(cl.y - fcy, cl.x - fcx);
       cl.members.forEach((m, i) => {
