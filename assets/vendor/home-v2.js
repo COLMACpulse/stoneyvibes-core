@@ -49,9 +49,9 @@
     { id:'track',     name:'TRACK',     tag:'Capture a session as it happens. Voice, photos, typed notes, mood tags &mdash; whatever you want to remember later.',                      icon:'track',     tier:'core',    action:function(){ var t=document.getElementById('tabSessions'); if (t) t.click(); } },
     { id:'stash',     name:'STASH',     tag:'Every strain you&rsquo;ve tried, in one place. Photos, aroma notes, and a profile that sharpens every time you log a session.',              icon:'stash',     tier:'core',    action:function(){ var t=document.getElementById('tabStash'); if (t) t.click(); } },
     { id:'patterns',  name:'PATTERNS',  tag:'What you actually reach for. See where your stash leans across the five states, and where you&rsquo;ve got gaps worth filling.', icon:'patterns', tier:'core',    action:function(){ navigateByKey('patterns'); } },
-    { id:'navigate',  name:'NAVIGATE',  tag:'Tell it how you want to feel. It picks the best match from what&rsquo;s already on your shelf &mdash; no shopping, no guessing.', icon:'navigate', tier:'hero', action:function(){ if (window.LS_NAVIGATE) LS_NAVIGATE.open(); }, preview:'navigate' },
-    { id:'compass',   name:'COMPASS',   tag:'You just had a session you loved. COMPASS shows four directions from there: run it back, nudge the dial, chase bigger, or balance it out.', icon:'compass', tier:'hero', action:function(){ if (window.LS_COMPASS) LS_COMPASS.open(); }, preview:'compass' },
-    { id:'lenses',    name:'LENSES',    tag:'Filter your stash by what you&rsquo;ve actually confirmed over multiple sessions. Hide the one-offs and the maybes. Keep the proven hits.', icon:'lenses', tier:'hero', action:function(){ if (window.LS_LENSES_UI) LS_LENSES_UI.open('iron-bloom'); }, preview:'lenses' },
+    { id:'navigate',  name:'NAVIGATE',  tag:'Tell it how you want to feel. It picks the best match from what&rsquo;s already on your shelf &mdash; no shopping, no guessing.', icon:'navigate', tier:'hero', action:function(){ if (window.LS_NAVIGATE) LS_NAVIGATE.open(); } },
+    { id:'compass',   name:'COMPASS',   tag:'You just had a session you loved. COMPASS shows four directions from there: run it back, nudge the dial, chase bigger, or balance it out.', icon:'compass', tier:'hero', action:function(){ if (window.LS_COMPASS) LS_COMPASS.open(); } },
+    { id:'lenses',    name:'LENSES',    tag:'Filter your stash by what you&rsquo;ve actually confirmed over multiple sessions. Hide the one-offs and the maybes. Keep the proven hits.', icon:'lenses', tier:'hero', action:function(){ if (window.LS_LENSES_UI) LS_LENSES_UI.open('iron-bloom'); } },
     { id:'budtender', name:'BUDTENDER', tag:'Hand the shop a card of what works for you &mdash; your profile, your patterns, your language. They match it against what&rsquo;s on their shelves. No guessing for either of you.', icon:'budtender', tier:'bridge', action:function(){ var hv=loadHarvests(); if (window.LS_REPORT){ if (hv.length){ LS_REPORT.open(hv.length-1); setTimeout(function(){ LS_REPORT.openBudtender(); }, 220); } else { LS_REPORT.openBudtenderDemo(); } } } },
     { id:'blend',     name:'BLEND',     tag:'Pair two strains from your stash. See where their profiles reinforce each other and where they cancel out.',       icon:'blend',     tier:'core',    action:function(){ navigateByKey('blend'); } },
     { id:'edible',    name:'EDIBLE',    tag:'Track an edible as it unfolds. Onset, peak, come-down &mdash; timestamped, so you learn your own curve for next time.',            icon:'edible',    tier:'core',    action:function(){ navigateByKey('edibleLaneFold'); } },
@@ -333,21 +333,6 @@
     '</div>';
   }
 
-  // ---- INSTRUMENT PREVIEWS -------------------------------------------------
-  function previewSvg(kind){
-    // Tiny visual hint of what the instrument does
-    if (kind === 'navigate'){
-      return '<svg viewBox="0 0 60 36" class="lsHomeV2__preview"><circle cx="30" cy="18" r="13" fill="none" stroke="#a87a96" stroke-width="0.6"/><circle cx="30" cy="5" r="2.3" fill="#e8c547"/><circle cx="50" cy="12" r="2" fill="#aacfe6"/><circle cx="42" cy="30" r="2" fill="#7e5cb3"/><circle cx="18" cy="30" r="2" fill="#d6a480"/><circle cx="10" cy="12" r="2.3" fill="#8ab060"/><circle cx="24" cy="22" r="1.8" fill="#aab19a"/><path d="M24 22 Q 32 8 30 5" fill="none" stroke="#f3d9a0" stroke-width="0.7" stroke-dasharray="1.5 1.5" opacity="0.8"/></svg>';
-    }
-    if (kind === 'compass'){
-      return '<svg viewBox="0 0 60 36" class="lsHomeV2__preview"><line x1="10" y1="28" x2="50" y2="28" stroke="#4a6a7e" stroke-width="0.4"/><line x1="10" y1="22" x2="50" y2="22" stroke="#4a6a7e" stroke-width="0.4"/><line x1="10" y1="16" x2="50" y2="16" stroke="#4a6a7e" stroke-width="0.4"/><line x1="10" y1="10" x2="50" y2="10" stroke="#4a6a7e" stroke-width="0.4"/><circle cx="14" cy="26" r="1.5" fill="#8aa37a"/><circle cx="20" cy="12" r="1.5" fill="#8aa37a"/><circle cx="26" cy="22" r="1.5" fill="#8aa37a"/><circle cx="36" cy="16" r="1.5" fill="#8aa37a"/><circle cx="44" cy="10" r="1.5" fill="#c5a93a"/><circle cx="48" cy="24" r="1.5" fill="#8aa37a"/><line x1="14" y1="26" x2="20" y2="12" stroke="#c5a93a" stroke-width="0.4" opacity="0.6"/><line x1="20" y1="12" x2="36" y2="16" stroke="#c5a93a" stroke-width="0.4" opacity="0.6"/><line x1="36" y1="16" x2="44" y2="10" stroke="#c5a93a" stroke-width="0.4" opacity="0.6"/></svg>';
-    }
-    if (kind === 'lenses'){
-      return '<svg viewBox="0 0 60 36" class="lsHomeV2__preview"><rect x="8" y="6" width="44" height="6" rx="1" fill="#1e3a28" stroke="#4a7a4a" stroke-width="0.5"/><rect x="8" y="14" width="30" height="6" rx="1" fill="#1e3a28" stroke="#4a7a4a" stroke-width="0.5"/><rect x="8" y="22" width="18" height="6" rx="1" fill="#2a1114" stroke="#5d3241" stroke-width="0.5" opacity="0.5"/><circle cx="52" cy="9" r="2" fill="#c05a4a"/><circle cx="52" cy="17" r="2" fill="#8aa37a"/><text x="42" y="26" fill="#7b8574" font-size="4" font-family="Georgia,serif" letter-spacing="0.1em">CULLED</text></svg>';
-    }
-    return '';
-  }
-
   // ---- RENDER --------------------------------------------------------------
   function render(){
     var home = document.getElementById('pageHome');
@@ -380,7 +365,6 @@
       return '<button type="button" class="lsHomeV2__tile lsHomeV2__tile--'+i.tier+'" data-instrument="'+i.id+'">'+
         '<div class="lsHomeV2__tileIconRow">'+
           '<span class="lsHomeV2__tileIcon"><svg viewBox="0 0 96 96">'+ICONS[i.icon]+'</svg></span>'+
-          (i.preview ? previewSvg(i.preview) : '')+
         '</div>'+
         '<div class="lsHomeV2__tileName">'+esc(i.name)+'</div>'+
         '<div class="lsHomeV2__tileTag">'+i.tag+'</div>'+
