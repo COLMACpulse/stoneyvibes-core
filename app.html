@@ -10570,7 +10570,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda35-chronicle"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda42"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda35-chronicle"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda43-pair"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
@@ -14476,7 +14476,226 @@ function forceRenderFingerprint(elId, blend){
 
   window.LS_RECAP = { injectDigest: injectDigest, injectYearInReview: injectYearInReview, computeRecap: computeRecap };
 })();
+
+// ========================================================================
+// LS_PAIR — activity → strain pairing (wine-with-steak for your shelf).
+// Pick what you're about to do, PAIR recommends top 3 strains from your
+// stash that best fit that activity. Uses a curated activity catalog with
+// per-state weights, scores each strain by weighted state-coverage match.
+// Learned-personalization (V2) left for later — this is the MVP.
+// ========================================================================
+(function LS_PAIR(){
+  'use strict';
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  // Activity catalog — context → target state profile weights (sum ~1).
+  // Avoid: states this activity actively works against (used as penalty).
+  // Kept intentionally compact; more can be added without changing the scoring code.
+  var ACTIVITIES = [
+    { id:'movie-solo',   label:'Movie night · solo',   icon:'◎', profile:{ CALM:0.55, BODY:0.30, SLEEP:0.15 }, avoid:['WEIRD'], note:'Settle in. Body relax, mind quiet.' },
+    { id:'movie-partner',label:'Movie with partner',   icon:'◉', profile:{ CALM:0.45, SOCIAL:0.30, BODY:0.25 }, avoid:['WEIRD'], note:'Close and together, not racing.' },
+    { id:'writing',      label:'Writing',              icon:'✎', profile:{ CREATIVE:0.55, CALM:0.30, SOCIAL:0.15 }, avoid:['SLEEP'], note:'Ideas flowing, nothing heavy.' },
+    { id:'art',          label:'Making art',           icon:'✦', profile:{ CREATIVE:0.65, BODY:0.20, CALM:0.15 }, avoid:['SLEEP'], note:'In the hands, in the head.' },
+    { id:'cooking',      label:'Cooking',              icon:'♨', profile:{ BODY:0.45, CREATIVE:0.30, CALM:0.25 }, avoid:['SLEEP'], note:'Present in the senses.' },
+    { id:'cleaning',     label:'Cleaning · chores',    icon:'↻', profile:{ BODY:0.40, SOCIAL:0.30, CREATIVE:0.30 }, avoid:['SLEEP'], note:'Moving steady, no fog.' },
+    { id:'reading',      label:'Reading',              icon:'▤', profile:{ CALM:0.55, CREATIVE:0.35, BODY:0.10 }, avoid:['WEIRD'], note:'Quiet focus, no spiral.' },
+    { id:'music',        label:'Listening to music',   icon:'♪', profile:{ CREATIVE:0.40, CALM:0.40, BODY:0.20 }, avoid:[], note:'Let it move you.' },
+    { id:'workout',      label:'Workout',              icon:'▲', profile:{ BODY:0.50, SOCIAL:0.30, CREATIVE:0.20 }, avoid:['SLEEP','WEIRD'], note:'Energy in the body, clear head.' },
+    { id:'outdoor',      label:'Yard · gardening',     icon:'❋', profile:{ BODY:0.40, CALM:0.35, CREATIVE:0.25 }, avoid:['SLEEP'], note:'Hands-on, grounded.' },
+    { id:'dinner',       label:'Dinner with people',   icon:'☀', profile:{ SOCIAL:0.55, CALM:0.30, CREATIVE:0.15 }, avoid:['SLEEP'], note:'Open and easy, not loud.' },
+    { id:'hang',         label:'Hanging out',          icon:'◌', profile:{ SOCIAL:0.50, CALM:0.30, CREATIVE:0.20 }, avoid:['SLEEP'], note:'No agenda, just together.' },
+    { id:'hike',         label:'Walk · hike',          icon:'△', profile:{ BODY:0.35, CALM:0.35, CREATIVE:0.30 }, avoid:['SLEEP'], note:'Move and notice.' },
+    { id:'concert',      label:'Concert · live music', icon:'♫', profile:{ SOCIAL:0.45, CREATIVE:0.40, BODY:0.15 }, avoid:['SLEEP'], note:'Up, loud, with people.' },
+    { id:'winddown',     label:'Bed · wind down',      icon:'☾', profile:{ SLEEP:0.55, CALM:0.40, BODY:0.05 }, avoid:['CREATIVE','WEIRD'], note:'Slow down to flat.' }
+  ];
+
+  function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
+  function allSessions(){
+    return (typeof dbGetAll === 'function')
+      ? dbGetAll()
+      : new Promise(function(res,rej){ var r=indexedDB.open('stoneyvibes_db_v1',2); r.onsuccess=function(){ var db=r.result; var tx=db.transaction('sessions','readonly'); var req=tx.objectStore('sessions').getAll(); req.onsuccess=function(){ res(req.result||[]); }; req.onerror=function(){ rej(req.error); }; }; r.onerror=function(){ rej(r.error); }; });
+  }
+
+  // Score a stash item against an activity profile.
+  function scoreItem(item, sessions, activity){
+    var vfsi = window.LS_NAVIGATE && window.LS_NAVIGATE.vectorForStashItem;
+    var engine = window.LS_STATE_ENGINE;
+    if (!vfsi || !engine || !engine.allCoverage) return null;
+    var linked = sessions.filter(function(s){ return String(s.stashId||'') === String(item.id); });
+    var out;
+    try { out = vfsi(item, linked); } catch(e){ return null; }
+    var vector = out && out.vector ? out.vector : null;
+    if (!vector) return null;
+    var covs = engine.allCoverage(vector);
+    // Weighted match on profile states.
+    var score = 0;
+    Object.keys(activity.profile).forEach(function(state){
+      var w = activity.profile[state];
+      var c = Number(covs[state]) || 0;
+      score += w * c;
+    });
+    // Penalize avoided states (strong avoid = up to 30% subtract).
+    (activity.avoid || []).forEach(function(state){
+      // 'WEIRD' isn't a coverage state; skip. SLEEP/CREATIVE are real states.
+      if (covs[state] != null){
+        score -= 0.35 * (Number(covs[state]) || 0);
+      }
+    });
+    var leading = Object.keys(covs).reduce(function(best, k){
+      return (!best || covs[k] > covs[best]) ? k : best;
+    }, null);
+    var secondary = Object.keys(covs).filter(function(k){ return k!==leading; }).reduce(function(best,k){
+      return (!best || covs[k] > covs[best]) ? k : best;
+    }, null);
+    return { id:item.id, name:item.name||'Unnamed', score:score, source:out.source, leading:leading, secondary:secondary, cov:covs, sessionCount:linked.length };
+  }
+
+  async function findPairs(activityId, limit){
+    limit = limit || 3;
+    var activity = ACTIVITIES.find(function(a){ return a.id === activityId; });
+    if (!activity) return { activity:null, picks:[] };
+    var stash = loadStash().filter(function(x){ return x.status === 'CURRENT'; });
+    var sessions = [];
+    try { sessions = await allSessions(); } catch(e){}
+    var scored = stash.map(function(it){ return scoreItem(it, sessions, activity); }).filter(Boolean).sort(function(a,b){ return b.score - a.score; });
+    return { activity:activity, picks:scored.slice(0, limit) };
+  }
+
+  // ------- MODAL UI -------
+  function closeOverlay(){
+    var ov = document.getElementById('lsPairOverlay');
+    if (ov) ov.remove();
+  }
+
+  function renderPicks(activity, picks){
+    var STATE_COLOR = { SLEEP:'#9b6cd6', BODY:'#d6946e', CALM:'#8acf6a', SOCIAL:'#7ec8e8', CREATIVE:'#e8c547' };
+    if (!picks.length){
+      return '<div class="lsPair__empty"><p>No matching strains in your current stash.</p><p class="lsPair__emptyHint">Add specimens in STASH or switch any "SAMPLED" ones to current.</p></div>';
+    }
+    return '<div class="lsPair__picks">' + picks.map(function(p, i){
+      var pct = Math.max(0, Math.min(100, Math.round(p.score * 100)));
+      var leadCol = STATE_COLOR[p.leading] || '#c79654';
+      var secCol = STATE_COLOR[p.secondary] || '#8a8f7e';
+      return '<button type="button" class="lsPair__pick" data-sid="'+esc(p.id)+'">'+
+        '<div class="lsPair__pickRank">'+(i+1)+'</div>'+
+        '<div class="lsPair__pickBody">'+
+          '<div class="lsPair__pickName">'+esc(p.name)+'</div>'+
+          '<div class="lsPair__pickTags">'+
+            '<span class="lsPair__pickTag" style="color:'+leadCol+';border-color:'+leadCol+'">'+esc(p.leading)+' lead</span>'+
+            (p.secondary ? '<span class="lsPair__pickTag" style="color:'+secCol+';border-color:'+secCol+'">'+esc(p.secondary)+' secondary</span>' : '')+
+            '<span class="lsPair__pickTag lsPair__pickTag--src">'+esc(p.source || 'EST')+'</span>'+
+          '</div>'+
+          '<div class="lsPair__pickMeta">'+pct+'% match'+(p.sessionCount ? ' · '+p.sessionCount+' logged session'+(p.sessionCount===1?'':'s')+' with it' : ' · no linked sessions yet')+'</div>'+
+        '</div>'+
+        '<div class="lsPair__pickArrow">→</div>'+
+      '</button>';
+    }).join('') + '</div>';
+  }
+
+  async function handleActivityPick(activityId){
+    var resultArea = document.getElementById('lsPairResult');
+    if (!resultArea) return;
+    resultArea.innerHTML = '<div class="lsPair__loading">Reading your shelf…</div>';
+    var out = await findPairs(activityId, 3);
+    if (!out.activity){ resultArea.innerHTML = ''; return; }
+    resultArea.innerHTML =
+      '<div class="lsPair__resultHead">'+
+        '<div class="lsPair__resultKicker">FOR: '+esc(out.activity.label.toUpperCase())+'</div>'+
+        '<p class="lsPair__resultNote">'+esc(out.activity.note)+'</p>'+
+      '</div>'+
+      renderPicks(out.activity, out.picks);
+    // Wire pick clicks — navigate to strain detail
+    resultArea.querySelectorAll('[data-sid]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var sid = btn.getAttribute('data-sid');
+        closeOverlay();
+        if (typeof openStashDetail === 'function'){
+          // Switch to STASH page then open detail. navigate(0) via tabStash click.
+          var tabStash = document.getElementById('tabStash');
+          if (tabStash) tabStash.click();
+          setTimeout(function(){ openStashDetail(sid); }, 180);
+        }
+      });
+    });
+    // Mark active activity chip
+    document.querySelectorAll('.lsPair__actBtn').forEach(function(b){
+      b.classList.toggle('is-active', b.getAttribute('data-aid') === activityId);
+    });
+  }
+
+  function open(){
+    closeOverlay();
+    var overlay = document.createElement('div');
+    overlay.id = 'lsPairOverlay';
+    overlay.innerHTML =
+      '<div class="lsPair__panel">'+
+        '<button class="lsPair__close" aria-label="Close">×</button>'+
+        '<div class="lsPair__hdr">'+
+          '<div class="lsPair__kicker">— PAIR —</div>'+
+          '<h2 class="lsPair__title">What are you about to do?</h2>'+
+          '<div class="lsPair__sub">Tell it the context. It picks the strain from your shelf that fits.</div>'+
+        '</div>'+
+        '<div class="lsPair__activityGrid">'+
+          ACTIVITIES.map(function(a){
+            return '<button type="button" class="lsPair__actBtn" data-aid="'+esc(a.id)+'">'+
+              '<span class="lsPair__actIcon">'+esc(a.icon)+'</span>'+
+              '<span class="lsPair__actLabel">'+esc(a.label)+'</span>'+
+            '</button>';
+          }).join('')+
+        '</div>'+
+        '<div id="lsPairResult" class="lsPair__result"></div>'+
+        '<p class="lsPair__footHint"><em>MVP uses a curated activity map. As you log sessions in each context, picks sharpen toward what&rsquo;s actually worked for you.</em></p>'+
+      '</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.lsPair__close').addEventListener('click', closeOverlay);
+    overlay.addEventListener('click', function(e){ if (e.target === overlay) closeOverlay(); });
+    overlay.querySelectorAll('[data-aid]').forEach(function(btn){
+      btn.addEventListener('click', function(){ handleActivityPick(btn.getAttribute('data-aid')); });
+    });
+  }
+
+  window.LS_PAIR = { open: open, findPairs: findPairs, ACTIVITIES: ACTIVITIES };
+})();
 </script>
+
+<style id="ls-pair-styles">
+/* Q3 #5 · PAIR — activity-to-strain pairing modal (wine with steak) */
+#lsPairOverlay{position:fixed;inset:0;background:rgba(5,8,10,0.86);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 12px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-family:Georgia,serif}
+#lsPairOverlay .lsPair__panel{position:relative;width:100%;max-width:720px;margin:20px auto;padding:28px 28px 22px;background:#0f1316;border:1px solid #c5a93a;border-radius:14px;box-shadow:0 10px 60px rgba(197,169,58,0.18)}
+#lsPairOverlay .lsPair__close{position:absolute;top:14px;right:14px;width:34px;height:34px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:50%;color:#d2cdb8;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#lsPairOverlay .lsPair__close:hover{background:rgba(255,255,255,0.08);color:#f3d9a0}
+#lsPairOverlay .lsPair__hdr{text-align:center;margin-bottom:22px}
+#lsPairOverlay .lsPair__kicker{font-size:10px;letter-spacing:0.32em;color:#c5a93a;margin-bottom:8px}
+#lsPairOverlay .lsPair__title{margin:0;font-size:24px;color:#f3d9a0;letter-spacing:0.03em;font-weight:500;line-height:1.3}
+#lsPairOverlay .lsPair__sub{margin-top:8px;font-size:12.5px;color:#9ca99b;letter-spacing:0.08em;font-style:italic}
+#lsPairOverlay .lsPair__activityGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+#lsPairOverlay .lsPair__actBtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-radius:8px;color:#d2cdb8;cursor:pointer;transition:all 0.15s;font-family:Georgia,serif}
+#lsPairOverlay .lsPair__actBtn:hover{background:rgba(217,183,93,0.06);border-color:rgba(217,183,93,0.4);color:#f3d9a0}
+#lsPairOverlay .lsPair__actBtn.is-active{background:rgba(217,183,93,0.12);border-color:#c5a93a;color:#f3d9a0;box-shadow:0 2px 12px rgba(197,169,58,0.18)}
+#lsPairOverlay .lsPair__actIcon{font-size:22px;color:#c79654;line-height:1}
+#lsPairOverlay .lsPair__actLabel{font-size:12px;letter-spacing:0.04em;line-height:1.3;text-align:center}
+#lsPairOverlay .lsPair__result{margin-top:22px}
+#lsPairOverlay .lsPair__loading{padding:30px;text-align:center;color:#8aa37a;font-style:italic;letter-spacing:0.08em}
+#lsPairOverlay .lsPair__resultHead{padding:14px 16px;background:rgba(197,169,58,0.06);border-left:3px solid #c5a93a;border-radius:4px;margin-bottom:12px}
+#lsPairOverlay .lsPair__resultKicker{font-size:10px;letter-spacing:0.28em;color:#c79654}
+#lsPairOverlay .lsPair__resultNote{margin:6px 0 0;font-size:13px;color:#d2cdb8;font-style:italic;line-height:1.5}
+#lsPairOverlay .lsPair__picks{display:flex;flex-direction:column;gap:10px}
+#lsPairOverlay .lsPair__pick{display:flex;align-items:center;gap:14px;padding:14px 16px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-radius:8px;cursor:pointer;text-align:left;font-family:Georgia,serif;transition:all 0.15s;color:#d2cdb8}
+#lsPairOverlay .lsPair__pick:hover{background:rgba(217,183,93,0.06);border-color:rgba(217,183,93,0.35);transform:translateX(2px)}
+#lsPairOverlay .lsPair__pickRank{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:#c5a93a;color:#141811;border-radius:50%;font-weight:600;font-size:13px;flex:none}
+#lsPairOverlay .lsPair__pickBody{flex:1;min-width:0}
+#lsPairOverlay .lsPair__pickName{font-size:15px;color:#f3d9a0;font-weight:600;letter-spacing:0.02em;line-height:1.3}
+#lsPairOverlay .lsPair__pickTags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+#lsPairOverlay .lsPair__pickTag{display:inline-flex;align-items:center;padding:2px 7px;font-size:9px;letter-spacing:0.14em;border:1px solid;border-radius:3px;color:#8a8f7e}
+#lsPairOverlay .lsPair__pickTag--src{color:#8a8f7e;border-color:rgba(255,255,255,0.1)}
+#lsPairOverlay .lsPair__pickMeta{margin-top:5px;font-size:11px;color:#8a8f7e;font-style:italic;font-variant-numeric:tabular-nums}
+#lsPairOverlay .lsPair__pickArrow{color:#c5a93a;font-size:18px;flex:none}
+#lsPairOverlay .lsPair__empty{padding:28px;text-align:center;color:#8a8f7e}
+#lsPairOverlay .lsPair__empty p{margin:4px 0;font-size:13px}
+#lsPairOverlay .lsPair__emptyHint{color:#5a6450;font-size:11px;font-style:italic}
+#lsPairOverlay .lsPair__footHint{margin-top:18px;padding-top:14px;border-top:1px dashed rgba(255,255,255,0.08);font-size:11px;color:#8a8f7e;text-align:center;line-height:1.55}
+@media(max-width:520px){#lsPairOverlay .lsPair__panel{padding:20px 16px;margin:10px 0}#lsPairOverlay .lsPair__title{font-size:20px}#lsPairOverlay .lsPair__activityGrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}#lsPairOverlay .lsPair__actBtn{padding:10px 6px;gap:4px}#lsPairOverlay .lsPair__actIcon{font-size:18px}#lsPairOverlay .lsPair__actLabel{font-size:11px}}
+</style>
 
 <style id="ls-recap-styles">
 /* Q3 #13 · WEEKLY DIGEST card — compact, present when 1+ sessions logged in last 7 days */
