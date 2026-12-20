@@ -281,6 +281,14 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 @keyframes hero-spark-2{0%{offset-distance:0%;opacity:0}5%{opacity:1}95%{opacity:1}100%{offset-distance:100%;opacity:0}}
 @keyframes hero-arrival-flash{0%,88%{opacity:0;transform:scale(0.8)}94%{opacity:0.95;transform:scale(2.6)}100%{opacity:0;transform:scale(1)}}
 @keyframes hero-arrival-sparkle{0%,88%{opacity:0;r:4}92%{opacity:1;r:16}96%{opacity:0.6;r:22}100%{opacity:0;r:4}}
+@keyframes hero-parallax-near{0%{transform:translateX(0)}100%{transform:translateX(-30px)}}
+@keyframes hero-parallax-mid{0%{transform:translateX(0)}100%{transform:translateX(-15px)}}
+@keyframes hero-parallax-far{0%{transform:translateX(0)}100%{transform:translateX(-6px)}}
+@keyframes hero-nebula-drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,-10px) scale(1.08)}100%{transform:translate(0,0) scale(1)}}
+@keyframes hero-shooting-star{0%,90%{opacity:0;transform:translate(0,0)}92%{opacity:1}95%{opacity:0.9}100%{opacity:0;transform:translate(260px,140px)}}
+@keyframes hero-shooting-star-alt{0%,65%{opacity:0;transform:translate(0,0)}67%{opacity:1}72%{opacity:0.7}75%,100%{opacity:0;transform:translate(-220px,160px)}}
+@keyframes hero-milky-way-pulse{0%,100%{opacity:0.14}50%{opacity:0.25}}
+@keyframes hero-deep-twinkle{0%,100%{opacity:0.25}50%{opacity:0.6}}
 
 .cosmoHeroSvg .hn-cre,.cosmoHeroSvg .hn-soc,.cosmoHeroSvg .hn-sle,.cosmoHeroSvg .hn-bod,.cosmoHeroSvg .hn-cal{transform-origin:center;transform-box:fill-box;animation:hero-breathe-slow 7s ease-in-out infinite}
 .cosmoHeroSvg .hn-cre{animation-delay:0s}
@@ -322,6 +330,25 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 .cosmoHeroSvg .hero-center-glow{transform-origin:center;transform-box:fill-box;animation:hero-core-dim 5s ease-in-out infinite;animation-delay:-2s}
 .cosmoHeroSvg .hero-center-ring{transform-origin:center;transform-box:fill-box;animation:hero-center-glow 6s ease-in-out infinite}
 .cosmoHeroSvg .hero-logo-sigil{transform-origin:center;transform-box:fill-box;animation:hero-core-pulse 5s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(217,183,93,0.55))}
+
+/* Depth background layers */
+.cosmoHeroSvg .hero-stars-near{animation:hero-parallax-near 60s ease-in-out infinite alternate}
+.cosmoHeroSvg .hero-stars-mid{animation:hero-parallax-mid 80s ease-in-out infinite alternate}
+.cosmoHeroSvg .hero-stars-far{animation:hero-parallax-far 110s ease-in-out infinite alternate}
+.cosmoHeroSvg .hero-star-deep{animation:hero-deep-twinkle 4s ease-in-out infinite}
+.cosmoHeroSvg .hero-star-deep:nth-child(2n){animation-delay:-1s}
+.cosmoHeroSvg .hero-star-deep:nth-child(3n){animation-delay:-2s}
+.cosmoHeroSvg .hero-star-deep:nth-child(5n){animation-delay:-3s}
+.cosmoHeroSvg .hero-star-deep:nth-child(7n){animation-duration:5.2s}
+.cosmoHeroSvg .hero-star-deep:nth-child(11n){animation-duration:3.1s}
+
+.cosmoHeroSvg .hero-nebula-cloud{transform-origin:center;transform-box:fill-box;animation:hero-nebula-drift 42s ease-in-out infinite}
+.cosmoHeroSvg .hero-nebula-cloud:nth-child(2){animation-delay:-14s;animation-duration:56s}
+.cosmoHeroSvg .hero-nebula-cloud:nth-child(3){animation-delay:-28s;animation-duration:72s}
+
+.cosmoHeroSvg .hero-milky-way{animation:hero-milky-way-pulse 14s ease-in-out infinite}
+.cosmoHeroSvg .hero-shooting-1{animation:hero-shooting-star 18s linear infinite}
+.cosmoHeroSvg .hero-shooting-2{animation:hero-shooting-star-alt 23s linear infinite;animation-delay:-11s}
 
 /* Arrival flashes — synchronized to spark cycle durations */
 .cosmoHeroSvg .hero-arrival{transform-origin:center;transform-box:fill-box;pointer-events:none}
@@ -500,7 +527,120 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
         <filter id="ch-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         <filter id="ch-bigglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
         <filter id="ch-trail" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1"/></filter>
+        <filter id="ch-deepblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter>
+        <!-- Milky Way band — diagonal soft stripe -->
+        <linearGradient id="ch-milkyway" x1="0%" y1="30%" x2="100%" y2="70%">
+          <stop offset="0%" stop-color="#1a2440" stop-opacity="0"/>
+          <stop offset="25%" stop-color="#2a3560" stop-opacity="0.5"/>
+          <stop offset="50%" stop-color="#3a4078" stop-opacity="0.8"/>
+          <stop offset="75%" stop-color="#2a3560" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#1a2440" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="ch-milkyway-fade" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+          <stop offset="60%" stop-color="#ffffff" stop-opacity="0.4"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
+        <!-- Deep nebula cloud gradients — massive, very soft -->
+        <radialGradient id="ch-deep-cloud-1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#5a3870" stop-opacity="0.35"/>
+          <stop offset="50%" stop-color="#3a2850" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#1a1430" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="ch-deep-cloud-2" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#2a5078" stop-opacity="0.32"/>
+          <stop offset="50%" stop-color="#1e3860" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#101a30" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="ch-deep-cloud-3" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#6a4038" stop-opacity="0.28"/>
+          <stop offset="50%" stop-color="#422824" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="#20120e" stop-opacity="0"/>
+        </radialGradient>
+        <!-- Shooting star streak -->
+        <linearGradient id="ch-streak" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="70%" stop-color="#ffecb3" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+        </linearGradient>
       </defs>
+
+      <!-- === DEEP BACKGROUND LAYERS === -->
+      <!-- Milky Way band — soft diagonal stripe of cosmic dust -->
+      <g class="hero-milky-way">
+        <polygon points="0,180 1400,80 1400,340 0,440" fill="url(#ch-milkyway)" opacity="0.6"/>
+        <!-- Scatter of star-dust specks within the band -->
+        <g fill="#ffffff" opacity="0.4">
+          <circle cx="180" cy="200" r="0.5"/><circle cx="310" cy="188" r="0.4"/>
+          <circle cx="450" cy="176" r="0.6"/><circle cx="520" cy="164" r="0.3"/>
+          <circle cx="640" cy="180" r="0.4"/><circle cx="720" cy="160" r="0.5"/>
+          <circle cx="840" cy="172" r="0.3"/><circle cx="930" cy="148" r="0.4"/>
+          <circle cx="1020" cy="160" r="0.5"/><circle cx="1140" cy="168" r="0.3"/>
+          <circle cx="1240" cy="152" r="0.4"/><circle cx="1320" cy="140" r="0.3"/>
+          <circle cx="260" cy="280" r="0.4"/><circle cx="380" cy="300" r="0.3"/>
+          <circle cx="480" cy="260" r="0.5"/><circle cx="600" cy="280" r="0.3"/>
+          <circle cx="800" cy="260" r="0.4"/><circle cx="880" cy="240" r="0.3"/>
+          <circle cx="980" cy="280" r="0.5"/><circle cx="1080" cy="260" r="0.3"/>
+          <circle cx="1180" cy="240" r="0.4"/><circle cx="1280" cy="260" r="0.3"/>
+        </g>
+      </g>
+
+      <!-- Deep nebula clouds — massive soft drift at the very back -->
+      <g filter="url(#ch-deepblur)" opacity="0.5">
+        <circle class="hero-nebula-cloud" cx="200" cy="140" r="220" fill="url(#ch-deep-cloud-1)"/>
+        <circle class="hero-nebula-cloud" cx="1100" cy="380" r="260" fill="url(#ch-deep-cloud-2)"/>
+        <circle class="hero-nebula-cloud" cx="600" cy="480" r="200" fill="url(#ch-deep-cloud-3)"/>
+      </g>
+
+      <!-- Far star layer — tiny dim dots, slow parallax -->
+      <g class="hero-stars-far" fill="#e8dfc4">
+        <circle class="hero-star-deep" cx="45" cy="70" r="0.3" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="110" cy="40" r="0.4" opacity="0.35"/>
+        <circle class="hero-star-deep" cx="175" cy="88" r="0.3" opacity="0.5"/>
+        <circle class="hero-star-deep" cx="240" cy="55" r="0.3" opacity="0.3"/>
+        <circle class="hero-star-deep" cx="310" cy="105" r="0.4" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="380" cy="68" r="0.3" opacity="0.45"/>
+        <circle class="hero-star-deep" cx="470" cy="42" r="0.3" opacity="0.35"/>
+        <circle class="hero-star-deep" cx="545" cy="115" r="0.4" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="625" cy="78" r="0.3" opacity="0.5"/>
+        <circle class="hero-star-deep" cx="690" cy="35" r="0.3" opacity="0.3"/>
+        <circle class="hero-star-deep" cx="770" cy="92" r="0.4" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="840" cy="48" r="0.3" opacity="0.45"/>
+        <circle class="hero-star-deep" cx="910" cy="118" r="0.3" opacity="0.35"/>
+        <circle class="hero-star-deep" cx="980" cy="62" r="0.4" opacity="0.5"/>
+        <circle class="hero-star-deep" cx="1055" cy="95" r="0.3" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="1120" cy="38" r="0.3" opacity="0.3"/>
+        <circle class="hero-star-deep" cx="1195" cy="110" r="0.4" opacity="0.45"/>
+        <circle class="hero-star-deep" cx="1265" cy="72" r="0.3" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="1340" cy="48" r="0.3" opacity="0.35"/>
+        <circle class="hero-star-deep" cx="60" cy="220" r="0.3" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="135" cy="258" r="0.4" opacity="0.35"/>
+        <circle class="hero-star-deep" cx="215" cy="195" r="0.3" opacity="0.5"/>
+        <circle class="hero-star-deep" cx="295" cy="240" r="0.3" opacity="0.3"/>
+        <circle class="hero-star-deep" cx="370" cy="325" r="0.4" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="445" cy="278" r="0.3" opacity="0.45"/>
+        <circle class="hero-star-deep" cx="520" cy="355" r="0.3" opacity="0.35"/>
+        <circle class="hero-star-deep" cx="595" cy="320" r="0.4" opacity="0.5"/>
+        <circle class="hero-star-deep" cx="755" cy="345" r="0.3" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="830" cy="310" r="0.3" opacity="0.3"/>
+        <circle class="hero-star-deep" cx="905" cy="395" r="0.4" opacity="0.45"/>
+        <circle class="hero-star-deep" cx="1060" cy="340" r="0.4" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="1135" cy="295" r="0.3" opacity="0.35"/>
+        <circle class="hero-star-deep" cx="1210" cy="378" r="0.3" opacity="0.5"/>
+        <circle class="hero-star-deep" cx="1285" cy="342" r="0.4" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="85" cy="510" r="0.3" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="200" cy="485" r="0.4" opacity="0.35"/>
+        <circle class="hero-star-deep" cx="305" cy="565" r="0.3" opacity="0.5"/>
+        <circle class="hero-star-deep" cx="410" cy="420" r="0.3" opacity="0.3"/>
+        <circle class="hero-star-deep" cx="515" cy="580" r="0.4" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="650" cy="520" r="0.3" opacity="0.45"/>
+        <circle class="hero-star-deep" cx="780" cy="430" r="0.3" opacity="0.35"/>
+        <circle class="hero-star-deep" cx="890" cy="575" r="0.4" opacity="0.5"/>
+        <circle class="hero-star-deep" cx="1000" cy="420" r="0.3" opacity="0.4"/>
+        <circle class="hero-star-deep" cx="1120" cy="570" r="0.3" opacity="0.3"/>
+        <circle class="hero-star-deep" cx="1240" cy="480" r="0.4" opacity="0.45"/>
+        <circle class="hero-star-deep" cx="1350" cy="565" r="0.3" opacity="0.4"/>
+      </g>
 
       <!-- Nebula glows beneath each state -->
       <g filter="url(#ch-bigglow)" opacity="0.75">
@@ -525,14 +665,35 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
         <path class="hero-pentagon" d="M700 110 L1230 290 L1030 500 L370 500 L170 290 Z"/>
       </g>
 
-      <!-- Scattered stars -->
-      <g fill="#f3ead0">
+      <!-- Scattered mid-depth stars (parallax layer) -->
+      <g class="hero-stars-mid" fill="#f3ead0">
         <circle class="hero-star" cx="90" cy="120" r="1"/><circle class="hero-star" cx="240" cy="180" r="0.8"/><circle class="hero-star" cx="430" cy="90" r="1.2"/>
         <circle class="hero-star" cx="580" cy="220" r="0.8"/><circle class="hero-star" cx="860" cy="60" r="1"/><circle class="hero-star" cx="1020" cy="190" r="1.1"/>
         <circle class="hero-star" cx="1280" cy="130" r="0.9"/><circle class="hero-star" cx="1330" cy="440" r="1"/><circle class="hero-star" cx="1150" cy="440" r="0.8"/>
         <circle class="hero-star" cx="820" cy="430" r="0.9"/><circle class="hero-star" cx="560" cy="440" r="1"/><circle class="hero-star" cx="240" cy="430" r="0.9"/>
         <circle class="hero-star" cx="80" cy="450" r="0.8"/><circle class="hero-star" cx="130" cy="560" r="1"/><circle class="hero-star" cx="700" cy="560" r="0.9"/>
         <circle class="hero-star" cx="1270" cy="540" r="1.1"/><circle class="hero-star" cx="950" cy="80" r="0.7"/><circle class="hero-star" cx="550" cy="100" r="0.8"/>
+      </g>
+
+      <!-- Near-field bright stars (parallax, slight glow) -->
+      <g class="hero-stars-near" fill="#fff8dc" filter="url(#ch-glow)">
+        <circle class="hero-star" cx="140" cy="80" r="1.6"/>
+        <circle class="hero-star" cx="360" cy="150" r="1.4"/>
+        <circle class="hero-star" cx="640" cy="80" r="1.5"/>
+        <circle class="hero-star" cx="920" cy="150" r="1.6"/>
+        <circle class="hero-star" cx="1200" cy="60" r="1.4"/>
+        <circle class="hero-star" cx="1100" cy="240" r="1.5"/>
+        <circle class="hero-star" cx="410" cy="330" r="1.6"/>
+        <circle class="hero-star" cx="780" cy="380" r="1.4"/>
+        <circle class="hero-star" cx="300" cy="480" r="1.5"/>
+        <circle class="hero-star" cx="880" cy="500" r="1.6"/>
+        <circle class="hero-star" cx="1180" cy="490" r="1.4"/>
+      </g>
+
+      <!-- Shooting stars — occasional streaks across the sky -->
+      <g>
+        <line class="hero-shooting-1" x1="1050" y1="50" x2="1130" y2="100" stroke="url(#ch-streak)" stroke-width="1.6" stroke-linecap="round"/>
+        <line class="hero-shooting-2" x1="400" y1="100" x2="330" y2="155" stroke="url(#ch-streak)" stroke-width="1.4" stroke-linecap="round"/>
       </g>
 
       <!-- Anchor stars w/ bright cores -->
