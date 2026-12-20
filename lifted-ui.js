@@ -147,13 +147,16 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
    if(marker)marker.before(temp.firstElementChild);
   }
   const toggle=box.querySelector('.stash-terp-capture-toggle');
-  if(toggle)toggle.textContent=(directTerp?'Update what you smell':'What do you smell?')+' \u2192';
+  if(toggle){
+   const main=toggle.querySelector('.stash-terp-toggle-main');
+   if(main)main.textContent=(directTerp?'Update what you smell':'What do you smell?')+' \u2192';
+  }
  };
 
  const decorate=async()=>{const card=detail.querySelector('.stashDetailCard');if(!card||card.querySelector('.stash-perceived-disc'))return;const id=selectedStashId;try{const stats=await computePatternStats();if(id!==selectedStashId||!card.isConnected||card.querySelector('.stash-perceived-disc'))return;const row=stats.rows.find(r=>r.stashId===String(id));if(!row)return;
   const strain=loadStash().find(s=>String(s.id)===String(id));
   const directTerp=strain&&strain.terpenes&&Object.keys(strain.terpenes).length?strain.terpenes:null;
-  const captureToggle='<button type="button" class="stash-terp-capture-toggle" aria-expanded="false">'+(directTerp?'Update what you smell':'What do you smell?')+' \u2192</button>';
+  const captureToggle='<button type="button" class="stash-terp-capture-toggle" aria-expanded="false"><span class="stash-terp-toggle-kicker">EXPLORE TERPENES</span><span class="stash-terp-toggle-main">'+(directTerp?'Update what you smell':'What do you smell?')+' \u2192</span></button>';
   const box=document.createElement('section');
   box.className='stash-perceived-disc';
   box.innerHTML='<div class="stash-perceived-disc-head"><strong>Perceived terpene profile</strong><p>From '+row.count+' linked sessions. Subjective observations, not lab measurements.</p></div>'+captureToggle+buildCaptureForm(directTerp||{})+buildChips(directTerp)+terpReadout(row.terpEvidence,100);
