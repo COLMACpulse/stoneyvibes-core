@@ -103,7 +103,28 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
  new MutationObserver(sync).observe(detail,{attributes:true,attributeFilter:['class']});
  const title=list.querySelector('h2');title.textContent='Your collection';
  // Use the original perceived-terpene renderer, only where observations exist.
- const decorate=async()=>{const card=detail.querySelector('.stashDetailCard');if(!card||card.querySelector('.stash-perceived-disc'))return;const id=selectedStashId;try{const stats=await computePatternStats();if(id!==selectedStashId||!card.isConnected||card.querySelector('.stash-perceived-disc'))return;const row=stats.rows.find(r=>r.stashId===String(id));if(!row)return;const box=document.createElement('section');box.className='stash-perceived-disc';box.innerHTML='<div><strong>Perceived terpene profile</strong><p>From '+row.count+' linked sessions. Subjective observations, not lab measurements.</p></div>'+terpReadout(row.terpEvidence,100);card.querySelector('.detailBody').prepend(box);}catch(e){console.warn('Stash profile unavailable',e);}};
+ const decorate=async()=>{const card=detail.querySelector('.stashDetailCard');if(!card||card.querySelector('.stash-perceived-disc'))return;const id=selectedStashId;try{const stats=await computePatternStats();if(id!==selectedStashId||!card.isConnected||card.querySelector('.stash-perceived-disc'))return;const row=stats.rows.find(r=>r.stashId===String(id));if(!row)return;
+  // Look up the strain's direct terpene impression (captured via terpenes.html)
+  const stashList=(()=>{try{return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]');}catch(e){return [];}})();
+  const strain=stashList.find(s=>String(s.id)===String(id));
+  const directTerp=strain&&strain.terpenes&&Object.keys(strain.terpenes).length?strain.terpenes:null;
+  const TERP_META={MYRCENE:{name:'Myrcene',hue:'168,112,255'},CARYOPHYLLENE:{name:'Caryophyllene',hue:'255,124,58'},LIMONENE:{name:'Limonene',hue:'255,214,74'},PINENE:{name:'Pinene',hue:'78,214,120'},LINALOOL:{name:'Linalool',hue:'124,196,255'},TERPINOLENE:{name:'Terpinolene',hue:'84,234,186'}};
+  let directChips='';
+  if(directTerp){
+    const parts=Object.keys(TERP_META).map(k=>{
+      const v=String(directTerp[k]||'').toUpperCase();
+      if(!v)return '';
+      const lvl=v==='DOMINANT'?'D':v==='NOTICEABLE'?'N':v==='BACKGROUND'?'BG':v==='NOT_PRESENT'?'NP':'';
+      const m=TERP_META[k];
+      return '<span class="stash-direct-chip stash-direct-'+v+'" title="'+m.name+': '+v.replace('_',' ').toLowerCase()+'"><i style="background:rgb('+m.hue+')"></i>'+m.name.slice(0,4)+' '+lvl+'</span>';
+    }).filter(Boolean).join('');
+    directChips='<div class="stash-direct-row"><em>DIRECT IMPRESSION</em><div class="stash-direct-terp">'+parts+'</div></div>';
+  }
+  const captureLink='<a class="stash-terp-capture" href="./terpenes.html?strain='+encodeURIComponent(id)+'">'+(directTerp?'Edit direct impression':'Capture terpene presence')+' \u2192</a>';
+  const box=document.createElement('section');
+  box.className='stash-perceived-disc';
+  box.innerHTML='<div><strong>Perceived terpene profile</strong><p>From '+row.count+' linked sessions. Subjective observations, not lab measurements.</p></div>'+directChips+terpReadout(row.terpEvidence,100)+captureLink;
+  card.querySelector('.detailBody').prepend(box);}catch(e){console.warn('Stash profile unavailable',e);}};
  new MutationObserver(decorate).observe(document.getElementById('stashDetailBody'),{childList:true});
 })();
 
