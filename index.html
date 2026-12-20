@@ -279,6 +279,8 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 @keyframes hero-center-glow{0%,100%{opacity:0.75}50%{opacity:1}}
 @keyframes hero-spark-1{0%{offset-distance:0%;opacity:0}5%{opacity:1}95%{opacity:1}100%{offset-distance:100%;opacity:0}}
 @keyframes hero-spark-2{0%{offset-distance:0%;opacity:0}5%{opacity:1}95%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes hero-arrival-flash{0%,88%{opacity:0;transform:scale(0.8)}94%{opacity:0.95;transform:scale(2.6)}100%{opacity:0;transform:scale(1)}}
+@keyframes hero-arrival-sparkle{0%,88%{opacity:0;r:4}92%{opacity:1;r:16}96%{opacity:0.6;r:22}100%{opacity:0;r:4}}
 
 .cosmoHeroSvg .hn-cre,.cosmoHeroSvg .hn-soc,.cosmoHeroSvg .hn-sle,.cosmoHeroSvg .hn-bod,.cosmoHeroSvg .hn-cal{transform-origin:center;transform-box:fill-box;animation:hero-breathe-slow 7s ease-in-out infinite}
 .cosmoHeroSvg .hn-cre{animation-delay:0s}
@@ -319,6 +321,16 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 .cosmoHeroSvg .hero-center-inner{transform-origin:center;transform-box:fill-box;animation:hero-core-pulse 5s ease-in-out infinite}
 .cosmoHeroSvg .hero-center-glow{transform-origin:center;transform-box:fill-box;animation:hero-core-dim 5s ease-in-out infinite;animation-delay:-2s}
 .cosmoHeroSvg .hero-center-ring{transform-origin:center;transform-box:fill-box;animation:hero-center-glow 6s ease-in-out infinite}
+.cosmoHeroSvg .hero-logo-sigil{transform-origin:center;transform-box:fill-box;animation:hero-core-pulse 5s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(217,183,93,0.55))}
+
+/* Arrival flashes — synchronized to spark cycle durations */
+.cosmoHeroSvg .hero-arrival{transform-origin:center;transform-box:fill-box;pointer-events:none}
+.cosmoHeroSvg .arrival-sle{animation:hero-arrival-flash 9s linear infinite}
+.cosmoHeroSvg .arrival-bod{animation:hero-arrival-flash 11s linear infinite;animation-delay:-3s}
+.cosmoHeroSvg .arrival-soc{animation:hero-arrival-flash 13s linear infinite;animation-delay:-5s}
+.cosmoHeroSvg .sparkle-sle{animation:hero-arrival-sparkle 9s linear infinite}
+.cosmoHeroSvg .sparkle-bod{animation:hero-arrival-sparkle 11s linear infinite;animation-delay:-3s}
+.cosmoHeroSvg .sparkle-soc{animation:hero-arrival-sparkle 13s linear infinite;animation-delay:-5s}
 
 /* Moving sparks on orbital paths */
 .cosmoHeroSvg .hero-spark{offset-rotate:0deg;animation:hero-spark-1 8s linear infinite}
@@ -555,13 +567,23 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
       <circle class="hero-spark hero-spark-cre-bod" r="3" fill="#f5c598" filter="url(#ch-glow)"/>
       <circle class="hero-spark hero-spark-cal-soc" r="2.8" fill="#bdd28a" filter="url(#ch-glow)"/>
 
-      <!-- Center LS sigil -->
+      <!-- Arrival flashes — bloom when a spark lands on a state anchor -->
+      <!-- SLEEP: receives spark on 9s cycle -->
+      <circle class="hero-arrival arrival-sle" cx="1030" cy="500" r="30" fill="#c2a0e8" filter="url(#ch-bigglow)"/>
+      <circle class="hero-arrival sparkle-sle" cx="1030" cy="500" r="4" fill="#ffffff" filter="url(#ch-glow)"/>
+      <!-- BODY: receives spark on 11s cycle, phase -3s -->
+      <circle class="hero-arrival arrival-bod" cx="370" cy="500" r="30" fill="#f5c598" filter="url(#ch-bigglow)"/>
+      <circle class="hero-arrival sparkle-bod" cx="370" cy="500" r="4" fill="#ffffff" filter="url(#ch-glow)"/>
+      <!-- SOCIAL: receives spark on 13s cycle, phase -5s -->
+      <circle class="hero-arrival arrival-soc" cx="1230" cy="290" r="30" fill="#d8e8f8" filter="url(#ch-bigglow)"/>
+      <circle class="hero-arrival sparkle-soc" cx="1230" cy="290" r="4" fill="#ffffff" filter="url(#ch-glow)"/>
+
+      <!-- Center logo sigil -->
       <g transform="translate(700,310)">
         <circle class="hero-center-ring" r="48" fill="none" stroke="url(#ch-center)" stroke-width="0.8" opacity="0.4"/>
         <circle class="hero-center-ring" r="36" fill="none" stroke="url(#ch-center)" stroke-width="0.5" opacity="0.3"/>
-        <circle class="hero-center-glow" r="22" fill="url(#ch-center)" opacity="0.14" filter="url(#ch-glow)"/>
-        <circle class="hero-center-inner" r="18" fill="url(#ch-center)" opacity="0.85"/>
-        <text y="4" fill="#151a12" font-size="14" text-anchor="middle" font-family="Georgia,serif" letter-spacing="0.2em" font-weight="700">LS</text>
+        <circle class="hero-center-glow" r="30" fill="url(#ch-center)" opacity="0.18" filter="url(#ch-glow)"/>
+        <image class="hero-logo-sigil" href="assets/lunar-ascension-cutout.webp" x="-32" y="-32" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>
       </g>
 
       <!-- Title overlay -->
