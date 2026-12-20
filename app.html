@@ -5518,7 +5518,7 @@ ${cautionBits.join(" • ")}`
         const linked = (stats?.sessions || []).filter(s => String(s.stashId || '') === String(it.id));
         const latest = linked.slice().sort((a,b)=>Number(b.createdAt)-Number(a.createdAt)).find(s=>buildFingerprintMarkup(s));
         const row = stats?.rows.find(r=>r.stashId===String(it.id));
-        const disc = stats ? terpReadout(terpEvidence(linked, it.terpenes)) : '';
+        const disc = stats ? terpReadout(terpEvidence(linked, it.terpenes, it.coa && it.coa.terps)) : '';
         const periods = ['AM','MID-DAY','PM','NIGHT/SLEEP'];
         const counts = periods.map(p=>linked.filter(s=>temporalPeriod(s)===p).length);
         // Direct terpene impression (captured per-strain via terpenes.html, separate from session-averaged)
@@ -8095,9 +8095,10 @@ const askPromptBlend = document.getElementById("askPromptBlend");
       const rows = Array.from(buckets.values()).filter(x => x.count > 0).map(row => {
         const strain = _stashById.get(String(row.stashId || ""));
         const directTerp = strain && strain.terpenes ? strain.terpenes : null;
+        const coaTerps = strain && strain.coa && strain.coa.terps ? strain.coa.terps : null;
         return {
           ...row,
-          terpEvidence: terpEvidence(sessions.filter(s => (String(s.stashId || "") || `tag:${String(s.tag || "").trim().toUpperCase()}`) === row.key), directTerp),
+          terpEvidence: terpEvidence(sessions.filter(s => (String(s.stashId || "") || `tag:${String(s.tag || "").trim().toUpperCase()}`) === row.key), directTerp, coaTerps),
           terpeneAverages: Object.fromEntries(
             Object.entries(row.terpeneTotals || {}).map(([key, total]) => [key, row.count ? (total / row.count) : 0])
           )
@@ -8214,34 +8215,67 @@ const askPromptBlend = document.getElementById("askPromptBlend");
       return `M ${start.x.toFixed(3)} ${start.y.toFixed(3)} A ${r} ${r} 0 ${largeArcFlag} 0 ${end.x.toFixed(3)} ${end.y.toFixed(3)}`;
     }
 
-    // Read-only evidence layer; legacy ranking averages remain unchanged.
-    // Optional directTerp: strain's direct-captured terpene presence object (per-strain anchor).
-    // When present, treated as a virtual observation set with DIRECT_WEIGHT weight — a deliberate
-    // human label is worth more per-observation than a passive session note, but doesn't erase sessions.
+    // Read-only evidence layer.
+    // Optional directTerp: strain's direct-captured presence (NP/BG/N/D per terpene).
+    // Optional coaTerps: strain's COA terpene percentages (myrcene, caryophyllene, limonene,
+    //   pinene_alpha, pinene_beta, linalool, terpinolene, humulene). COA beats direct beats sessions.
     const DIRECT_WEIGHT = 3;
-    function terpEvidence(sessions, directTerp){
+    const COA_WEIGHT = 10; // lab-measured outweighs self-reported, without obliterating session history
+    // Convert a COA % to the discrete presence scale for blending.
+    function coaPctToPresence(pct){
+      const v = Number(pct);
+      if (!Number.isFinite(v) || v <= 0) return null;
+      if (v >= 0.5) return 'DOMINANT';
+      if (v >= 0.15) return 'NOTICEABLE';
+      if (v >= 0.03) return 'BACKGROUND';
+      return 'NOT_PRESENT';
+    }
+    // Resolve a terpene's COA value — handles alpha/beta pinene collapse.
+    function coaValueFor(coaTerps, terpKey){
+      if (!coaTerps) return null;
+      const k = String(terpKey).toLowerCase();
+      if (k === 'pinene'){
+        const a = Number(coaTerps.pinene_alpha) || 0;
+        const b = Number(coaTerps.pinene_beta) || 0;
+        const direct = Number(coaTerps.pinene) || 0;
+        return Math.max(a, b, direct) || null;
+      }
+      return coaTerps[k] != null ? Number(coaTerps[k]) : null;
+    }
+    function terpEvidence(sessions, directTerp, coaTerps){
       const list=Array.isArray(sessions)?sessions:[];
       const direct=(directTerp && typeof directTerp==='object') ? directTerp : null;
+      const coa=(coaTerps && typeof coaTerps==='object') ? coaTerps : null;
       const hasDirect = direct && Object.keys(direct).some(k=>direct[k]);
+      const hasCoa = coa && ['myrcene','caryophyllene','limonene','pinene_alpha','pinene_beta','pinene','linalool','terpinolene','humulene'].some(k=>Number(coa[k])>0);
       const rows=TERPENES.map(t=>{
         const vals=list.map(s=>String(s.terpenes?.[t.key]||'').toUpperCase()).filter(v=>['NOT_PRESENT','BACKGROUND','NOTICEABLE','DOMINANT'].includes(v));
-        // Blend in direct capture as DIRECT_WEIGHT virtual observations when set for this terpene.
+        // COA virtual observations — heaviest weight.
+        const coaVal = hasCoa ? coaPctToPresence(coaValueFor(coa, t.key)) : null;
+        const coaValid = ['NOT_PRESENT','BACKGROUND','NOTICEABLE','DOMINANT'].includes(coaVal);
+        // Direct impression — medium weight.
         const directVal = hasDirect ? String(direct[t.key]||'').toUpperCase() : '';
         const directValid = ['NOT_PRESENT','BACKGROUND','NOTICEABLE','DOMINANT'].includes(directVal);
-        const allVals = directValid ? [...Array(DIRECT_WEIGHT).fill(directVal), ...vals] : vals;
+        const allVals = [
+          ...(coaValid ? Array(COA_WEIGHT).fill(coaVal) : []),
+          ...(directValid ? Array(DIRECT_WEIGHT).fill(directVal) : []),
+          ...vals
+        ];
         const sum=allVals.reduce((a,v)=>a+terpPresenceScore(v),0);
         const positive=allVals.filter(v=>v!=='NOT_PRESENT').length;
         return {...t,
           recorded:allVals.length,
           positive,
           mean:allVals.length?sum/allVals.length:null,
+          coaPresent:coaValid,
+          coaVal:coaValid?coaVal:null,
+          coaRawPct:hasCoa?coaValueFor(coa, t.key):null,
           directPresent:directValid,
           directVal:directValid?directVal:null,
           sessionsOnly:vals.length};
       });
       const total=rows.reduce((a,r)=>a+(r.mean??0),0);
-      // count reports linked sessions; directSources tells UI whether direct capture is contributing.
-      return {count:list.length, directSources:hasDirect, rows:rows.map(r=>({...r,share:r.mean===null||!total?null:r.mean/total*100})), total};
+      return {count:list.length, coaSources:hasCoa, directSources:hasDirect, rows:rows.map(r=>({...r,share:r.mean===null||!total?null:r.mean/total*100})), total};
     }
     function terpReadout(e, size=112){
       if(!e) return '<p>Observation history unavailable</p>';
@@ -10596,7 +10630,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda36-coa"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda43-pair"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda37-coablend"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda43-pair"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}

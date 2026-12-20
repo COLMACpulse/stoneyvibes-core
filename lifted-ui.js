@@ -159,11 +159,16 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
   const captureToggle='<button type="button" class="stash-terp-capture-toggle" aria-expanded="false"><span class="stash-terp-toggle-kicker">EXPLORE TERPENES</span><span class="stash-terp-toggle-main">'+(directTerp?'Update what you smell':'What do you smell?')+' \u2192</span></button>';
   const box=document.createElement('section');
   box.className='stash-perceived-disc';
-  // row.terpEvidence already blends the strain's direct impression (computePatternStats passes it).
-  // Just need a copy-sensitive source line so users know which inputs are feeding the dial.
-  const sourceLine = directTerp
-    ? 'Blends your direct impression with '+row.count+' linked session'+(row.count===1?'':'s')+'. Subjective observations, not lab measurements.'
-    : 'From '+row.count+' linked session'+(row.count===1?'':'s')+'. Subjective observations, not lab measurements.';
+  // row.terpEvidence already blends direct impression + COA (computePatternStats passes both).
+  // Source line tells the user which inputs are feeding the dial.
+  const hasCoaForLine=coa&&coa.terps&&Object.keys(coa.terps).some(k=>Number(coa.terps[k])>0);
+  const sourceLineParts=[];
+  if(hasCoaForLine)sourceLineParts.push('lab-verified COA');
+  if(directTerp)sourceLineParts.push('your direct impression');
+  if(row.count>0)sourceLineParts.push(row.count+' linked session'+(row.count===1?'':'s'));
+  const sourceLine = sourceLineParts.length
+    ? 'Blends '+sourceLineParts.join(' + ')+'.'
+    : 'No observations recorded yet.';
   const coa=strain&&strain.coa&&strain.coa.terps?strain.coa:null;
   const coaTerps=coa?coa.terps:{};
   const coaTerpKeys=['myrcene','caryophyllene','limonene','pinene_alpha','pinene_beta','linalool','terpinolene','humulene'];
