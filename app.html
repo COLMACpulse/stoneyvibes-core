@@ -10310,7 +10310,9 @@ function forceRenderFingerprint(elId, blend){
 
 </script>
 <script>
-function renderFingerprint(values) {
+// Legacy 3-corner triangle fingerprint — retained per GRAPHICAL_AUTHORITY mathematical_authority.md
+// "Legacy toggle retains exact behavior, not silently repaired." Kept callable for future toggle.
+function renderFingerprintLegacyTriangle(values) {
   if (!Array.isArray(values) || values.length < 3) return '';
 
   const uplift = Math.max(0, Math.min(100, Number(values[0]) || 0));
@@ -10319,7 +10321,6 @@ function renderFingerprint(values) {
   const clarity = Math.max(0, Math.min(100, Number(values[3]) || 0));
   const steady = Math.max(0, Math.min(100, Number(values[4]) || 0));
 
-  const s = 80;
   const pad = 10;
   const top = { x: 40, y: pad + 2 };
   const left = { x: pad + 4, y: 68 };
@@ -10327,13 +10328,9 @@ function renderFingerprint(values) {
   const centroid = { x: (top.x + left.x + right.x) / 3, y: (top.y + left.y + right.y) / 3 };
 
   const sum = Math.max(1, uplift + calm + sed);
-  const wu = uplift / sum;
-  const wc = calm / sum;
-  const ws = sed / sum;
-
   const bary = {
-    x: (top.x * wu) + (left.x * wc) + (right.x * ws),
-    y: (top.y * wu) + (left.y * wc) + (right.y * ws)
+    x: (top.x * uplift + left.x * calm + right.x * sed) / sum,
+    y: (top.y * uplift + left.y * calm + right.y * sed) / sum
   };
 
   const presence = Math.max(0, Math.min(1, sum / 300));
@@ -10362,6 +10359,44 @@ function renderFingerprint(values) {
       <circle cx="${top.x}" cy="${top.y}" r="2.4" fill="rgba(255,214,74,0.95)"/>
       <circle cx="${left.x}" cy="${left.y}" r="2.4" fill="rgba(124,196,255,0.95)"/>
       <circle cx="${right.x}" cy="${right.y}" r="2.4" fill="rgba(168,112,255,0.95)"/>
+    </svg>
+  `;
+}
+
+// 5-axis independent fingerprint — authority spec, December 2026.
+// Input order: [Uplift, Calm, Sedation, Clarity, Steady], each 0-100, no normalization across axes.
+// Geometry: polar(r, i) with theta_i = -pi/2 + 2*pi*i/5. Radius proportional to v/100.
+// Palette: Uplift=gold Calm=moss Sedation=mauve Clarity=slate Steady=rust.
+function renderFingerprint(values) {
+  if (!Array.isArray(values) || values.length < 5) return '';
+  const clip = v => Math.max(0, Math.min(100, Number(v) || 0));
+  const v = [clip(values[0]), clip(values[1]), clip(values[2]), clip(values[3]), clip(values[4])];
+  const colors = ['#d9b75d','#a3b078','#b88faf','#a6c3cc','#c7a27b'];
+  const cx = 40, cy = 40, R = 30;
+  const polar = (r, i) => {
+    const a = -Math.PI/2 + 2*Math.PI*i/5;
+    return [cx + r*Math.cos(a), cy + r*Math.sin(a)];
+  };
+  const ringPts = f => [0,1,2,3,4].map(i => polar(R*f, i).join(',')).join(' ');
+  const rings = [0.25, 0.5, 0.75, 1.0]
+    .map(f => `<polygon points="${ringPts(f)}" fill="none" stroke="rgba(228,217,187,0.14)" stroke-width="0.5"/>`)
+    .join('');
+  const spokes = [0,1,2,3,4].map(i => {
+    const [x,y] = polar(R, i);
+    return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(228,217,187,0.10)" stroke-width="0.4"/>`;
+  }).join('');
+  const pts = v.map((val, i) => polar(R*val/100, i));
+  const poly = pts.map(p => p.join(',')).join(' ');
+  const dots = pts.map((p, i) =>
+    `<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="${colors[i]}" stroke="#101710" stroke-width="0.6"/>`
+  ).join('');
+  return `
+    <svg class="visualDisc" viewBox="0 0 80 80" width="80" height="80" aria-label="Five-axis fingerprint" role="img">
+      <rect x="1" y="1" width="78" height="78" rx="18" fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+      ${rings}
+      ${spokes}
+      <polygon points="${poly}" fill="rgba(217,183,93,0.18)" stroke="#d9b75d" stroke-width="1.1" stroke-linejoin="round"/>
+      ${dots}
     </svg>
   `;
 }
