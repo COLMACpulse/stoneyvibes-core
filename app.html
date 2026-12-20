@@ -2818,7 +2818,7 @@ input.edibleSlider{
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="stylesheet" href="lifted.css?v=terpexplain01"><style id="stash06-authority">/* STASH 06: embedded layout authority */
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="stylesheet" href="lifted.css?v=similar01"><style id="stash06-authority">/* STASH 06: embedded layout authority */
 html body #pageStash .stash06-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"identity identity" "photo photo" "finger disc" "time time" "manage manage";gap:8px;align-items:start}
 html body #pageStash .stash06-layout .stashBody{grid-area:identity;display:grid;gap:3px;align-self:start;padding:0}
 html body #pageStash .stash06-layout .specimenName{grid-row:1;font-size:24px;color:#c79654;margin:0}
@@ -10570,7 +10570,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda32-directmath"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda42"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda33-similar"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda42"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
@@ -14185,6 +14185,79 @@ function forceRenderFingerprint(elId, blend){
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(boot, 120); });
 
   window.LS_NAVIGATE = { open: open, inject: injectHomeNavCard };
+  // Expose vectorForStashItem for LS_SIMILAR (strain-to-strain neighbors).
+  window.LS_NAVIGATE.vectorForStashItem = vectorForStashItem;
+})();
+
+// ========================================================================
+// LS_SIMILAR — strain-to-strain similarity on your shelf.
+// Given a target strain id, computes cosine similarity over its 5-state
+// coverage vector against every other current-stash strain and returns
+// top-N neighbors. Uses the same vectorForStashItem pipeline as NAVIGATE
+// so VERIFIED beats OBSERVED beats catalog-ranked estimates.
+// ========================================================================
+(function LS_SIMILAR(){
+  'use strict';
+  var STATES = ['SLEEP','BODY','CALM','SOCIAL','CREATIVE'];
+
+  function covVecFor(item, sessions){
+    var vector = null;
+    try {
+      var vfsi = window.LS_NAVIGATE && window.LS_NAVIGATE.vectorForStashItem;
+      if (!vfsi) return null;
+      var linked = sessions.filter(function(s){ return String(s.stashId||'') === String(item.id); });
+      var out = vfsi(item, linked);
+      vector = out && out.vector ? out.vector : null;
+    } catch(e){ return null; }
+    if (!vector) return null;
+    var engine = window.LS_STATE_ENGINE;
+    if (!engine || !engine.allCoverage) return null;
+    var covs = engine.allCoverage(vector);
+    return STATES.map(function(s){ return Number(covs[s]) || 0; });
+  }
+
+  function cosine(a, b){
+    if (!a || !b || a.length !== b.length) return 0;
+    var dot = 0, na = 0, nb = 0;
+    for (var i = 0; i < a.length; i++){
+      dot += a[i] * b[i];
+      na += a[i] * a[i];
+      nb += b[i] * b[i];
+    }
+    if (na === 0 || nb === 0) return 0;
+    return dot / (Math.sqrt(na) * Math.sqrt(nb));
+  }
+
+  // Returns [{ id, name, similarity, leading }] sorted desc, up to limit.
+  // Excludes target. Skips strains whose vectors can't be computed.
+  async function findSimilar(targetId, limit){
+    limit = limit || 3;
+    var stash = [];
+    try { stash = JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){}
+    var target = stash.find(function(x){ return String(x.id) === String(targetId); });
+    if (!target) return [];
+    // Load sessions once.
+    var sessions = [];
+    try {
+      if (typeof dbGetAllSessions === 'function') sessions = await dbGetAllSessions();
+      else if (typeof dbGetAll === 'function') sessions = await dbGetAll();
+    } catch(e){}
+    var targetVec = covVecFor(target, sessions);
+    if (!targetVec) return [];
+    var candidates = stash.filter(function(x){ return String(x.id) !== String(targetId) && x.status === 'CURRENT'; });
+    var results = candidates.map(function(c){
+      var v = covVecFor(c, sessions);
+      if (!v) return null;
+      var sim = cosine(targetVec, v);
+      // Leading state for display.
+      var leadIdx = 0;
+      for (var i = 1; i < v.length; i++){ if (v[i] > v[leadIdx]) leadIdx = i; }
+      return { id: c.id, name: c.name || 'Unnamed', similarity: sim, leading: STATES[leadIdx], vec: v };
+    }).filter(Boolean).sort(function(a, b){ return b.similarity - a.similarity; });
+    return results.slice(0, limit);
+  }
+
+  window.LS_SIMILAR = { findSimilar: findSimilar };
 })();
 </script>
 

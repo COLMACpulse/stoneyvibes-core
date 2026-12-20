@@ -167,6 +167,34 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
   box.innerHTML='<div class="stash-perceived-disc-head"><strong>Perceived terpene profile</strong><p>'+sourceLine+'</p></div>'+captureToggle+buildCaptureForm(directTerp||{})+buildChips(directTerp)+terpReadout(row.terpEvidence,100);
   card.querySelector('.detailBody').prepend(box);
 
+  // Q3 A3 · SIMILAR ON YOUR SHELF — top 3 neighbors by cosine similarity on state coverage vector.
+  // Injected under PATTERN SUMMARY so it reads as 'this is what else works the same way for you'.
+  (async()=>{
+   try{
+    if(!window.LS_SIMILAR||typeof window.LS_SIMILAR.findSimilar!=='function')return;
+    const neighbors=await window.LS_SIMILAR.findSimilar(id,3);
+    if(!neighbors||!neighbors.length)return;
+    if(card.querySelector('.stash-similar'))return;
+    const simBox=document.createElement('section');
+    simBox.className='stash-similar';
+    const STATE_COLOR={SLEEP:'#9b6cd6',BODY:'#d6946e',CALM:'#8acf6a',SOCIAL:'#7ec8e8',CREATIVE:'#e8c547'};
+    const chip=n=>{const pct=Math.round(n.similarity*100);const col=STATE_COLOR[n.leading]||'#c79654';return '<button type="button" class="stash-similar-card" data-sim-open="'+n.id+'" title="Open '+String(n.name).replace(/"/g,'&quot;')+'"><span class="stash-similar-name">'+String(n.name).replace(/</g,'&lt;')+'</span><span class="stash-similar-meta"><em style="color:'+col+'">'+n.leading+'</em><b>'+pct+'% match</b></span></button>';};
+    simBox.innerHTML='<div class="stash-similar-head"><strong>Similar on your shelf</strong><p>Closest matches by how they land in your state field. Based on your own data.</p></div><div class="stash-similar-grid">'+neighbors.map(chip).join('')+'</div>';
+    // Insert after PATTERN SUMMARY if present, else at bottom of detailBody.
+    const detailBody=card.querySelector('.detailBody');
+    const patternHead=Array.from(detailBody.querySelectorAll('h2')).find(h=>h.textContent.trim().toUpperCase().includes('PATTERN SUMMARY'));
+    if(patternHead){
+     // Find the end of the PATTERN SUMMARY block — next divider or next h2.
+     let cur=patternHead.nextElementSibling;
+     while(cur && !(cur.tagName==='DIV' && cur.classList.contains('divider')) && !(cur.tagName==='H2')) cur=cur.nextElementSibling;
+     if(cur)cur.before(simBox); else detailBody.append(simBox);
+    } else {
+     detailBody.append(simBox);
+    }
+    simBox.querySelectorAll('[data-sim-open]').forEach(btn=>{btn.addEventListener('click',()=>{const nid=btn.getAttribute('data-sim-open');if(typeof openStashDetail==='function')openStashDetail(nid);});});
+   }catch(e){console.warn('SIMILAR panel failed',e);}
+  })();
+
   // Wire inline capture: toggle open, click levels, save/clear/cancel.
   let draft=Object.assign({},directTerp||{});
   const form=box.querySelector('.stash-terp-capture-form');
