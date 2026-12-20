@@ -287,56 +287,115 @@ if (!document.getElementById('ls-studio-art-svg-css')){
 // Replaces thick-white-line studio-*.webp assets (which looked foreign).
 // Each goal gets its own archetype color: CALM=green, FOCUS=gold, CREATIVE=yellow, SLEEP=purple, SOCIAL=blue.
 const GOAL_ICONS = {
-  // Cream-gold hatched line-art — matches sidebar icon style.
-  // Single object per icon. Nothing extra.
+  // Cream-gold cross-hatched line-art — richer detail to match hand-drawn asset feel.
   calm: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true">'
-    + '<defs><pattern id="gi-h-calm" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.55"/></pattern></defs>'
-    + '<g fill="none" stroke="#e8d5a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
-    + '<circle cx="48" cy="48" r="34" fill="url(#gi-h-calm)" fill-opacity="0.5"/>'
-    + '<circle cx="48" cy="48" r="34"/>'
-    + '<path d="M22 40 Q30 32 40 40 T60 40 T74 40" opacity="0.85"/>'
-    + '<path d="M22 50 Q30 42 40 50 T60 50 T74 50" opacity="0.75"/>'
-    + '<path d="M22 60 Q30 52 40 60 T60 60 T74 60" opacity="0.65"/>'
+    + '<defs>'
+    + '<pattern id="gi-h-ca" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.6"/></pattern>'
+    + '<pattern id="gi-h-ca2" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.3" opacity="0.4"/></pattern>'
+    + '</defs>'
+    + '<g fill="none" stroke="#e8d5a8" stroke-linecap="round" stroke-linejoin="round">'
+    + '<circle cx="48" cy="48" r="36" stroke-width="0.6" opacity="0.5"/>'
+    + '<circle cx="48" cy="48" r="33" fill="url(#gi-h-ca)" fill-opacity="0.8"/>'
+    + '<circle cx="48" cy="48" r="33" fill="url(#gi-h-ca2)" fill-opacity="0.5"/>'
+    + '<circle cx="48" cy="48" r="33" stroke-width="1.7"/>'
+    // 4 wave bands, varied amplitude
+    + '<path d="M20 32 Q28 25 38 32 T58 32 T76 32" stroke-width="1.4" opacity="0.9"/>'
+    + '<path d="M20 44 Q28 36 38 44 T58 44 T76 44" stroke-width="1.3" opacity="0.8"/>'
+    + '<path d="M20 56 Q28 48 38 56 T58 56 T76 56" stroke-width="1.3" opacity="0.7"/>'
+    + '<path d="M20 68 Q28 62 38 68 T58 68 T76 68" stroke-width="1.1" opacity="0.6"/>'
     + '</g></svg>',
 
   focus: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true">'
-    + '<defs><pattern id="gi-h-fcs" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.55"/></pattern></defs>'
-    + '<g fill="none" stroke="#e8d5a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
-    + '<circle cx="48" cy="48" r="34" fill="url(#gi-h-fcs)" fill-opacity="0.4"/>'
-    + '<circle cx="48" cy="48" r="34"/>'
-    + '<circle cx="48" cy="48" r="20"/>'
-    + '<line x1="48" y1="8" x2="48" y2="22"/>'
-    + '<line x1="48" y1="74" x2="48" y2="88"/>'
-    + '<line x1="8" y1="48" x2="22" y2="48"/>'
-    + '<line x1="74" y1="48" x2="88" y2="48"/>'
-    + '<circle cx="48" cy="48" r="4" fill="#e8d5a8" stroke="none"/>'
+    + '<defs>'
+    + '<pattern id="gi-h-fc" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.6"/></pattern>'
+    + '<pattern id="gi-h-fc2" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.3" opacity="0.35"/></pattern>'
+    + '</defs>'
+    + '<g fill="none" stroke="#e8d5a8" stroke-linecap="round" stroke-linejoin="round">'
+    // Outer ring w/ cross-hatch
+    + '<circle cx="48" cy="48" r="36" stroke-width="0.6" opacity="0.5"/>'
+    + '<circle cx="48" cy="48" r="33" fill="url(#gi-h-fc)" fill-opacity="0.7"/>'
+    + '<circle cx="48" cy="48" r="33" fill="url(#gi-h-fc2)" fill-opacity="0.45"/>'
+    + '<circle cx="48" cy="48" r="33" stroke-width="1.7"/>'
+    // Mid ring
+    + '<circle cx="48" cy="48" r="22" stroke-width="1.3"/>'
+    // Inner ring (small)
+    + '<circle cx="48" cy="48" r="10" stroke-width="1" opacity="0.7"/>'
+    // Crosshairs (thicker + rim gap)
+    + '<line x1="48" y1="4" x2="48" y2="18" stroke-width="1.6"/>'
+    + '<line x1="48" y1="78" x2="48" y2="92" stroke-width="1.6"/>'
+    + '<line x1="4" y1="48" x2="18" y2="48" stroke-width="1.6"/>'
+    + '<line x1="78" y1="48" x2="92" y2="48" stroke-width="1.6"/>'
+    // Center dot + rim
+    + '<circle cx="48" cy="48" r="4.5" fill="#e8d5a8" stroke="none"/>'
+    + '<circle cx="48" cy="48" r="2" fill="#1a1a14" stroke="none"/>'
     + '</g></svg>',
 
   creative: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true">'
-    + '<defs><pattern id="gi-h-cre" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.55"/></pattern></defs>'
-    + '<g fill="none" stroke="#e8d5a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M48 10 L56 42 L88 48 L56 54 L48 86 L40 54 L8 48 L40 42 Z" fill="url(#gi-h-cre)" fill-opacity="0.7"/>'
-    + '<path d="M48 10 L56 42 L88 48 L56 54 L48 86 L40 54 L8 48 L40 42 Z"/>'
+    + '<defs>'
+    + '<pattern id="gi-h-cr" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.6"/></pattern>'
+    + '<pattern id="gi-h-cr2" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.3" opacity="0.4"/></pattern>'
+    + '</defs>'
+    + '<g fill="none" stroke="#e8d5a8" stroke-linecap="round" stroke-linejoin="round">'
+    // Big 8-point star
+    + '<path d="M48 6 L55 42 L90 48 L55 54 L48 90 L41 54 L6 48 L41 42 Z" fill="url(#gi-h-cr)" fill-opacity="0.85"/>'
+    + '<path d="M48 6 L55 42 L90 48 L55 54 L48 90 L41 54 L6 48 L41 42 Z" fill="url(#gi-h-cr2)" fill-opacity="0.55"/>'
+    + '<path d="M48 6 L55 42 L90 48 L55 54 L48 90 L41 54 L6 48 L41 42 Z" stroke-width="1.7"/>'
+    // Inner cross highlight lines
+    + '<line x1="48" y1="20" x2="48" y2="76" stroke-width="0.5" opacity="0.4"/>'
+    + '<line x1="20" y1="48" x2="76" y2="48" stroke-width="0.5" opacity="0.4"/>'
+    // Small sparkle stars around
+    + '<path d="M18 18 L20 24 L26 26 L20 28 L18 34 L16 28 L10 26 L16 24 Z" fill="#e8d5a8" fill-opacity="0.75" stroke="none"/>'
+    + '<path d="M80 22 L81 26 L85 27 L81 28 L80 32 L79 28 L75 27 L79 26 Z" fill="#e8d5a8" fill-opacity="0.65" stroke="none"/>'
+    + '<path d="M75 76 L76 79 L79 80 L76 81 L75 84 L74 81 L71 80 L74 79 Z" fill="#e8d5a8" fill-opacity="0.65" stroke="none"/>'
+    // Center jewel
+    + '<circle cx="48" cy="48" r="2" fill="#1a1a14" stroke="none"/>'
     + '</g></svg>',
 
   sleep: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true">'
-    + '<defs><pattern id="gi-h-sl" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.55"/></pattern></defs>'
-    + '<g fill="none" stroke="#e8d5a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M66 20 A28 28 0 1 0 66 76 A22 22 0 1 1 66 20 Z" fill="url(#gi-h-sl)" fill-opacity="0.6"/>'
-    + '<path d="M66 20 A28 28 0 1 0 66 76 A22 22 0 1 1 66 20 Z"/>'
+    + '<defs>'
+    + '<pattern id="gi-h-sl" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.6"/></pattern>'
+    + '<pattern id="gi-h-sl2" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.3" opacity="0.4"/></pattern>'
+    + '</defs>'
+    + '<g fill="none" stroke="#e8d5a8" stroke-linecap="round" stroke-linejoin="round">'
+    // Crescent moon w/ cross-hatch
+    + '<path d="M66 16 A32 32 0 1 0 66 80 A26 26 0 1 1 66 16 Z" fill="url(#gi-h-sl)" fill-opacity="0.8"/>'
+    + '<path d="M66 16 A32 32 0 1 0 66 80 A26 26 0 1 1 66 16 Z" fill="url(#gi-h-sl2)" fill-opacity="0.5"/>'
+    + '<path d="M66 16 A32 32 0 1 0 66 80 A26 26 0 1 1 66 16 Z" stroke-width="1.7"/>'
+    // Surface shading arcs (texture)
+    + '<path d="M38 36 Q44 30 52 32" stroke-width="0.6" opacity="0.5"/>'
+    + '<path d="M34 50 Q42 46 50 50" stroke-width="0.6" opacity="0.5"/>'
+    + '<path d="M38 62 Q44 58 50 60" stroke-width="0.6" opacity="0.5"/>'
+    // Little stars around
+    + '<circle cx="18" cy="26" r="2" fill="#e8d5a8" stroke="none"/>'
+    + '<circle cx="24" cy="16" r="1.3" fill="#e8d5a8" stroke="none"/>'
+    + '<circle cx="12" cy="42" r="1.1" fill="#e8d5a8" stroke="none"/>'
+    + '<circle cx="18" cy="68" r="1.5" fill="#e8d5a8" stroke="none"/>'
+    + '<circle cx="28" cy="82" r="1" fill="#e8d5a8" stroke="none"/>'
     + '</g></svg>',
 
   social: '<svg viewBox="0 0 96 96" class="studio-art studio-art--svg" aria-hidden="true">'
-    + '<defs><pattern id="gi-h-so" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.55"/></pattern></defs>'
-    + '<g fill="none" stroke="#e8d5a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
-    + '<circle cx="34" cy="36" r="10" fill="url(#gi-h-so)" fill-opacity="0.65"/>'
-    + '<circle cx="34" cy="36" r="10"/>'
-    + '<circle cx="62" cy="36" r="10" fill="url(#gi-h-so)" fill-opacity="0.65"/>'
-    + '<circle cx="62" cy="36" r="10"/>'
-    + '<path d="M18 80 Q18 54 34 54 Q48 54 48 80" fill="url(#gi-h-so)" fill-opacity="0.45"/>'
-    + '<path d="M18 80 Q18 54 34 54 Q48 54 48 80"/>'
-    + '<path d="M48 80 Q48 54 62 54 Q78 54 78 80" fill="url(#gi-h-so)" fill-opacity="0.45"/>'
-    + '<path d="M48 80 Q48 54 62 54 Q78 54 78 80"/>'
+    + '<defs>'
+    + '<pattern id="gi-h-so" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.35" opacity="0.6"/></pattern>'
+    + '<pattern id="gi-h-so2" patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#e8d5a8" stroke-width="0.3" opacity="0.4"/></pattern>'
+    + '</defs>'
+    + '<g fill="none" stroke="#e8d5a8" stroke-linecap="round" stroke-linejoin="round">'
+    // Two figures — heads w/ cross-hatch
+    + '<circle cx="32" cy="34" r="12" fill="url(#gi-h-so)" fill-opacity="0.8"/>'
+    + '<circle cx="32" cy="34" r="12" fill="url(#gi-h-so2)" fill-opacity="0.5"/>'
+    + '<circle cx="32" cy="34" r="12" stroke-width="1.7"/>'
+    + '<circle cx="64" cy="34" r="12" fill="url(#gi-h-so)" fill-opacity="0.8"/>'
+    + '<circle cx="64" cy="34" r="12" fill="url(#gi-h-so2)" fill-opacity="0.5"/>'
+    + '<circle cx="64" cy="34" r="12" stroke-width="1.7"/>'
+    // Torsos — overlapping, cross-hatched
+    + '<path d="M12 84 Q12 52 32 52 Q48 52 48 84 Z" fill="url(#gi-h-so)" fill-opacity="0.6"/>'
+    + '<path d="M12 84 Q12 52 32 52 Q48 52 48 84" stroke-width="1.5"/>'
+    + '<path d="M48 84 Q48 52 64 52 Q84 52 84 84 Z" fill="url(#gi-h-so)" fill-opacity="0.6"/>'
+    + '<path d="M48 84 Q48 52 64 52 Q84 52 84 84" stroke-width="1.5"/>'
+    // Facial hints (small dots — eyes)
+    + '<circle cx="28" cy="32" r="1.3" fill="#1a1a14" stroke="none"/>'
+    + '<circle cx="36" cy="32" r="1.3" fill="#1a1a14" stroke="none"/>'
+    + '<circle cx="60" cy="32" r="1.3" fill="#1a1a14" stroke="none"/>'
+    + '<circle cx="68" cy="32" r="1.3" fill="#1a1a14" stroke="none"/>'
     + '</g></svg>'
 };
 const art=(name)=>{
