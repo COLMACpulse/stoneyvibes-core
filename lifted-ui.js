@@ -179,7 +179,8 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
     simBox.className='stash-similar';
     const STATE_COLOR={SLEEP:'#9b6cd6',BODY:'#d6946e',CALM:'#8acf6a',SOCIAL:'#7ec8e8',CREATIVE:'#e8c547'};
     const chip=n=>{const pct=Math.round(n.similarity*100);const col=STATE_COLOR[n.leading]||'#c79654';return '<button type="button" class="stash-similar-card" data-sim-open="'+n.id+'" title="Open '+String(n.name).replace(/"/g,'&quot;')+'"><span class="stash-similar-name">'+String(n.name).replace(/</g,'&lt;')+'</span><span class="stash-similar-meta"><em style="color:'+col+'">'+n.leading+'</em><b>'+pct+'% match</b></span></button>';};
-    simBox.innerHTML='<div class="stash-similar-head"><strong>Similar on your shelf</strong><p>Closest matches by how they land in your state field. Based on your own data.</p></div><div class="stash-similar-grid">'+neighbors.map(chip).join('')+'</div>';
+    const lowSignalNote=neighbors[0]&&neighbors[0].lowSignal?'<p class="stash-similar-note">These matches are clustering tightly — log a few more sessions with terpene notes to sharpen the read.</p>':'';
+    simBox.innerHTML='<div class="stash-similar-head"><strong>Similar on your shelf</strong><p>Closest matches by how they land in your state field. Based on your own data.</p>'+lowSignalNote+'</div><div class="stash-similar-grid">'+neighbors.map(chip).join('')+'</div>';
     // Insert after PATTERN SUMMARY if present, else at bottom of detailBody.
     const detailBody=card.querySelector('.detailBody');
     const patternHead=Array.from(detailBody.querySelectorAll('h2')).find(h=>h.textContent.trim().toUpperCase().includes('PATTERN SUMMARY'));
