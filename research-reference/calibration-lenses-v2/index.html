@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calibration Lenses</title><style>*{box-sizing:border-box}body{margin:auto;max-width:720px;padding:24px;background:#F4F1EC;color:#4B1F2A;font:16px system-ui}h1{font: bold 34px Georgia}section{border-top:1px solid #7A8B7A;padding:16px 0}label{display:block;margin:8px 0}input,textarea,button{font:inherit;padding:10px;border:1px solid #5F6F64;border-radius:6px;background:#fff;color:#4B1F2A}input[type=number]{width:76px}textarea{width:100%;min-height:220px}button{background:#4B1F2A;color:#F4F1EC;margin:5px 0;min-height:44px}.line{display:grid;grid-template-columns:1fr 80px 80px;gap:8px;align-items:center}.metric{font-size:24px;color:#5F6F64}pre{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#5F6F64}</style><main><small>PERSONAL CULTIVAR IDENTITY / 02</small><h1>Calibration Lenses</h1><p>Compare recorded experiences with your personal ideal. Not a prediction or safety assessment.</p><section><label>Identity name <input id="name" value="MY CULTIVAR"></label><div class="line"><b>Characteristic</b><b>Target</b><b>Weight</b></div><div id="fields"></div></section><section><h2>Observation records</h2><p>Synthetic example. Blank dimensions remain unknown. Values 0–10.</p><textarea id="records" aria-label="Observation JSON"></textarea><button id="run">Compare observations</button> <button id="save">Export profile and result</button></section><section aria-live="polite" id="result"></section></main><script>const dimensions = ['aromaPreference', 'bodyComfort', 'mentalClarity', 'calm', 'creativeSatisfaction', 'overallComfort'];
+function evaluate(p, rows) {
+    if (!p.id || !p.name || !rows.length)
+        throw Error('Profile and observations required');
+    if (new Set(rows.map(r => r.id)).size !== rows.length || rows.some(r => !r.id || !r.sampleId || r.sampleId !== rows[0].sampleId))
+        throw Error('Use unique observations from one sample');
+    const valid = (x) => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= 10;
+    for (const r of rows) {
+        if (!r.values || !(r.adverse === null || (Array.isArray(r.adverse) && r.adverse.every(x => typeof x === 'string'))))
+            throw Error('Invalid observation');
+        for (const x of Object.values(r.values))
+            if (!valid(x))
+                throw Error('Invalid observation value');
+    }
+    let total = 0, covered = 0, match = 0, repeatWeight = 0, dispersion = 0;
+    const details = [];
+    for (const d of dimensions) {
+        const w = p.weights[d] ?? 0, t = p.targets[d];
+        if (!valid(w))
+            throw Error('Invalid weight');
+        if (!w)
+            continue;
+        if (!valid(t))
+            throw Error('Invalid target');
+        total += w;
+        const xs = rows.map(r => r.values[d]).filter(valid);
+        const n = xs.length;
+        const c = n / rows.length;
+        covered += w * c;
+        const a = n ? xs.reduce((s, x) => s + 1 - Math.abs(x - t) / 10, 0) / n : null;
+        if (a !== null)
+            match += w * c * a;
+        const mean = n ? xs.reduce((s, x) => s + x, 0) / n : 0;
+        const sd = n > 1 ? Math.sqrt(xs.reduce((s, x) => s + (x - mean) ** 2, 0) / n) : null;
+        if (sd !== null) {
+            repeatWeight += w * c;
+            dispersion += w * c * sd / 5;
+        }
+        details.push({ dimension: d, target: t, observed: n, affinity: a, mean: n ? mean : null, sd });
+    }
+    if (!total)
+        throw Error('At least one positive weight required');
+    const adverse = rows.flatMap(r => (r.adverse ?? []).map(message => ({ observationId: r.id, message })));
+    const pct = (x) => Math.round(1000 * x) / 10;
+    return { profileId: p.id, sampleId: rows[0].sampleId, affinity: covered ? pct(match / covered) : null, coverage: pct(covered / total), consistency: repeatWeight ? pct(1 - dispersion / repeatWeight) : null, repeatCoverage: pct(repeatWeight / total), observations: rows.length, adverse, adverseUnknown: rows.filter(r => r.adverse === null).length, details };
+}
+
+const $=id=>document.getElementById(id); const labels=['Aroma preference','Body comfort','Mental clarity','Calm','Creative satisfaction','Overall comfort']; dimensions.forEach((d,i)=>{const row=document.createElement('div');row.className='line';row.innerHTML=`<label for="t-${d}">${labels[i]}</label><input id="t-${d}" aria-label="${labels[i]} target" type="number" min="0" max="10" value="8"><input id="w-${d}" aria-label="${labels[i]} weight" type="number" min="0" max="10" value="1">`;$('fields').append(row)}); $('records').value=JSON.stringify([{id:'demo-1',sampleId:'UNKNOWN-01',values:{calm:7,bodyComfort:8,mentalClarity:6},adverse:[]},{id:'demo-2',sampleId:'UNKNOWN-01',values:{calm:8,bodyComfort:7},adverse:null}],null,2); let packet; function run(){packet=null;try{const profile={id:'personal',name:$('name').value.trim(),targets:{},weights:{}};for(const d of dimensions){for(const [prefix,obj] of [['t',profile.targets],['w',profile.weights]]){const v=$(prefix+'-'+d).value;if(v==='')throw Error('Enter targets and weights');obj[d]=Number(v)}}const observations=JSON.parse($('records').value);const result=evaluate(profile,observations);packet={profile,observations,result};$('result').replaceChildren();for(const [k,v] of [['Affinity',result.affinity],['Evidence coverage',result.coverage],['Consistency',result.consistency],['Repeat coverage',result.repeatCoverage]]){const el=document.createElement('p');el.className='metric';el.textContent=k+': '+(v===null?'UNKNOWN':v+'%');$('result').append(el)}const pre=document.createElement('pre');pre.textContent='Adverse reports: '+result.adverse.length+'; unknown reporting: '+result.adverseUnknown+'\n'+JSON.stringify(result.details,null,2)+'\n'+JSON.stringify(result.adverse,null,2);$('result').append(pre)}catch(e){$('result').textContent=e.message}}$('run').onclick=run;$('save').onclick=()=>{run();if(!packet)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:'application/json'}));a.download='personal-lens.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};run();</script></html>
