@@ -2813,6 +2813,16 @@ html body #pageStash .stash06-layout .stash-instrument{grid-area:finger;min-widt
 html body #pageStash .stash06-layout .stash-disc{grid-area:disc;text-align:center}
 html body #pageStash .stash06-layout .stash-instrument h4,html body #pageStash .stash06-layout .stash-time-strip h4{font-size:11px;color:#c79654;margin:0 0 6px;letter-spacing:.06em}
 html body #pageStash .stash06-layout .stash-instrument small,html body #pageStash .stash06-layout .stash-time-strip small{font-size:10px;color:#bfc6b7}
+/* Direct terpene impression — captured per-strain via terpenes.html, shown above session-averaged readout */
+html body #pageStash .stash06-layout .stash-direct-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0 10px;margin:4px 0 10px;border-bottom:1px dashed rgba(255,255,255,0.08);text-align:left}
+html body #pageStash .stash06-layout .stash-direct-row em{font-size:8.5px;letter-spacing:0.22em;color:#c79654;font-style:normal;font-family:Georgia,serif;margin-right:4px}
+html body #pageStash .stash06-layout .stash-direct-terp{display:flex;flex-wrap:wrap;gap:4px}
+html body #pageStash .stash06-layout .stash-direct-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px 3px;font-size:9px;letter-spacing:0.08em;color:#d2cdb8;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:3px;font-family:Georgia,serif}
+html body #pageStash .stash06-layout .stash-direct-chip i{width:6px;height:6px;border-radius:50%;display:inline-block}
+html body #pageStash .stash06-layout .stash-direct-DOMINANT{background:rgba(232,197,71,0.12);border-color:rgba(232,197,71,0.35);color:#f3d9a0}
+html body #pageStash .stash06-layout .stash-direct-NOT_PRESENT{opacity:0.55}
+html body #pageStash .stash06-layout .stash-terp-capture{display:inline-block;margin-top:10px;padding:5px 12px;font-size:9.5px;letter-spacing:0.18em;color:#8aa37a;text-decoration:none;background:transparent;border:1px solid rgba(138,163,122,0.3);border-radius:3px;font-family:Georgia,serif;text-transform:uppercase}
+html body #pageStash .stash06-layout .stash-terp-capture:hover{color:#c79654;border-color:#c79654}
 html body #pageStash .stash06-layout .fpWrap{padding:0;margin:0;min-width:0}
 html body #pageStash .stash06-layout .fpGrid{display:grid;grid-template-columns:1fr;gap:5px}
 html body #pageStash .stash06-layout .fpBar{height:10px}
@@ -5439,7 +5449,13 @@ ${cautionBits.join(" • ")}`
         const disc = stats ? terpReadout(terpEvidence(linked)) : '';
         const periods = ['AM','MID-DAY','PM','NIGHT/SLEEP'];
         const counts = periods.map(p=>linked.filter(s=>temporalPeriod(s)===p).length);
-        profile.innerHTML = `<div class="stash-instrument"><h4>PERSONAL FINGERPRINT</h4>${latest?buildFingerprintMarkup(latest):'<p>No recorded fingerprint</p>'}<small>${latest?'Latest recorded fingerprint':'Awaiting observations'}</small></div><div class="stash-instrument stash-disc"><h4>PERCEIVED TERPENES</h4>${disc||'<p>No recorded terpene profile</p>'}<small>Personal observations · not lab data</small></div><div class="stash-time-strip"><h4>${stats?linked.length+' LINKED SESSIONS':'HISTORY UNAVAILABLE'}</h4><div>${periods.map((p,i)=>`<span class="stash-period p${i}"><span class="stash-period-icon" aria-hidden="true">${["◒","☀","◓","☾"][i]}</span><b>${p}</b><strong>${stats?counts[i]:'—'}</strong></span>`).join('')}</div><small>Recorded session counts · not effectiveness</small></div>`;
+        // Direct terpene impression (captured per-strain via terpenes.html, separate from session-averaged)
+        const directTerp = it.terpenes && Object.keys(it.terpenes).length ? it.terpenes : null;
+        const directBadge = directTerp
+          ? `<div class="stash-direct-terp">${TERPENES.map(t=>{const v=String(directTerp[t.key]||'').toUpperCase();if(!v)return'';const lvl=v==='DOMINANT'?'D':v==='NOTICEABLE'?'N':v==='BACKGROUND'?'BG':v==='NOT_PRESENT'?'NP':'';return `<span class="stash-direct-chip stash-direct-${v}" title="${escapeHtml(t.name)}: ${escapeHtml(v.replace('_',' ').toLowerCase())}"><i style="background:rgb(${t.hue})"></i>${escapeHtml(t.name.slice(0,4))} ${lvl}</span>`;}).filter(Boolean).join('')}</div>`
+          : '';
+        const captureLink = `<a class="stash-terp-capture" href="./terpenes.html?strain=${encodeURIComponent(it.id)}">${directTerp?'Edit direct impression':'Capture terpene presence'} →</a>`;
+        profile.innerHTML = `<div class="stash-instrument"><h4>PERSONAL FINGERPRINT</h4>${latest?buildFingerprintMarkup(latest):'<p>No recorded fingerprint</p>'}<small>${latest?'Latest recorded fingerprint':'Awaiting observations'}</small></div><div class="stash-instrument stash-disc"><h4>PERCEIVED TERPENES</h4>${directBadge?`<div class="stash-direct-row"><em>DIRECT IMPRESSION</em>${directBadge}</div>`:''}${disc||'<p>No recorded terpene profile</p>'}<small>Personal observations · not lab data</small>${captureLink}</div><div class="stash-time-strip"><h4>${stats?linked.length+' LINKED SESSIONS':'HISTORY UNAVAILABLE'}</h4><div>${periods.map((p,i)=>`<span class="stash-period p${i}"><span class="stash-period-icon" aria-hidden="true">${["◒","☀","◓","☾"][i]}</span><b>${p}</b><strong>${stats?counts[i]:'—'}</strong></span>`).join('')}</div><small>Recorded session counts · not effectiveness</small></div>`;
         el.querySelector('.stashBody').after(profile);
         const layout = el.querySelector('.stash06-layout');
         layout.append(...profile.children); profile.remove();
