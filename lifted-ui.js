@@ -164,8 +164,85 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
   const sourceLine = directTerp
     ? 'Blends your direct impression with '+row.count+' linked session'+(row.count===1?'':'s')+'. Subjective observations, not lab measurements.'
     : 'From '+row.count+' linked session'+(row.count===1?'':'s')+'. Subjective observations, not lab measurements.';
-  box.innerHTML='<div class="stash-perceived-disc-head"><strong>Perceived terpene profile</strong><p>'+sourceLine+'</p></div>'+captureToggle+buildCaptureForm(directTerp||{})+buildChips(directTerp)+terpReadout(row.terpEvidence,100);
+  const coa=strain&&strain.coa&&strain.coa.terps?strain.coa:null;
+  const coaTerps=coa?coa.terps:{};
+  const coaTerpKeys=['myrcene','caryophyllene','limonene','pinene_alpha','pinene_beta','linalool','terpinolene','humulene'];
+  const coaTerpLabels={myrcene:'Myrcene',caryophyllene:'β-Caryophyllene',limonene:'Limonene',pinene_alpha:'α-Pinene',pinene_beta:'β-Pinene',linalool:'Linalool',terpinolene:'Terpinolene',humulene:'Humulene'};
+  const coaHasData=coa&&coaTerpKeys.some(k=>Number(coaTerps[k])>0);
+  const coaKnownCount=coaHasData?coaTerpKeys.filter(k=>Number(coaTerps[k])>0).length:0;
+  const coaToggle='<button type="button" class="stash-coa-toggle" aria-expanded="false"><span class="stash-coa-toggle-kicker">LAB-VERIFIED DATA</span><span class="stash-coa-toggle-main">'+(coaHasData?'Edit COA ('+coaKnownCount+'/'+coaTerpKeys.length+' terpenes)':'Add COA data')+' \u2192</span></button>';
+  const coaRow=(k)=>'<div class="stash-coa-row"><label class="stash-coa-label" for="coa-'+k+'">'+coaTerpLabels[k]+'</label><div class="stash-coa-input-wrap"><input id="coa-'+k+'" type="number" step="0.01" min="0" max="10" placeholder="0.00" value="'+(Number(coaTerps[k])>0?Number(coaTerps[k]):'')+'" data-coa-terp="'+k+'" class="stash-coa-input"/><span class="stash-coa-unit">%</span></div></div>';
+  const totalTerpValue=coa&&Number(coa.terps.total_terpenes)>0?Number(coa.terps.total_terpenes):'';
+  const totalTerpRow='<div class="stash-coa-row stash-coa-row-total"><label class="stash-coa-label" for="coa-total">Total terpenes</label><div class="stash-coa-input-wrap"><input id="coa-total" type="number" step="0.01" min="0" max="20" placeholder="auto" value="'+totalTerpValue+'" data-coa-terp="total_terpenes" class="stash-coa-input"/><span class="stash-coa-unit">%</span></div></div>';
+  const coaForm='<div class="stash-coa-form" hidden>'+
+    '<p class="stash-coa-note">Enter terpene percentages from your Certificate of Analysis. Promotes this strain to the highest evidence tier. Numbers only — blanks ignored. α-Pinene and β-Pinene listed separately when your COA splits them.</p>'+
+    '<div class="stash-coa-rows">'+coaTerpKeys.map(coaRow).join('')+totalTerpRow+'</div>'+
+    '<details class="stash-coa-meta-fold"><summary>Batch metadata (optional)</summary>'+
+      '<div class="stash-coa-meta-grid">'+
+        '<label class="stash-coa-metalabel">Product type<select class="stash-coa-metainput" data-coa-meta="productType"><option value="">—</option><option value="FLOWER"'+(coa&&coa.productType==='FLOWER'?' selected':'')+'>Flower</option><option value="CONCENTRATE"'+(coa&&coa.productType==='CONCENTRATE'?' selected':'')+'>Concentrate</option><option value="VAPE"'+(coa&&coa.productType==='VAPE'?' selected':'')+'>Vape</option><option value="EDIBLE"'+(coa&&coa.productType==='EDIBLE'?' selected':'')+'>Edible</option></select></label>'+
+        '<label class="stash-coa-metalabel">Lab name<input type="text" class="stash-coa-metainput" data-coa-meta="labName" placeholder="e.g., SC Labs" value="'+(coa&&coa.labName?String(coa.labName).replace(/"/g,'&quot;'):'')+'"/></label>'+
+        '<label class="stash-coa-metalabel">Batch date<input type="date" class="stash-coa-metainput" data-coa-meta="batchDate" value="'+(coa&&coa.batchDate?String(coa.batchDate).replace(/"/g,'&quot;'):'')+'"/></label>'+
+        '<label class="stash-coa-metalabel">Batch name / ID<input type="text" class="stash-coa-metainput" data-coa-meta="batchName" placeholder="e.g., KM Nov-24" value="'+(coa&&coa.batchName?String(coa.batchName).replace(/"/g,'&quot;'):'')+'"/></label>'+
+      '</div>'+
+    '</details>'+
+    '<div class="stash-coa-actions"><button type="button" class="stash-coa-save">Save COA</button><button type="button" class="stash-coa-delete">Remove COA</button><button type="button" class="stash-coa-cancel">Cancel</button><span class="stash-coa-status"></span></div>'+
+  '</div>';
+  // Readout — raw values + computed axes when present.
+  const computed=coa&&coa.computed?coa.computed:null;
+  const computedRow=computed?'<div class="stash-coa-computed">'+
+    '<div class="stash-coa-computed-head">Model read</div>'+
+    '<div class="stash-coa-computed-grid">'+
+      '<span class="stash-coa-metric"><em>Direction</em><b>'+(computed.D>=0?'+':'')+Number(computed.D).toFixed(2)+'</b></span>'+
+      '<span class="stash-coa-metric"><em>Edge</em><b>'+Number(computed.E).toFixed(2)+'</b></span>'+
+      '<span class="stash-coa-metric"><em>Clarity</em><b>'+(computed.Q>=0?'+':'')+Number(computed.Q).toFixed(2)+'</b></span>'+
+      '<span class="stash-coa-metric"><em>Signal</em><b>'+Number(computed.I).toFixed(2)+'</b></span>'+
+      '<span class="stash-coa-metric"><em>Volatility</em><b>'+Number(computed.V).toFixed(2)+'</b></span>'+
+    '</div>'+
+  '</div>':'';
+  const coaReadout=coaHasData?'<div class="stash-coa-readout"><div class="stash-coa-readout-kicker">COA · '+coaKnownCount+'/'+coaTerpKeys.length+' terpenes'+(coa.labName?' · '+String(coa.labName).replace(/</g,'&lt;'):'')+(coa.batchDate?' · '+String(coa.batchDate).replace(/</g,'&lt;'):'')+'</div><div class="stash-coa-readout-values">'+coaTerpKeys.filter(k=>Number(coaTerps[k])>0).map(k=>'<span class="stash-coa-chip"><em>'+coaTerpLabels[k]+'</em><b>'+Number(coaTerps[k]).toFixed(2)+'%</b></span>').join('')+'</div>'+computedRow+'</div>':'';
+
+  box.innerHTML='<div class="stash-perceived-disc-head"><strong>Perceived terpene profile</strong><p>'+sourceLine+'</p></div>'+captureToggle+buildCaptureForm(directTerp||{})+coaToggle+coaForm+coaReadout+buildChips(directTerp)+terpReadout(row.terpEvidence,100);
   card.querySelector('.detailBody').prepend(box);
+
+  // Wire COA form: toggle open, save, delete, cancel.
+  const coaFormEl=box.querySelector('.stash-coa-form');
+  const coaToggleBtn=box.querySelector('.stash-coa-toggle');
+  const coaStatusEl=box.querySelector('.stash-coa-status');
+  if(coaToggleBtn && coaFormEl){
+   coaToggleBtn.addEventListener('click',()=>{
+    const open=coaFormEl.hasAttribute('hidden');
+    if(open){coaFormEl.removeAttribute('hidden');coaToggleBtn.setAttribute('aria-expanded','true');}
+    else{coaFormEl.setAttribute('hidden','');coaToggleBtn.setAttribute('aria-expanded','false');coaStatusEl.textContent='';}
+   });
+   coaFormEl.querySelector('.stash-coa-save').addEventListener('click',()=>{
+    const list=loadStash();const idx=list.findIndex(s=>String(s.id)===String(id));
+    if(idx<0){coaStatusEl.textContent='Strain not found';return;}
+    const nextTerps={};
+    coaFormEl.querySelectorAll('[data-coa-terp]').forEach(inp=>{const k=inp.getAttribute('data-coa-terp');const v=Number(inp.value);if(Number.isFinite(v)&&v>0)nextTerps[k]=v;});
+    const nextMeta={};
+    coaFormEl.querySelectorAll('[data-coa-meta]').forEach(inp=>{const k=inp.getAttribute('data-coa-meta');const v=String(inp.value||'').trim();if(v)nextMeta[k]=v;});
+    const terpKeyCount=Object.keys(nextTerps).filter(k=>k!=='total_terpenes').length;
+    if(terpKeyCount===0){coaStatusEl.textContent='Enter at least one terpene percentage';return;}
+    // Preserve any previously-computed fields so a private computation layer can set them without this handler.
+    const prior=list[idx].coa||{};
+    list[idx].coa={terps:nextTerps, labName:nextMeta.labName||null, batchDate:nextMeta.batchDate||null, batchName:nextMeta.batchName||null, productType:nextMeta.productType||null, computed:prior.computed||null, source:'COA', updatedAt:Date.now()};
+    saveStash(list);
+    coaStatusEl.textContent='Saved · '+terpKeyCount+' terpenes';
+    setTimeout(()=>{box.remove();decorate();},700);
+   });
+   coaFormEl.querySelector('.stash-coa-delete').addEventListener('click',()=>{
+    if(!confirm('Remove COA data from this strain? Returns it to the catalog-estimate tier.'))return;
+    const list=loadStash();const idx=list.findIndex(s=>String(s.id)===String(id));
+    if(idx<0)return;
+    delete list[idx].coa;
+    saveStash(list);
+    coaStatusEl.textContent='COA removed';
+    setTimeout(()=>{box.remove();decorate();},600);
+   });
+   coaFormEl.querySelector('.stash-coa-cancel').addEventListener('click',()=>{
+    coaFormEl.setAttribute('hidden','');coaToggleBtn.setAttribute('aria-expanded','false');coaStatusEl.textContent='';
+   });
+  }
 
   // Q3 A3 · SIMILAR ON YOUR SHELF — top 3 neighbors by cosine similarity on state coverage vector.
   // Injected under PATTERN SUMMARY so it reads as 'this is what else works the same way for you'.

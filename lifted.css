@@ -163,6 +163,51 @@ html body #pageStash .stash-perceived-disc .stash-terp-save:hover{background:#d8
 html body #pageStash .stash-perceived-disc .stash-terp-clear,html body #pageStash .stash-perceived-disc .stash-terp-cancel{padding:8px 14px;font-size:10px;letter-spacing:0.16em;font-family:Georgia,serif;background:transparent;border:1px solid #2a3028;color:#8a8f7e;border-radius:3px;cursor:pointer;text-transform:uppercase;transition:all 0.12s}
 html body #pageStash .stash-perceived-disc .stash-terp-clear:hover,html body #pageStash .stash-perceived-disc .stash-terp-cancel:hover{color:#d2cdb8;border-color:#3a4038}
 html body #pageStash .stash-perceived-disc .stash-terp-status{font-size:10px;letter-spacing:0.14em;color:#8aa37a;font-family:Georgia,serif;margin-left:auto}
+
+/* Q3 A2 · COA (Certificate of Analysis) inline capture. Mint-tinted to distinguish from the gold 'what you smell' button. */
+html body #pageStash .stash-perceived-disc .stash-coa-toggle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;margin:10px 0 4px;padding:12px 20px;color:#141811;background:#6dcc9a;border:1px solid #6dcc9a;border-radius:6px;font-family:ui-serif,Georgia,serif;cursor:pointer;transition:all 0.15s;box-shadow:0 2px 12px rgba(109,204,154,0.18);text-align:center}
+html body #pageStash .stash-perceived-disc .stash-coa-toggle:hover{background:#82d8aa;border-color:#82d8aa}
+html body #pageStash .stash-perceived-disc .stash-coa-toggle[aria-expanded="true"]{background:#44866a;border-color:#44866a;color:#dff5e7;box-shadow:inset 0 2px 8px rgba(0,0,0,0.3)}
+html body #pageStash .stash-perceived-disc .stash-coa-toggle[aria-expanded="true"] .stash-coa-toggle-kicker{color:rgba(223,245,231,0.7)}
+html body #pageStash .stash-perceived-disc .stash-coa-toggle-kicker{display:block;font-size:10px;letter-spacing:0.28em;color:rgba(20,24,17,0.7);font-weight:normal;line-height:1}
+html body #pageStash .stash-perceived-disc .stash-coa-toggle-main{display:block;font-size:17px;letter-spacing:0.02em;line-height:1.2}
+html body #pageStash .stash-perceived-disc .stash-coa-form{margin-top:6px;padding:16px;background:#0d140f;border:1px solid rgba(100,220,160,0.25);border-radius:8px}
+html body #pageStash .stash-perceived-disc .stash-coa-form[hidden]{display:none}
+html body #pageStash .stash-perceived-disc .stash-coa-note{font-size:12px;color:#b5b9a6;line-height:1.5;margin:0 0 14px;font-style:italic;font-family:Georgia,serif}
+html body #pageStash .stash-perceived-disc .stash-coa-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+html body #pageStash .stash-perceived-disc .stash-coa-row{display:grid;grid-template-columns:1fr 100px;align-items:center;gap:8px;padding:6px 8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:4px}
+html body #pageStash .stash-perceived-disc .stash-coa-label{font-size:12px;font-family:Georgia,serif;color:#d2cdb8;letter-spacing:0.04em}
+html body #pageStash .stash-perceived-disc .stash-coa-input-wrap{display:flex;align-items:center;gap:4px}
+html body #pageStash .stash-perceived-disc .stash-coa-input{width:100%;padding:6px 8px;font-size:13px;background:#0a0d0e;border:1px solid rgba(255,255,255,0.12);border-radius:3px;color:#f3d9a0;font-family:ui-monospace,SFMono-Regular,monospace;text-align:right;font-variant-numeric:tabular-nums}
+html body #pageStash .stash-perceived-disc .stash-coa-input:focus{outline:none;border-color:#6dcc9a}
+html body #pageStash .stash-perceived-disc .stash-coa-unit{font-size:11px;color:#8a8f7e;font-family:Georgia,serif}
+html body #pageStash .stash-perceived-disc .stash-coa-meta-fold{margin-top:14px;padding:10px;background:rgba(255,255,255,0.02);border-radius:4px}
+html body #pageStash .stash-perceived-disc .stash-coa-meta-fold summary{cursor:pointer;font-size:11px;letter-spacing:0.18em;color:#8aa37a;text-transform:uppercase;font-family:Georgia,serif;padding:4px}
+html body #pageStash .stash-perceived-disc .stash-coa-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+html body #pageStash .stash-perceived-disc .stash-coa-metalabel{display:flex;flex-direction:column;gap:4px;font-size:10px;letter-spacing:0.14em;color:#8aa37a;font-family:Georgia,serif;text-transform:uppercase}
+html body #pageStash .stash-perceived-disc .stash-coa-metainput{padding:6px 8px;font-size:12px;background:#0a0d0e;border:1px solid rgba(255,255,255,0.12);border-radius:3px;color:#d2cdb8;font-family:Georgia,serif;text-transform:none;letter-spacing:0}
+html body #pageStash .stash-perceived-disc .stash-coa-metainput:focus{outline:none;border-color:#6dcc9a}
+html body #pageStash .stash-perceived-disc .stash-coa-actions{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+html body #pageStash .stash-perceived-disc .stash-coa-save{padding:8px 18px;font-size:11px;letter-spacing:0.18em;font-family:Georgia,serif;background:#6dcc9a;border:1px solid #6dcc9a;color:#141811;border-radius:3px;cursor:pointer;text-transform:uppercase}
+html body #pageStash .stash-perceived-disc .stash-coa-save:hover{background:#82d8aa;border-color:#82d8aa}
+html body #pageStash .stash-perceived-disc .stash-coa-delete,html body #pageStash .stash-perceived-disc .stash-coa-cancel{padding:8px 14px;font-size:10px;letter-spacing:0.16em;font-family:Georgia,serif;background:transparent;border:1px solid #2a3028;color:#8a8f7e;border-radius:3px;cursor:pointer;text-transform:uppercase}
+html body #pageStash .stash-perceived-disc .stash-coa-delete:hover{color:#ff6a6a;border-color:#5a3028}
+html body #pageStash .stash-perceived-disc .stash-coa-cancel:hover{color:#d2cdb8;border-color:#3a4038}
+html body #pageStash .stash-perceived-disc .stash-coa-status{font-size:10px;letter-spacing:0.14em;color:#6dcc9a;font-family:Georgia,serif;margin-left:auto}
+/* Compact COA readout — shows above the chip row when COA has been entered */
+html body #pageStash .stash-perceived-disc .stash-coa-readout{margin:8px 0 10px;padding:10px 12px;background:rgba(100,220,160,0.06);border:1px solid rgba(100,220,160,0.25);border-radius:6px}
+html body #pageStash .stash-perceived-disc .stash-coa-readout-kicker{font-size:10px;letter-spacing:0.22em;color:#6dcc9a;margin-bottom:6px;font-family:Georgia,serif}
+html body #pageStash .stash-perceived-disc .stash-coa-readout-values{display:flex;flex-wrap:wrap;gap:6px}
+html body #pageStash .stash-perceived-disc .stash-coa-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10px;color:#d2cdb8;background:rgba(255,255,255,0.03);border:1px solid rgba(100,220,160,0.2);border-radius:3px;font-family:Georgia,serif}
+html body #pageStash .stash-perceived-disc .stash-coa-chip em{font-style:italic;color:#8aa37a;letter-spacing:0.04em}
+html body #pageStash .stash-perceived-disc .stash-coa-chip b{color:#b5f0d2;font-family:ui-monospace,SFMono-Regular,monospace;font-weight:600;font-variant-numeric:tabular-nums}
+html body #pageStash .stash-perceived-disc .stash-coa-row-total{grid-column:1/-1;background:rgba(100,220,160,0.05);border-color:rgba(100,220,160,0.15)}
+html body #pageStash .stash-perceived-disc .stash-coa-computed{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(100,220,160,0.25)}
+html body #pageStash .stash-perceived-disc .stash-coa-computed-head{font-size:9px;letter-spacing:0.28em;color:#6dcc9a;margin-bottom:6px;font-family:Georgia,serif}
+html body #pageStash .stash-perceived-disc .stash-coa-computed-grid{display:flex;flex-wrap:wrap;gap:6px}
+html body #pageStash .stash-perceived-disc .stash-coa-metric{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;font-size:11px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:3px;font-family:Georgia,serif}
+html body #pageStash .stash-perceived-disc .stash-coa-metric em{font-style:italic;color:#8aa37a;letter-spacing:0.02em}
+html body #pageStash .stash-perceived-disc .stash-coa-metric b{color:#b5f0d2;font-family:ui-monospace,SFMono-Regular,monospace;font-weight:600;font-variant-numeric:tabular-nums}
 html body #pageStash .stash-perceived-disc p{font-size:12px;color:#c7cbbd;line-height:1.4;margin:5px 0}
 .temporalGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.temporalGrid h3{grid-column:1/-1;font-size:13px;letter-spacing:.1em;color:#c79654;margin:0}.temporalCard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;color:#c79654;background:#252b30;border:1px solid #77705a;border-radius:12px;padding:10px;min-width:0;overflow-wrap:anywhere}.temporalCard strong{color:#c79654}.temporalCard img{width:100%;height:80px;object-fit:cover;border-radius:7px}.temporalCard span{font-size:12px}.temporalCard:nth-of-type(2){background:#3d4c33}.temporalCard:nth-of-type(3){background:#3d3b33}.temporalCard:nth-of-type(4){background:#3d3b33}
 

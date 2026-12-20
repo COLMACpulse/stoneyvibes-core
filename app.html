@@ -1412,6 +1412,15 @@
       font-weight:600;
       cursor:help;
     }
+    /* COA (Certificate of Analysis) — lab-verified terpene data. Highest evidence tier. Mint-leaning cyan chip reads as 'measured'. */
+    .specimenLabel.coaLabel{
+      border-color:rgba(100,220,160,0.5);
+      background:rgba(100,220,160,0.12);
+      color:#b5f0d2;
+      font-weight:600;
+      cursor:help;
+      letter-spacing:0.14em;
+    }
     .specimenRule{
       height:1px;
       margin:10px 0 12px 0;
@@ -2818,7 +2827,7 @@ input.edibleSlider{
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="stylesheet" href="lifted.css?v=chronicle01"><style id="stash06-authority">/* STASH 06: embedded layout authority */
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="stylesheet" href="lifted.css?v=coa01"><style id="stash06-authority">/* STASH 06: embedded layout authority */
 html body #pageStash .stash06-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"identity identity" "photo photo" "finger disc" "time time" "manage manage";gap:8px;align-items:start}
 html body #pageStash .stash06-layout .stashBody{grid-area:identity;display:grid;gap:3px;align-self:start;padding:0}
 html body #pageStash .stash06-layout .specimenName{grid-row:1;font-size:24px;color:#c79654;margin:0}
@@ -4584,6 +4593,21 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
       return `<span class="specimenLabel kiefLabel" title="Strain-separated kief on hand — 3× multiplier at ${beta || '0.05'} weight in NAVIGATE/COMPASS">${label}</span>`;
     }
 
+    // COA (lab-verified Certificate of Analysis) badge. Highest evidence tier a user can bring.
+    // Shows when entry.coa.terps has values. Tooltip lists key metadata when available.
+    function coaBadge(source){
+      if (!source || !source.coa || !source.coa.terps) return "";
+      const terps = source.coa.terps;
+      const knownCount = Object.keys(terps).filter(k => Number.isFinite(Number(terps[k])) && Number(terps[k]) > 0).length;
+      if (!knownCount) return "";
+      const metaBits = [];
+      if (source.coa.labName) metaBits.push(source.coa.labName);
+      if (source.coa.batchDate) metaBits.push(source.coa.batchDate);
+      if (source.coa.batchName) metaBits.push(source.coa.batchName);
+      const title = `Lab-verified COA · ${knownCount}/7 terpenes · ${metaBits.length ? metaBits.join(' · ') : 'metadata not entered'}`;
+      return `<span class="specimenLabel coaLabel" title="${escapeHtml(title)}">COA · ${knownCount}/7</span>`;
+    }
+
     function patternBarRow(label, ratio, accent){
       const pct = Math.max(0, Math.min(100, Math.round((ratio || 0) * 100)));
       return `
@@ -5093,6 +5117,7 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
               <div class="miniTags" style="justify-content:flex-end;">
                 ${categoryBadge(stash)}
                 ${confidenceMarkup(linked.length)}
+                ${coaBadge(stash)}
                 ${kiefBadge(stash)}
               </div>
             </div>
@@ -5464,6 +5489,7 @@ ${cautionBits.join(" • ")}`
             <div class="stashBody" data-open="${escapeHtml(it.id)}">
               <div class="specimenTopline">
                 <span class="specimenLabel ${it.status === "CURRENT" ? "statusCurrent" : "statusSampled"}">${it.status === "CURRENT" ? "IN STASH" : "SAMPLED"}</span>
+                ${coaBadge(it)}
                 ${kiefBadge(it)}
               </div>
               <p class="specimenName">${escapeHtml(it.name || "Unnamed")}</p>
@@ -10570,7 +10596,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda35-chronicle"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda43-pair"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda36-coa"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda43-pair"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
@@ -13799,6 +13825,24 @@ function forceRenderFingerprint(elId, blend){
   function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
   var LEVEL_TO_PCT = (window.LS_STATE_ENGINE && window.LS_STATE_ENGINE.WHIFF_LEVEL_TO_PCT) || { NOT_PRESENT:0, BACKGROUND:0.05, NOTICEABLE:0.14, DOMINANT:0.61 };  // WHIFF-calibrated
 
+  // Convert a COA terps record into the 7-dim engine vector.
+  // α/β pinene collapse to a single pinene input (max of the two) for the state engine.
+  function coaTerpsToVector(t){
+    var engine = window.LS_STATE_ENGINE;
+    if (!engine || !engine.normalize) return null;
+    var combinedPinene = Math.max(Number(t.pinene_alpha)||0, Number(t.pinene_beta)||0, Number(t.pinene)||0);
+    var raw = {
+      myrcene:       Number(t.myrcene) || null,
+      caryophyllene: Number(t.caryophyllene) || null,
+      limonene:      Number(t.limonene) || null,
+      pinene:        combinedPinene > 0 ? combinedPinene : null,
+      linalool:      Number(t.linalool) || null,
+      terpinolene:   Number(t.terpinolene) || null,
+      humulene:      Number(t.humulene) || null
+    };
+    return engine.normalize(raw).vector;
+  }
+
   function vectorForStashItem(item, linkedSessions){
     var catalog = window.LS_STRAIN_CATALOG || [];
     var engine = window.LS_STATE_ENGINE;
@@ -13807,6 +13851,15 @@ function forceRenderFingerprint(elId, blend){
       if (!v) return v;
       return (window.LS_KIEF && typeof window.LS_KIEF.enrichVector === 'function')
         ? window.LS_KIEF.enrichVector(v, item) : v;
+    }
+    // COA — user-entered lab certificate. Highest evidence tier. Beats catalog match.
+    if (item.coa && item.coa.terps){
+      var t = item.coa.terps;
+      var hasAny = ['myrcene','caryophyllene','limonene','pinene_alpha','pinene_beta','linalool','terpinolene','humulene','pinene'].some(function(k){ return Number(t[k]) > 0; });
+      if (hasAny){
+        var coaVec = coaTerpsToVector(t);
+        if (coaVec) return { vector: applyKief(coaVec), source: item.kief && item.kief.type==='separated' ? 'COA+KIEF' : 'COA' };
+      }
     }
     // Verified batch?
     var n = String(item.name||'').toUpperCase();
