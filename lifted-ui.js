@@ -103,28 +103,73 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
  new MutationObserver(sync).observe(detail,{attributes:true,attributeFilter:['class']});
  const title=list.querySelector('h2');title.textContent='Your collection';
  // Use the original perceived-terpene renderer, only where observations exist.
- const decorate=async()=>{const card=detail.querySelector('.stashDetailCard');if(!card||card.querySelector('.stash-perceived-disc'))return;const id=selectedStashId;try{const stats=await computePatternStats();if(id!==selectedStashId||!card.isConnected||card.querySelector('.stash-perceived-disc'))return;const row=stats.rows.find(r=>r.stashId===String(id));if(!row)return;
-  // Look up the strain's direct terpene impression (captured via terpenes.html)
-  const stashList=(()=>{try{return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]');}catch(e){return [];}})();
-  const strain=stashList.find(s=>String(s.id)===String(id));
+ // Terpene metadata — matches app.html TERPENES constant (keep in sync).
+ const TERP_META={MYRCENE:{name:'Myrcene',hue:'168,112,255',hint:'Earthy, musky · hops'},CARYOPHYLLENE:{name:'Caryophyllene',hue:'255,124,58',hint:'Peppery · black pepper'},LIMONENE:{name:'Limonene',hue:'255,214,74',hint:'Citrus · citrus peel'},PINENE:{name:'Pinene',hue:'78,214,120',hint:'Pine · pine needles'},LINALOOL:{name:'Linalool',hue:'124,196,255',hint:'Floral · lavender'},TERPINOLENE:{name:'Terpinolene',hue:'84,234,186',hint:'Herbal, floral, pine'}};
+ const LEVELS=[{v:'NOT_PRESENT',label:'NP',title:'Not present'},{v:'BACKGROUND',label:'BG',title:'Background'},{v:'NOTICEABLE',label:'N',title:'Noticeable'},{v:'DOMINANT',label:'D',title:'Dominant'}];
+ const loadStash=()=>{try{return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]');}catch(e){return [];}};
+ const saveStash=(arr)=>localStorage.setItem('sv_stash_v1',JSON.stringify(arr));
+
+ // Build the DIRECT IMPRESSION chips row for a strain's terpenes object (or empty string).
+ const buildChips=(directTerp)=>{
+  if(!directTerp||!Object.keys(directTerp).length)return '';
+  const parts=Object.keys(TERP_META).map(k=>{
+   const v=String(directTerp[k]||'').toUpperCase();
+   if(!v)return '';
+   const lvl=v==='DOMINANT'?'D':v==='NOTICEABLE'?'N':v==='BACKGROUND'?'BG':v==='NOT_PRESENT'?'NP':'';
+   const m=TERP_META[k];
+   return '<span class="stash-direct-chip stash-direct-'+v+'" title="'+m.name+': '+v.replace('_',' ').toLowerCase()+'"><i style="background:rgb('+m.hue+')"></i>'+m.name.slice(0,4)+' '+lvl+'</span>';
+  }).filter(Boolean).join('');
+  return '<div class="stash-direct-row"><em>DIRECT IMPRESSION</em><div class="stash-direct-terp">'+parts+'</div></div>';
+ };
+
+ // Build the inline capture form (initially hidden). Current = starting values from strain.terpenes.
+ const buildCaptureForm=(current)=>{
+  const legend='<div class="stash-terp-legend">'+LEVELS.map(l=>'<span><b>'+l.label+'</b> '+l.title+'</span>').join('')+'</div>';
+  const rows=Object.keys(TERP_META).map(k=>{
+   const m=TERP_META[k];
+   const picked=String(current[k]||'').toUpperCase();
+   return '<div class="stash-terp-row"><span class="stash-terp-name"><i style="background:rgb('+m.hue+')"></i><b>'+m.name+'</b><em>'+m.hint+'</em></span><div class="stash-terp-levels" data-terp="'+k+'">'+LEVELS.map(l=>'<button type="button" class="stash-terp-lvl'+(picked===l.v?' is-active stash-terp-lvl-'+l.v:'')+'" data-level="'+l.v+'" title="'+l.title+'">'+l.label+'</button>').join('')+'</div></div>';
+  }).join('');
+  return '<div class="stash-terp-capture-form" hidden><p class="stash-terp-capture-note">Pick what you perceive for each terpene. Tap an active level again to clear it. Saves right here.</p>'+legend+'<div class="stash-terp-rows">'+rows+'</div><div class="stash-terp-actions"><button type="button" class="stash-terp-save">Save impression</button><button type="button" class="stash-terp-clear">Clear all</button><button type="button" class="stash-terp-cancel">Cancel</button><span class="stash-terp-status"></span></div></div>';
+ };
+
+ // Re-render the chips row + capture toggle text after save, no full re-render needed.
+ const refreshChips=(box,id)=>{
+  const strain=loadStash().find(s=>String(s.id)===String(id));
   const directTerp=strain&&strain.terpenes&&Object.keys(strain.terpenes).length?strain.terpenes:null;
-  const TERP_META={MYRCENE:{name:'Myrcene',hue:'168,112,255'},CARYOPHYLLENE:{name:'Caryophyllene',hue:'255,124,58'},LIMONENE:{name:'Limonene',hue:'255,214,74'},PINENE:{name:'Pinene',hue:'78,214,120'},LINALOOL:{name:'Linalool',hue:'124,196,255'},TERPINOLENE:{name:'Terpinolene',hue:'84,234,186'}};
-  let directChips='';
+  const old=box.querySelector('.stash-direct-row');
+  if(old)old.remove();
   if(directTerp){
-    const parts=Object.keys(TERP_META).map(k=>{
-      const v=String(directTerp[k]||'').toUpperCase();
-      if(!v)return '';
-      const lvl=v==='DOMINANT'?'D':v==='NOTICEABLE'?'N':v==='BACKGROUND'?'BG':v==='NOT_PRESENT'?'NP':'';
-      const m=TERP_META[k];
-      return '<span class="stash-direct-chip stash-direct-'+v+'" title="'+m.name+': '+v.replace('_',' ').toLowerCase()+'"><i style="background:rgb('+m.hue+')"></i>'+m.name.slice(0,4)+' '+lvl+'</span>';
-    }).filter(Boolean).join('');
-    directChips='<div class="stash-direct-row"><em>DIRECT IMPRESSION</em><div class="stash-direct-terp">'+parts+'</div></div>';
+   const chipsHtml=buildChips(directTerp);
+   const marker=box.querySelector('.stash-perceived-disc-head');
+   const temp=document.createElement('div');temp.innerHTML=chipsHtml;
+   marker.after(temp.firstElementChild);
   }
-  const captureLink='<a class="stash-terp-capture" href="./terpenes.html?strain='+encodeURIComponent(id)+'">'+(directTerp?'Edit direct impression':'Capture terpene presence')+' \u2192</a>';
+  const toggle=box.querySelector('.stash-terp-capture-toggle');
+  if(toggle)toggle.textContent=(directTerp?'Edit direct impression':'Capture direct impression')+' \u2192';
+ };
+
+ const decorate=async()=>{const card=detail.querySelector('.stashDetailCard');if(!card||card.querySelector('.stash-perceived-disc'))return;const id=selectedStashId;try{const stats=await computePatternStats();if(id!==selectedStashId||!card.isConnected||card.querySelector('.stash-perceived-disc'))return;const row=stats.rows.find(r=>r.stashId===String(id));if(!row)return;
+  const strain=loadStash().find(s=>String(s.id)===String(id));
+  const directTerp=strain&&strain.terpenes&&Object.keys(strain.terpenes).length?strain.terpenes:null;
+  const captureToggle='<button type="button" class="stash-terp-capture-toggle" aria-expanded="false">'+(directTerp?'Edit direct impression':'Capture direct impression')+' \u2192</button>';
   const box=document.createElement('section');
   box.className='stash-perceived-disc';
-  box.innerHTML='<div><strong>Perceived terpene profile</strong><p>From '+row.count+' linked sessions. Subjective observations, not lab measurements.</p></div>'+directChips+terpReadout(row.terpEvidence,100)+captureLink;
-  card.querySelector('.detailBody').prepend(box);}catch(e){console.warn('Stash profile unavailable',e);}};
+  box.innerHTML='<div class="stash-perceived-disc-head"><strong>Perceived terpene profile</strong><p>From '+row.count+' linked sessions. Subjective observations, not lab measurements.</p></div>'+buildChips(directTerp)+terpReadout(row.terpEvidence,100)+captureToggle+buildCaptureForm(directTerp||{});
+  card.querySelector('.detailBody').prepend(box);
+
+  // Wire inline capture: toggle open, click levels, save/clear/cancel.
+  let draft=Object.assign({},directTerp||{});
+  const form=box.querySelector('.stash-terp-capture-form');
+  const toggleBtn=box.querySelector('.stash-terp-capture-toggle');
+  const statusEl=box.querySelector('.stash-terp-status');
+  const setLevelActive=(groupEl,level)=>{groupEl.querySelectorAll('.stash-terp-lvl').forEach(b=>{b.classList.remove('is-active','stash-terp-lvl-NOT_PRESENT','stash-terp-lvl-BACKGROUND','stash-terp-lvl-NOTICEABLE','stash-terp-lvl-DOMINANT');});if(level){const btn=groupEl.querySelector('.stash-terp-lvl[data-level="'+level+'"]');if(btn){btn.classList.add('is-active','stash-terp-lvl-'+level);}}};
+  toggleBtn.addEventListener('click',()=>{const open=form.hasAttribute('hidden');if(open){form.removeAttribute('hidden');toggleBtn.setAttribute('aria-expanded','true');draft=Object.assign({},strain&&strain.terpenes?strain.terpenes:{});}else{form.setAttribute('hidden','');toggleBtn.setAttribute('aria-expanded','false');statusEl.textContent='';}});
+  form.querySelectorAll('.stash-terp-levels').forEach(group=>{const key=group.getAttribute('data-terp');group.querySelectorAll('.stash-terp-lvl').forEach(btn=>{btn.addEventListener('click',()=>{const lvl=btn.getAttribute('data-level');if(draft[key]===lvl){delete draft[key];setLevelActive(group,null);}else{draft[key]=lvl;setLevelActive(group,lvl);}statusEl.textContent='Unsaved changes';});});});
+  form.querySelector('.stash-terp-save').addEventListener('click',()=>{const list=loadStash();const idx=list.findIndex(s=>String(s.id)===String(id));if(idx<0){statusEl.textContent='Strain not found';return;}const clean={};Object.keys(draft).forEach(k=>{if(draft[k])clean[k]=draft[k];});if(Object.keys(clean).length){list[idx].terpenes=clean;}else{delete list[idx].terpenes;}list[idx].terpenesUpdatedAt=Date.now();saveStash(list);const n=Object.keys(clean).length;statusEl.textContent='Saved — '+n+' terpene'+(n===1?'':'s');refreshChips(box,id);setTimeout(()=>{form.setAttribute('hidden','');toggleBtn.setAttribute('aria-expanded','false');statusEl.textContent='';},900);});
+  form.querySelector('.stash-terp-clear').addEventListener('click',()=>{draft={};form.querySelectorAll('.stash-terp-levels').forEach(g=>setLevelActive(g,null));statusEl.textContent='Unsaved changes';});
+  form.querySelector('.stash-terp-cancel').addEventListener('click',()=>{draft=Object.assign({},strain&&strain.terpenes?strain.terpenes:{});form.querySelectorAll('.stash-terp-levels').forEach(g=>setLevelActive(g,draft[g.getAttribute('data-terp')]||null));form.setAttribute('hidden','');toggleBtn.setAttribute('aria-expanded','false');statusEl.textContent='';});
+ }catch(e){console.warn('Stash profile unavailable',e);}};
  new MutationObserver(decorate).observe(document.getElementById('stashDetailBody'),{childList:true});
 })();
 

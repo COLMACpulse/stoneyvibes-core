@@ -131,6 +131,35 @@ html body #pageStash .stash-perceived-disc .terp-readout{width:100%;min-width:0}
 html body #pageStash .stash-perceived-disc .terp-graphic{flex-wrap:nowrap;align-items:center;gap:14px}
 html body #pageStash .stash-perceived-disc .terp-graphic>svg,html body #pageStash .stash-perceived-disc .terp-graphic .visualDisc{flex:none !important;width:140px !important;height:140px !important;max-width:140px}
 html body #pageStash .stash-perceived-disc .terp-graphic>div{flex:1;min-width:0}
+
+/* Inline terpene capture — toggle button + expanding form, no page navigation */
+html body #pageStash .stash-perceived-disc .stash-terp-capture-toggle{align-self:flex-start;margin-top:4px;padding:6px 14px;font-size:10px;letter-spacing:0.18em;color:#8aa37a;background:transparent;border:1px solid rgba(138,163,122,0.35);border-radius:3px;font-family:Georgia,serif;text-transform:uppercase;cursor:pointer;transition:all 0.15s}
+html body #pageStash .stash-perceived-disc .stash-terp-capture-toggle:hover{color:#c79654;border-color:#c79654}
+html body #pageStash .stash-perceived-disc .stash-terp-capture-toggle[aria-expanded="true"]{color:#c79654;border-color:#c79654;background:rgba(199,150,84,0.08)}
+html body #pageStash .stash-perceived-disc .stash-terp-capture-form{margin-top:6px;padding:14px;background:#0d140d;border:1px solid rgba(100,142,86,0.3);border-radius:8px}
+html body #pageStash .stash-perceived-disc .stash-terp-capture-form[hidden]{display:none}
+html body #pageStash .stash-perceived-disc .stash-terp-capture-note{font-size:11px;color:#b5b9a6;line-height:1.5;margin:0 0 12px;font-style:italic;font-family:Georgia,serif}
+html body #pageStash .stash-perceived-disc .stash-terp-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;padding:8px;margin-bottom:12px;background:rgba(255,255,255,0.02);border-radius:4px;font-family:Georgia,serif;font-size:10px;color:#8a8f7e}
+html body #pageStash .stash-perceived-disc .stash-terp-legend span b{color:#c79654;margin-right:4px;letter-spacing:0.12em}
+html body #pageStash .stash-perceived-disc .stash-terp-rows{display:flex;flex-direction:column;gap:2px}
+html body #pageStash .stash-perceived-disc .stash-terp-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.05)}
+html body #pageStash .stash-perceived-disc .stash-terp-row:last-child{border-bottom:none}
+html body #pageStash .stash-perceived-disc .stash-terp-name{display:flex;align-items:center;gap:8px;min-width:0;font-family:Georgia,serif}
+html body #pageStash .stash-perceived-disc .stash-terp-name i{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+html body #pageStash .stash-perceived-disc .stash-terp-name b{font-size:13px;color:#d2cdb8;font-weight:400;letter-spacing:0.06em}
+html body #pageStash .stash-perceived-disc .stash-terp-name em{font-size:10px;color:#7b8574;font-style:italic;letter-spacing:0.04em}
+html body #pageStash .stash-perceived-disc .stash-terp-levels{display:flex;gap:4px;flex-shrink:0}
+html body #pageStash .stash-perceived-disc .stash-terp-lvl{min-width:36px;padding:6px 10px;font-size:10px;letter-spacing:0.14em;font-family:Georgia,serif;background:#0f1310;border:1px solid #2a3028;border-radius:3px;color:#8a8f7e;cursor:pointer;transition:all 0.12s}
+html body #pageStash .stash-perceived-disc .stash-terp-lvl:hover{border-color:#3a4038;color:#d2cdb8}
+html body #pageStash .stash-perceived-disc .stash-terp-lvl.is-active{background:#2a2a16;border-color:#c5a93a;color:#f3d9a0}
+html body #pageStash .stash-perceived-disc .stash-terp-lvl.stash-terp-lvl-NOT_PRESENT.is-active{background:#1a1a14;border-color:#5a6450;color:#8a8f7e}
+html body #pageStash .stash-perceived-disc .stash-terp-lvl.stash-terp-lvl-DOMINANT.is-active{background:#3a3220;border-color:#e8c547;color:#f3d9a0}
+html body #pageStash .stash-perceived-disc .stash-terp-actions{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+html body #pageStash .stash-perceived-disc .stash-terp-save{padding:8px 18px;font-size:11px;letter-spacing:0.18em;font-family:Georgia,serif;background:#c5a93a;border:1px solid #c5a93a;color:#141811;border-radius:3px;cursor:pointer;text-transform:uppercase;transition:all 0.12s}
+html body #pageStash .stash-perceived-disc .stash-terp-save:hover{background:#d8bc4a;border-color:#d8bc4a}
+html body #pageStash .stash-perceived-disc .stash-terp-clear,html body #pageStash .stash-perceived-disc .stash-terp-cancel{padding:8px 14px;font-size:10px;letter-spacing:0.16em;font-family:Georgia,serif;background:transparent;border:1px solid #2a3028;color:#8a8f7e;border-radius:3px;cursor:pointer;text-transform:uppercase;transition:all 0.12s}
+html body #pageStash .stash-perceived-disc .stash-terp-clear:hover,html body #pageStash .stash-perceived-disc .stash-terp-cancel:hover{color:#d2cdb8;border-color:#3a4038}
+html body #pageStash .stash-perceived-disc .stash-terp-status{font-size:10px;letter-spacing:0.14em;color:#8aa37a;font-family:Georgia,serif;margin-left:auto}
 html body #pageStash .stash-perceived-disc p{font-size:12px;color:#c7cbbd;line-height:1.4;margin:5px 0}
 .temporalGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.temporalGrid h3{grid-column:1/-1;font-size:13px;letter-spacing:.1em;color:#c79654;margin:0}.temporalCard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;color:#c79654;background:#252b30;border:1px solid #77705a;border-radius:12px;padding:10px;min-width:0;overflow-wrap:anywhere}.temporalCard strong{color:#c79654}.temporalCard img{width:100%;height:80px;object-fit:cover;border-radius:7px}.temporalCard span{font-size:12px}.temporalCard:nth-of-type(2){background:#3d4c33}.temporalCard:nth-of-type(3){background:#3d3b33}.temporalCard:nth-of-type(4){background:#3d3b33}
 
