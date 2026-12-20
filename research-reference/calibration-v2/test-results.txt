@@ -1,0 +1,25 @@
+PASS raw and Compass report identical
+PASS preserves all five values
+PASS unknown identity maps
+PASS tie maps if complete nonzero
+PASS zero vector remains unplaced
+PASS missing vector remains null
+PASS minimum evidence gates points without deleting vector
+PASS one hot creative anchor
+PASS balanced vector at center
+PASS common scaling does not change position
+PASS reject incomplete vectors
+PASS reject string scores
+PASS reject wrong order
+PASS duplicate ids rejected
+PASS explicit absence counted, blank excluded
+PASS no invented coefficients
+PASS historical humulene unavailable not zero
+PASS no observations is zero, not neutral coefficient
+PASS minimum tagged threshold does not alter calibration evidence counts
+PASS explicit zero distinct from missing
+PASS signed coordinate endpoints
+PASS reject coefficient with no observations
+PASS reject out of range coefficient
+PASS missing source field rejected
+24 checks passed

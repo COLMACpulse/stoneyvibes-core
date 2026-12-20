@@ -1,0 +1,24 @@
+PASS 73% example: eight of eleven explicit CALM observations
+PASS missing and invalid separate from denominator
+PASS other tag comparison disjoint; MELLOW is not CALM
+PASS multitag and repeated tag still single session
+PASS untagged excluded from comparison
+PASS distinct specimen count distinguishes repeats
+PASS explicit absence is valid nonmatch
+PASS zero rate distinct from unavailable
+PASS no matching mood yields unavailable not zero
+PASS 2x2 counts and difference exact
+PASS zero margins yield null phi
+PASS full history preserves sampled and unlinked
+PASS bounded UTC dates omit undated and filter records
+PASS monthly bins have no double counting, audit undated
+PASS missing timestamp or invalid value cannot fabricate evidence
+PASS case and whitespace normalized only for exact values
+PASS unknown terpene unavailable unless exact key explicitly recorded
+PASS reject duplicate session ids
+PASS reject nonhistorical category
+PASS reject reversed window
+PASS snapshot has aggregate counts and timestamp without individual session IDs
+PASS min map gate cannot affect association counts
+PASS empty dataset keeps all rates null
+23 association checks passed

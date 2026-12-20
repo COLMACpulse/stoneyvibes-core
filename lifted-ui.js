@@ -306,6 +306,7 @@ for(const s of sessions){const id=String(s.stashId||'');const tag=String(s.tag||
 const rows=[...groups.values()].map(r=>{const p=csProfile(r.records);return {...r,...p,position:csMode==='field'&&p.values?csProject(p.values):null};});
 renderCompass(rows);
 renderClassmap(rows,r=>{const match=rows.find(x=>x.name===r.name);if(match&&typeof select==='function')select(match);});
+try{renderCalibration(sessions);}catch(ee){}
 const mapped=rows.filter(r=>r.n&&(csMode==='field'?r.position:(r.calm!==null&&r.focus!==null)));
 sky.replaceChildren();
 const graph=svg('svg',{viewBox:'0 0 700 580',role:'img','aria-label':csMode==='field'?'Specimens projected onto five-state field':'Specimens plotted on recorded calm and focus frequencies'});sky.append(graph);
@@ -350,6 +351,80 @@ const atlas=document.createElement('section');atlas.className='atlas-example';at
 const personal=el('div','','atlas-personal');const grid=el('div','','atlas-grid');panel.insertBefore(grid,panel.querySelector('.constellation-modes'));grid.append(personal,atlas);personal.append(el('h3','YOUR CONSTELLATION'),panel.querySelector('.constellation-modes'),sky,legend,detail,list,panel.querySelector('.constellation-refresh'));
 /* Example mode button */const exBtn=el('button','Show example constellation','btn btnTiny');exBtn.onclick=()=>{exampleMode=!exampleMode;exBtn.textContent=exampleMode?'Show my constellation':'Show example constellation';refresh();};atlas.append(exBtn);
 panel.querySelector('button.constellation-refresh').onclick=refresh;new MutationObserver(()=>{if(!page.hidden)refresh();}).observe(page,{attributes:true,attributeFilter:['hidden']});if(!page.hidden)refresh();
+/* PERSONAL CALIBRATION #6 — Evidence counts + Observed Associations (descriptive phi). Ported from LIFTED_STATES_DIRECTIONAL_CALIBRATION_v2 association.js. Not a signed sensitivity coefficient. */
+const CL_TERPS=['MYRCENE','CARYOPHYLLENE','LIMONENE','PINENE','LINALOOL','TERPINOLENE','HUMULENE'];
+const CL_LEVELS=['NOT_PRESENT','BACKGROUND','NOTICEABLE','DOMINANT'];
+const CL_MOODS=['CALM','CREATIVE','SOCIAL','SLEEP','BODY','FOCUSED','CLEAR','MELLOW','HEAVY','HAPPY'];
+function clRead(s,key){const t=s.terpenes;if(!t||typeof t!=='object'||Array.isArray(t)||!Object.hasOwn(t,key))return {value:null,status:'missing'};const raw=t[key];if(raw==null||(typeof raw==='string'&&!raw.trim()))return {value:null,status:'missing'};const v=typeof raw==='string'?raw.trim().toUpperCase():null;return CL_LEVELS.includes(v)?{value:v,status:'recorded'}:{value:null,status:'invalid'};}
+function clGroup(sessions,key,level){const counts=Object.fromEntries(CL_LEVELS.map(v=>[v,0]));let missing=0,invalid=0;for(const s of sessions){const p=clRead(s,key);if(p.status==='missing')missing++;else if(p.status==='invalid')invalid++;else counts[p.value]++;}const observed=sessions.length-missing-invalid;const matches=counts[level];return {total:sessions.length,observed,missing,invalid,matches,other:observed-matches,rate:observed?matches/observed:null,coverage:sessions.length?observed/sessions.length:null,counts};}
+function clCompare(tagged,tag,key,level){const yes=clGroup(tagged.filter(s=>s.mood.includes(tag)),key,level),no=clGroup(tagged.filter(s=>!s.mood.includes(tag)),key,level);const a=yes.matches,b=yes.other,c=no.matches,d=no.other;const denom=Math.sqrt((a+b)*(c+d)*(a+c)*(b+d));return {key,level,tag,yes,no,deltaPP:yes.rate===null||no.rate===null?null:100*(yes.rate-no.rate),phi:denom?((a*d)-(b*c))/denom:null};}
+const calPanel=document.createElement('section');calPanel.className='calibration-panel';calPanel.innerHTML='<h2>PERSONAL CALIBRATION</h2><p class="cl-key">What terpenes show up in your tagged sessions, and whether certain terpenes co-occur with certain moods. Descriptive co-occurrence from your own data &mdash; not a signed sensitivity coefficient, not causation.</p><div class="cl-modes"><button type="button" class="btn btnTiny cl-evidence-btn" aria-pressed="true">Evidence</button><button type="button" class="btn btnTiny cl-assoc-btn" aria-pressed="false">Observed associations</button></div><div class="cl-body"></div><p class="cl-note">Missing is not zero. A tag absent from a tagged session is not proof the mood was absent. Repeated specimens and changing context can confound the pattern; counts are sessions, not independent experiments.</p>';
+page.querySelector('.card').append(calPanel);
+let clMode='evidence',clMood='CALM',clLevel='DOMINANT',clSelectedKey=null,clLastSessions=[];
+if(!document.getElementById('cl-v1-style')){const st=document.createElement('style');st.id='cl-v1-style';st.textContent='.calibration-panel{border:1px solid #37422f;background:#182016;border-radius:10px;padding:14px;margin-top:16px}.calibration-panel h2{letter-spacing:.14em}.cl-key{color:#a9b1a0;font-size:14px;margin:0 0 10px}.cl-modes{display:flex;gap:8px;margin:12px 0}.cl-modes .btn[aria-pressed="true"]{background:#d4b879;color:#111810;border-color:#d4b879}.cl-body{margin:12px 0}.cl-selectors{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px;padding:10px;background:#101710;border:1px solid #37422f;border-radius:6px}.cl-selectors label{display:grid;gap:4px;font:12px system-ui;color:#a9b1a0}.cl-selectors select{font:13px system-ui;background:#202a20;color:#e7dfc4;border:1px solid #786a45;border-radius:5px;min-height:36px;padding:6px 8px}.cl-meta{font:12px system-ui;color:#d9b75d;margin:10px 0}.cl-row{display:grid;grid-template-columns:110px 1fr 80px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #2a332a;font:13px system-ui}.cl-row:last-child{border-bottom:0}.cl-row-name{color:#e7dfc4;letter-spacing:.08em;font-weight:600;font-family:Georgia,serif}.cl-row-count{text-align:right;color:#a9b1a0;font-variant-numeric:tabular-nums}.cl-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.cl-bars-cell{height:22px;background:#0e160f;border:1px solid #2a332a;border-radius:2px;position:relative;overflow:hidden}.cl-bars-fill{position:absolute;inset:0;background:#d9b75d;opacity:.8}.cl-bars-labels{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:3px;font:10px system-ui;color:#8a8f7e;text-align:center}.cl-assocrow{display:grid;grid-template-columns:110px 1fr 1fr 70px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #2a332a;font:12px system-ui;cursor:pointer}.cl-assocrow:hover{background:rgba(217,183,93,0.04)}.cl-assocrow[aria-pressed="true"]{background:rgba(217,183,93,0.08)}.cl-assocrow-rate{display:flex;flex-direction:column;gap:3px}.cl-assocrow-rate strong{color:#d9b75d;font:16px system-ui;font-variant-numeric:tabular-nums}.cl-assocrow-rate small{color:#8a8f7e;font:11px system-ui}.cl-assocrow-bar{height:6px;background:#2b382c;border:1px solid #37422f;border-radius:2px;overflow:hidden}.cl-assocrow-bar span{display:block;height:100%;background:#cbb16f}.cl-assocrow-bar.other span{background:#92aeb9}.cl-assocrow-bar.unavailable{background:repeating-linear-gradient(135deg,#26352a 0,#26352a 4px,#1e2921 4px,#1e2921 8px)}.cl-assocrow-delta{text-align:right;color:#d9b75d;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}.cl-detail{margin-top:14px;padding:12px 14px;background:#101710;border-left:3px solid #d9b75d;border-radius:0 6px 6px 0}.cl-detail h3{margin:0 0 6px;color:#d9b75d;font-weight:400;font-size:15px}.cl-detail .cl-readout{font:16px Georgia,serif;color:#e7dfc4;margin:8px 0;line-height:1.4}.cl-detail .cl-phi{font:12px system-ui;color:#a9b1a0;margin-top:8px}.cl-note{font:12px system-ui;color:#8a8f7e;font-style:italic;margin:12px 0 0;line-height:1.5}.cl-empty{color:#8a8f7e;font-style:italic;text-align:center;padding:24px;font-size:13px}';document.head.append(st);}
+function renderCalibration(sessions){clLastSessions=sessions||[];const body=calPanel.querySelector('.cl-body');body.replaceChildren();const tagged=clLastSessions.filter(s=>Array.isArray(s.mood)&&s.mood.length);if(!tagged.length){body.innerHTML='<p class="cl-empty">No mood-tagged sessions yet. Log sessions with mood tags and terpene observations to see calibration evidence.</p>';return;}
+if(clMode==='evidence'){
+  /* EVIDENCE MODE — per-terpene observation counts */
+  const maxN=Math.max.apply(null,CL_TERPS.map(k=>clGroup(tagged,k,'DOMINANT').observed));
+  body.insertAdjacentHTML('beforeend','<div class="cl-meta">'+tagged.length+' mood-tagged sessions &middot; counts show recorded observations per terpene (missing excluded)</div>');
+  for(const key of CL_TERPS){
+    const g=clGroup(tagged,key,'DOMINANT');
+    const name=key[0]+key.slice(1).toLowerCase();
+    const row=document.createElement('div');row.className='cl-row';
+    const nameEl=document.createElement('div');nameEl.className='cl-row-name';nameEl.style.color='#d9b75d';nameEl.textContent=name;
+    const barsWrap=document.createElement('div');
+    const bars=document.createElement('div');bars.className='cl-bars';
+    const labels=document.createElement('div');labels.className='cl-bars-labels';
+    const peak=Math.max(1,...CL_LEVELS.map(l=>g.counts[l]));
+    for(const lvl of CL_LEVELS){
+      const cell=document.createElement('div');cell.className='cl-bars-cell';
+      const pct=peak?(g.counts[lvl]/peak)*100:0;
+      cell.innerHTML='<div class="cl-bars-fill" style="height:'+pct+'%;top:auto;bottom:0"></div><div style="position:absolute;bottom:3px;left:0;right:0;text-align:center;font:11px system-ui;color:'+(g.counts[lvl]>0?'#101710':'#5a6755')+';font-weight:600">'+g.counts[lvl]+'</div>';
+      bars.append(cell);
+      const lab=document.createElement('div');lab.textContent=lvl.replace('_',' ').toLowerCase();labels.append(lab);
+    }
+    barsWrap.append(bars,labels);
+    const countEl=document.createElement('div');countEl.className='cl-row-count';countEl.innerHTML='<div><b style="color:#e7dfc4">'+g.observed+'</b></div><div style="font-size:10px">recorded</div>'+(g.missing?'<div style="font-size:10px">'+g.missing+' missing</div>':'');
+    row.append(nameEl,barsWrap,countEl);
+    body.append(row);
+  }
+}else{
+  /* ASSOCIATIONS MODE — mood tag + category selectors */
+  const availableTags=[...new Set(tagged.flatMap(s=>s.mood))].filter(t=>CL_MOODS.includes(t)).sort();
+  if(!availableTags.includes(clMood))clMood=availableTags[0]||'CALM';
+  const sel=document.createElement('div');sel.className='cl-selectors';sel.innerHTML='<label>Mood tag<select class="cl-mood-sel">'+availableTags.map(t=>'<option value="'+t+'"'+(t===clMood?' selected':'')+'>'+t+'</option>').join('')+'</select></label><label>Recorded terpene level<select class="cl-level-sel">'+CL_LEVELS.map(l=>'<option value="'+l+'"'+(l===clLevel?' selected':'')+'>'+l.replace('_',' ').toLowerCase()+'</option>').join('')+'</select></label>';
+  body.append(sel);
+  const meta=document.createElement('p');meta.className='cl-meta';meta.textContent='Comparing sessions tagged '+clMood+' against other mood-tagged sessions, looking at terpenes recorded at '+clLevel.replace('_',' ').toLowerCase();body.append(meta);
+  const rows=CL_TERPS.map(k=>clCompare(tagged,clMood,k,clLevel));
+  if(!clSelectedKey||!CL_TERPS.includes(clSelectedKey))clSelectedKey=rows.find(r=>r.yes.observed>0)?.key||rows[0].key;
+  for(const r of rows){
+    const name=r.key[0]+r.key.slice(1).toLowerCase();
+    const row=document.createElement('div');row.className='cl-assocrow';row.setAttribute('role','button');row.tabIndex=0;row.setAttribute('aria-pressed',String(r.key===clSelectedKey));
+    const nameEl=document.createElement('div');nameEl.className='cl-row-name';nameEl.style.color='#d9b75d';nameEl.textContent=name;
+    const yesCell=document.createElement('div');yesCell.className='cl-assocrow-rate';const yesPct=r.yes.rate===null?'&mdash;':(100*r.yes.rate).toFixed(0)+'%';yesCell.innerHTML='<strong>'+yesPct+'</strong><div class="cl-assocrow-bar'+(r.yes.rate===null?' unavailable':'')+'"><span style="width:'+(r.yes.rate===null?0:r.yes.rate*100)+'%"></span></div><small>'+r.yes.matches+' / '+r.yes.observed+' sessions</small>';
+    const noCell=document.createElement('div');noCell.className='cl-assocrow-rate';const noPct=r.no.rate===null?'&mdash;':(100*r.no.rate).toFixed(0)+'%';noCell.innerHTML='<strong style="color:#92aeb9">'+noPct+'</strong><div class="cl-assocrow-bar other'+(r.no.rate===null?' unavailable':'')+'"><span style="width:'+(r.no.rate===null?0:r.no.rate*100)+'%"></span></div><small>'+r.no.matches+' / '+r.no.observed+' sessions</small>';
+    const deltaCell=document.createElement('div');deltaCell.className='cl-assocrow-delta';deltaCell.textContent=r.deltaPP===null?'—':(r.deltaPP>0?'+':'')+r.deltaPP.toFixed(0)+' pp';
+    row.append(nameEl,yesCell,noCell,deltaCell);
+    row.onclick=()=>{clSelectedKey=r.key;renderCalibration(clLastSessions);};
+    row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clSelectedKey=r.key;renderCalibration(clLastSessions);}};
+    body.append(row);
+  }
+  /* Header labels for columns */
+  const header=document.createElement('div');header.style.cssText='display:grid;grid-template-columns:110px 1fr 1fr 70px;gap:10px;font:11px system-ui;color:#8a8f7e;letter-spacing:.06em;text-transform:uppercase;padding:0 0 6px;border-bottom:1px solid #2a332a';header.innerHTML='<div></div><div>With '+clMood+'</div><div>Other tagged</div><div style="text-align:right">Diff</div>';body.insertBefore(header,body.children[2]);
+  /* Detail readout */
+  const sel2=rows.find(r=>r.key===clSelectedKey);
+  if(sel2){
+    const detail=document.createElement('div');detail.className='cl-detail';const name=sel2.key[0]+sel2.key.slice(1).toLowerCase();
+    const levelHuman=clLevel.replace('_',' ').toLowerCase();
+    let statement;
+    if(sel2.yes.rate===null)statement='No explicit '+name+' observations in sessions tagged '+clMood+'.';
+    else statement='In sessions tagged '+clMood+' with a recorded '+name+' observation, '+name+' was '+levelHuman+' in '+sel2.yes.matches+' of '+sel2.yes.observed+' ('+(100*sel2.yes.rate).toFixed(0)+'%).';
+    detail.innerHTML='<h3>'+name+' &middot; '+clMood+'</h3><p class="cl-readout">'+statement+'</p><p class="cl-phi">Descriptive co-occurrence phi: '+(sel2.phi===null?'unavailable (one or more margins zero)':sel2.phi.toFixed(2))+' &middot; percentage-point difference: '+(sel2.deltaPP===null?'unavailable':sel2.deltaPP.toFixed(1)+' pp')+'.<br>Phi is not a sensitivity coefficient. It is a descriptive co-occurrence measure in [&minus;1, +1] — not causation, not a recommendation.</p>';body.append(detail);
+  }
+}}
+calPanel.querySelector('.cl-evidence-btn').onclick=()=>{clMode='evidence';calPanel.querySelector('.cl-evidence-btn').setAttribute('aria-pressed','true');calPanel.querySelector('.cl-assoc-btn').setAttribute('aria-pressed','false');renderCalibration(clLastSessions);};
+calPanel.querySelector('.cl-assoc-btn').onclick=()=>{clMode='associations';calPanel.querySelector('.cl-evidence-btn').setAttribute('aria-pressed','false');calPanel.querySelector('.cl-assoc-btn').setAttribute('aria-pressed','true');renderCalibration(clLastSessions);};
+calPanel.addEventListener('change',e=>{if(e.target.classList.contains('cl-mood-sel')){clMood=e.target.value;renderCalibration(clLastSessions);}else if(e.target.classList.contains('cl-level-sel')){clLevel=e.target.value;renderCalibration(clLastSessions);}});
 const footer=document.createElement('footer');footer.className='colmac-signature';footer.innerHTML='<img src="assets/colmac-signature.webp" alt="COLMAC PULSE sigil"><div><strong>COLMAC PULSE</strong><span>PRIVATE BY DESIGN. YOURS TO KEEP.</span><a href="https://colmacpulse.com" target="_blank" rel="noopener noreferrer">colmacpulse.com</a> · LIFTED STATES</div>';document.getElementById('pageHome').append(footer);const about=document.getElementById('aboutShowcase');if(about)about.append(footer.cloneNode(true));
 })();
 

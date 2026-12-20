@@ -1,0 +1,19 @@
+PASS map renders
+PASS example explicit
+PASS eight records available
+PASS inspector exposes five axes
+PASS calibration tab switches
+PASS seven rows
+PASS no coefficients invented
+PASS evidence drilldown
+PASS threshold clears map
+PASS reset restores map
+PASS invalid import retained valid view
+PASS declared snapshot displays and locks filters
+PASS aggregate snapshot cannot infer associations
+PASS raw journal creates seven association lanes
+PASS association detail shows denominator and cautions
+PASS select alternate terpene
+PASS level selection updates result
+PASS evolution renders monthly groups
+18 mock DOM checks passed
