@@ -257,7 +257,7 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 .cosmoHeroBg{position:absolute;inset:12px;border-radius:12px;pointer-events:none;background:radial-gradient(ellipse at center, #0a0e1a 0%, #04060c 100%)}
 .cosmoHeroBg::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(4,6,12,0.55) 100%);border-radius:12px;z-index:2}
 /* HOMEGATE Space Crystal canvas sits between the base and the SVG */
-.cosmoHeroCrystal{position:absolute;inset:12px;border-radius:12px;pointer-events:none;z-index:1;opacity:0.65;mix-blend-mode:screen;display:block}
+.cosmoHeroCrystal{position:absolute;inset:12px;border-radius:12px;pointer-events:none;z-index:1;opacity:0.28;mix-blend-mode:screen;display:block}
 .cosmoHeroSvg{position:relative;z-index:3;width:100%;height:auto;display:block;aspect-ratio:1400/600;shape-rendering:geometricPrecision}
 .cosmoHeroCaption{position:relative;z-index:1;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:12px;color:#c5c2ae;letter-spacing:0.22em;margin-top:4px;padding:8px}
 
@@ -1469,25 +1469,37 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
   var PALETTE = [
     [0,180,220],[20,130,200],[60,80,180],[80,40,160],[0,200,180],[10,10,30]
   ];
-  var POINT_COUNT = 22;
+  /* Jittered grid: 7 columns x 4 rows = 28 points, each nudged within its cell.
+     Guarantees coverage across the full hero — no clumping in one quadrant. */
+  var GRID_COLS = 7, GRID_ROWS = 4;
   var points = [];
   function initPoints(){
     points = [];
-    for (var i=0;i<POINT_COUNT;i++){
-      points.push({
-        x: Math.random()*W, y: Math.random()*H,
-        vx: (Math.random()-0.5)*0.28, vy: (Math.random()-0.5)*0.28,
-        phase: Math.random()*Math.PI*2,
-        phaseSpeed: 0.0007 + Math.random()*0.001
-      });
+    var cellW = W / GRID_COLS, cellH = H / GRID_ROWS;
+    for (var row=0; row<GRID_ROWS; row++){
+      for (var col=0; col<GRID_COLS; col++){
+        var cx = (col + 0.5) * cellW;
+        var cy = (row + 0.5) * cellH;
+        var jx = (Math.random()-0.5) * cellW * 0.9;
+        var jy = (Math.random()-0.5) * cellH * 0.9;
+        points.push({
+          x: cx + jx, y: cy + jy,
+          vx: (Math.random()-0.5)*0.22, vy: (Math.random()-0.5)*0.22,
+          phase: Math.random()*Math.PI*2,
+          phaseSpeed: 0.0006 + Math.random()*0.0009
+        });
+      }
     }
   }
   initPoints();
   window.addEventListener('resize', initPoints);
   function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
   function triangleArea(ax,ay,bx,by,cx,cy){return Math.abs((bx-ax)*(cy-ay)-(cx-ax)*(by-ay))/2;}
-  var CONNECTION_DIST = 260;
-  var MIN_AREA = 1500;
+  /* Wider connection distance so the evenly-spread grid points reliably triangulate.
+     cellW on a 1156-wide canvas ≈ 165, cellH on a 576-tall canvas ≈ 144,
+     so neighbors sit ~210-230 apart diagonally. 320 covers that cleanly. */
+  var CONNECTION_DIST = 320;
+  var MIN_AREA = 1800;
   function lightFactor(ax,ay,bx,by,cx,cy){
     var mx=(ax+bx+cx)/3, my=(ay+by+cy)/3;
     var lx=W*0.35, ly=H*0.25;
@@ -1546,7 +1558,7 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
         if (Math.random() < 0.3) colorIdx = PALETTE.length - 1;
         activeFaces.push({
           i:tri[0], j:tri[1], k:tri[2], key:tri[0]+','+tri[1]+','+tri[2],
-          alpha:0, targetAlpha: 0.06 + lf*0.12 + Math.random()*0.06,
+          alpha:0, targetAlpha: 0.025 + lf*0.055 + Math.random()*0.025,
           growing:true, fading:false, holdTimer:0,
           shimmerPhase: Math.random()*Math.PI*2, shimmerAlpha: 0,
           colorIdx: colorIdx, lf: lf
@@ -1599,7 +1611,7 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
       ctx.moveTo(pi.x,pi.y); ctx.lineTo(pj.x,pj.y); ctx.lineTo(pk.x,pk.y); ctx.closePath();
       ctx.fillStyle = 'rgba('+r+','+g+','+b+','+a+')';
       ctx.fill();
-      var edgeA = lf>0.58 ? a*0.85 : a*0.18;
+      var edgeA = lf>0.58 ? a*0.40 : a*0.10;
       if (edgeA > 0.012){
         ctx.strokeStyle = 'rgba(180,230,255,'+edgeA+')';
         ctx.lineWidth = 0.5;
@@ -1608,32 +1620,26 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
         ctx.stroke();
       }
     });
-    /* Draw edges */
+    /* Draw edges — fainter, read as background grid lines not foreground mesh */
     for (var i=0;i<points.length-1;i++){
       for (var j=i+1;j<points.length;j++){
         var d = dist2(points[i], points[j]);
         if (d > CONNECTION_DIST) continue;
-        var edgeA = (1 - d/CONNECTION_DIST) * 0.18;
+        var edgeA = (1 - d/CONNECTION_DIST) * 0.055;
         ctx.beginPath();
         ctx.moveTo(points[i].x, points[i].y);
         ctx.lineTo(points[j].x, points[j].y);
         ctx.strokeStyle = 'rgba(0,200,230,'+edgeA+')';
-        ctx.lineWidth = 0.6;
+        ctx.lineWidth = 0.5;
         ctx.stroke();
       }
     }
-    /* Draw nodes */
+    /* Draw nodes — tiny dim dots at vertices */
     for (var p=0;p<points.length;p++){
       var pt = points[p];
-      var connected = false;
-      for (var q=0;q<points.length;q++){
-        if (q===p) continue;
-        if (dist2(pt, points[q]) < CONNECTION_DIST){ connected=true; break; }
-      }
-      if (!connected) continue;
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 1.5, 0, Math.PI*2);
-      ctx.fillStyle = 'rgba(0,200,230,0.45)';
+      ctx.arc(pt.x, pt.y, 1.1, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(0,200,230,0.18)';
       ctx.fill();
     }
   }
