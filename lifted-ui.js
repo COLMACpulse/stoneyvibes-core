@@ -159,7 +159,12 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
   const captureToggle='<button type="button" class="stash-terp-capture-toggle" aria-expanded="false"><span class="stash-terp-toggle-kicker">EXPLORE TERPENES</span><span class="stash-terp-toggle-main">'+(directTerp?'Update what you smell':'What do you smell?')+' \u2192</span></button>';
   const box=document.createElement('section');
   box.className='stash-perceived-disc';
-  box.innerHTML='<div class="stash-perceived-disc-head"><strong>Perceived terpene profile</strong><p>From '+row.count+' linked sessions. Subjective observations, not lab measurements.</p></div>'+captureToggle+buildCaptureForm(directTerp||{})+buildChips(directTerp)+terpReadout(row.terpEvidence,100);
+  // row.terpEvidence already blends the strain's direct impression (computePatternStats passes it).
+  // Just need a copy-sensitive source line so users know which inputs are feeding the dial.
+  const sourceLine = directTerp
+    ? 'Blends your direct impression with '+row.count+' linked session'+(row.count===1?'':'s')+'. Subjective observations, not lab measurements.'
+    : 'From '+row.count+' linked session'+(row.count===1?'':'s')+'. Subjective observations, not lab measurements.';
+  box.innerHTML='<div class="stash-perceived-disc-head"><strong>Perceived terpene profile</strong><p>'+sourceLine+'</p></div>'+captureToggle+buildCaptureForm(directTerp||{})+buildChips(directTerp)+terpReadout(row.terpEvidence,100);
   card.querySelector('.detailBody').prepend(box);
 
   // Wire inline capture: toggle open, click levels, save/clear/cancel.
@@ -170,7 +175,9 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
   const setLevelActive=(groupEl,level)=>{groupEl.querySelectorAll('.stash-terp-lvl').forEach(b=>{b.classList.remove('is-active','stash-terp-lvl-NOT_PRESENT','stash-terp-lvl-BACKGROUND','stash-terp-lvl-NOTICEABLE','stash-terp-lvl-DOMINANT');});if(level){const btn=groupEl.querySelector('.stash-terp-lvl[data-level="'+level+'"]');if(btn){btn.classList.add('is-active','stash-terp-lvl-'+level);}}};
   toggleBtn.addEventListener('click',()=>{const open=form.hasAttribute('hidden');if(open){form.removeAttribute('hidden');toggleBtn.setAttribute('aria-expanded','true');draft=Object.assign({},strain&&strain.terpenes?strain.terpenes:{});}else{form.setAttribute('hidden','');toggleBtn.setAttribute('aria-expanded','false');statusEl.textContent='';}});
   form.querySelectorAll('.stash-terp-levels').forEach(group=>{const key=group.getAttribute('data-terp');group.querySelectorAll('.stash-terp-lvl').forEach(btn=>{btn.addEventListener('click',()=>{const lvl=btn.getAttribute('data-level');if(draft[key]===lvl){delete draft[key];setLevelActive(group,null);}else{draft[key]=lvl;setLevelActive(group,lvl);}statusEl.textContent='Unsaved changes';});});});
-  form.querySelector('.stash-terp-save').addEventListener('click',()=>{const list=loadStash();const idx=list.findIndex(s=>String(s.id)===String(id));if(idx<0){statusEl.textContent='Strain not found';return;}const clean={};Object.keys(draft).forEach(k=>{if(draft[k])clean[k]=draft[k];});if(Object.keys(clean).length){list[idx].terpenes=clean;}else{delete list[idx].terpenes;}list[idx].terpenesUpdatedAt=Date.now();saveStash(list);const n=Object.keys(clean).length;statusEl.textContent='Saved — '+n+' terpene'+(n===1?'':'s');refreshChips(box,id);setTimeout(()=>{form.setAttribute('hidden','');toggleBtn.setAttribute('aria-expanded','false');statusEl.textContent='';},900);});
+  form.querySelector('.stash-terp-save').addEventListener('click',()=>{const list=loadStash();const idx=list.findIndex(s=>String(s.id)===String(id));if(idx<0){statusEl.textContent='Strain not found';return;}const clean={};Object.keys(draft).forEach(k=>{if(draft[k])clean[k]=draft[k];});if(Object.keys(clean).length){list[idx].terpenes=clean;}else{delete list[idx].terpenes;}list[idx].terpenesUpdatedAt=Date.now();saveStash(list);const n=Object.keys(clean).length;statusEl.textContent='Saved — '+n+' terpene'+(n===1?'':'s');
+    // Full rebuild — readout math has to re-blend direct capture, not just repaint chips.
+    setTimeout(()=>{box.remove();decorate();},600);});
   form.querySelector('.stash-terp-clear').addEventListener('click',()=>{draft={};form.querySelectorAll('.stash-terp-levels').forEach(g=>setLevelActive(g,null));statusEl.textContent='Unsaved changes';});
   form.querySelector('.stash-terp-cancel').addEventListener('click',()=>{draft=Object.assign({},strain&&strain.terpenes?strain.terpenes:{});form.querySelectorAll('.stash-terp-levels').forEach(g=>setLevelActive(g,draft[g.getAttribute('data-terp')]||null));form.setAttribute('hidden','');toggleBtn.setAttribute('aria-expanded','false');statusEl.textContent='';});
  }catch(e){console.warn('Stash profile unavailable',e);}};

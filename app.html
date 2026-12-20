@@ -2818,7 +2818,7 @@ input.edibleSlider{
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="stylesheet" href="lifted.css?v=terpinline03"><style id="stash06-authority">/* STASH 06: embedded layout authority */
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="stylesheet" href="lifted.css?v=terpexplain01"><style id="stash06-authority">/* STASH 06: embedded layout authority */
 html body #pageStash .stash06-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"identity identity" "photo photo" "finger disc" "time time" "manage manage";gap:8px;align-items:start}
 html body #pageStash .stash06-layout .stashBody{grid-area:identity;display:grid;gap:3px;align-self:start;padding:0}
 html body #pageStash .stash06-layout .specimenName{grid-row:1;font-size:24px;color:#c79654;margin:0}
@@ -5492,7 +5492,7 @@ ${cautionBits.join(" • ")}`
         const linked = (stats?.sessions || []).filter(s => String(s.stashId || '') === String(it.id));
         const latest = linked.slice().sort((a,b)=>Number(b.createdAt)-Number(a.createdAt)).find(s=>buildFingerprintMarkup(s));
         const row = stats?.rows.find(r=>r.stashId===String(it.id));
-        const disc = stats ? terpReadout(terpEvidence(linked)) : '';
+        const disc = stats ? terpReadout(terpEvidence(linked, it.terpenes)) : '';
         const periods = ['AM','MID-DAY','PM','NIGHT/SLEEP'];
         const counts = periods.map(p=>linked.filter(s=>temporalPeriod(s)===p).length);
         // Direct terpene impression (captured per-strain via terpenes.html, separate from session-averaged)
@@ -8063,13 +8063,20 @@ const askPromptBlend = document.getElementById("askPromptBlend");
         });
       });
 
-      const rows = Array.from(buckets.values()).filter(x => x.count > 0).map(row => ({
-        ...row,
-        terpEvidence: terpEvidence(sessions.filter(s => (String(s.stashId || "") || `tag:${String(s.tag || "").trim().toUpperCase()}`) === row.key)),
-        terpeneAverages: Object.fromEntries(
-          Object.entries(row.terpeneTotals || {}).map(([key, total]) => [key, row.count ? (total / row.count) : 0])
-        )
-      }));
+      // Look up stash so we can blend each strain's direct terpene impression into its terpEvidence.
+      const _stashForTerp = loadStash();
+      const _stashById = new Map(_stashForTerp.map(x => [String(x.id || ""), x]));
+      const rows = Array.from(buckets.values()).filter(x => x.count > 0).map(row => {
+        const strain = _stashById.get(String(row.stashId || ""));
+        const directTerp = strain && strain.terpenes ? strain.terpenes : null;
+        return {
+          ...row,
+          terpEvidence: terpEvidence(sessions.filter(s => (String(s.stashId || "") || `tag:${String(s.tag || "").trim().toUpperCase()}`) === row.key), directTerp),
+          terpeneAverages: Object.fromEntries(
+            Object.entries(row.terpeneTotals || {}).map(([key, total]) => [key, row.count ? (total / row.count) : 0])
+          )
+        };
+      });
 
       const bestSleep = rows.filter(r => r.sleepGood > 0).sort((a,b) => ((b.sleepGood / b.count) - (a.sleepGood / a.count)) || (b.count - a.count))[0] || null;
       const bestCalm = rows.filter(r => r.calm > 0).sort((a,b) => ((b.calm / b.count) - (a.calm / a.count)) || (b.count - a.count))[0] || null;
@@ -8182,15 +8189,33 @@ const askPromptBlend = document.getElementById("askPromptBlend");
     }
 
     // Read-only evidence layer; legacy ranking averages remain unchanged.
-    function terpEvidence(sessions){
+    // Optional directTerp: strain's direct-captured terpene presence object (per-strain anchor).
+    // When present, treated as a virtual observation set with DIRECT_WEIGHT weight — a deliberate
+    // human label is worth more per-observation than a passive session note, but doesn't erase sessions.
+    const DIRECT_WEIGHT = 3;
+    function terpEvidence(sessions, directTerp){
       const list=Array.isArray(sessions)?sessions:[];
+      const direct=(directTerp && typeof directTerp==='object') ? directTerp : null;
+      const hasDirect = direct && Object.keys(direct).some(k=>direct[k]);
       const rows=TERPENES.map(t=>{
         const vals=list.map(s=>String(s.terpenes?.[t.key]||'').toUpperCase()).filter(v=>['NOT_PRESENT','BACKGROUND','NOTICEABLE','DOMINANT'].includes(v));
-        const sum=vals.reduce((a,v)=>a+terpPresenceScore(v),0);
-        return {...t, recorded:vals.length, positive:vals.filter(v=>v!=='NOT_PRESENT').length, mean:vals.length?sum/vals.length:null};
+        // Blend in direct capture as DIRECT_WEIGHT virtual observations when set for this terpene.
+        const directVal = hasDirect ? String(direct[t.key]||'').toUpperCase() : '';
+        const directValid = ['NOT_PRESENT','BACKGROUND','NOTICEABLE','DOMINANT'].includes(directVal);
+        const allVals = directValid ? [...Array(DIRECT_WEIGHT).fill(directVal), ...vals] : vals;
+        const sum=allVals.reduce((a,v)=>a+terpPresenceScore(v),0);
+        const positive=allVals.filter(v=>v!=='NOT_PRESENT').length;
+        return {...t,
+          recorded:allVals.length,
+          positive,
+          mean:allVals.length?sum/allVals.length:null,
+          directPresent:directValid,
+          directVal:directValid?directVal:null,
+          sessionsOnly:vals.length};
       });
       const total=rows.reduce((a,r)=>a+(r.mean??0),0);
-      return {count:list.length, rows:rows.map(r=>({...r,share:r.mean===null||!total?null:r.mean/total*100})), total};
+      // count reports linked sessions; directSources tells UI whether direct capture is contributing.
+      return {count:list.length, directSources:hasDirect, rows:rows.map(r=>({...r,share:r.mean===null||!total?null:r.mean/total*100})), total};
     }
     function terpReadout(e, size=112){
       if(!e) return '<p>Observation history unavailable</p>';
@@ -8198,7 +8223,7 @@ const askPromptBlend = document.getElementById("askPromptBlend");
       const max=Math.max(0,...known.map(r=>r.mean));
       const leaders=known.filter(r=>max>0&&Math.abs(r.mean-max)<1e-9).map(r=>r.name);
       const pct=v=>v===null?'—':v.toFixed(1)+'%';
-      return `<div class="terp-readout"><div class="terp-graphic">${buildTerpDiscSvg(Object.fromEntries(e.rows.map(r=>[r.key,r.mean??0])),size)}<div><b>${leaders.length?escapeHtml(leaders.join(' / ')):'No positive association recorded'}</b><small>${e.count} linked sessions · ${known.length}/6 categories recorded</small></div></div><div class="terp-values"><div class="terp-columns"><span>Association</span><span>Share</span><span>Recorded</span></div>${e.rows.map(r=>`<div class="terp-columns"><span><i style="background:rgb(${r.hue})"></i>${escapeHtml(r.name)}</span><b>${pct(r.share)}</b><span>${r.recorded?r.positive+'/'+r.recorded:'UNKNOWN'}</span></div>`).join('')}</div><details class="terp-explain"><summary>Interpret profile</summary><p>Share = category mean divided by the sum of recorded category means. Recorded = positive observations / explicit observations. Blank entries are excluded; explicit Not present scores zero. Scores: background .33, noticeable .66, dominant 1. Disc spokes show mean score, not share; ring brightness follows mean score.</p><p>Coverage and mean scores:</p>${e.rows.map(r=>`<div>${escapeHtml(r.name)}: ${r.recorded?r.mean.toFixed(2):'UNKNOWN'} · ${r.recorded}/${e.count} sessions assessed</div>`).join('')}<p>Unequal coverage can distort comparisons. ${e.count<3?'Limited history. ':''}Subjective associations, not chemical concentrations or verified identification.</p></details></div>`;
+      return `<div class="terp-readout"><div class="terp-graphic">${buildTerpDiscSvg(Object.fromEntries(e.rows.map(r=>[r.key,r.mean??0])),size)}<div><b>${leaders.length?escapeHtml(leaders.join(' / ')):'No positive association recorded'}</b><small>${e.count} linked sessions · ${known.length}/6 categories recorded</small></div></div><div class="terp-values"><div class="terp-columns"><span>Association</span><span>Share</span><span>Recorded</span></div>${e.rows.map(r=>`<div class="terp-columns"><span><i style="background:rgb(${r.hue})"></i>${escapeHtml(r.name)}</span><b>${pct(r.share)}</b><span>${r.recorded?r.positive+'/'+r.recorded:'UNKNOWN'}</span></div>`).join('')}</div><details class="terp-explain"><summary>How to read this</summary><div class="terp-explain-plain"><p><strong>Share</strong> — how much of what you tasted was this terpene. Bigger number = you picked it up more consistently.</p><p><strong>Recorded</strong> — how many of your sessions said something about this terpene (vs. left blank).</p><p>The dial shows your running impression. Longer spokes mean you keep noticing it.${e.count<3?' With only a few sessions, read lightly.':''}</p><p class="terp-explain-foot"><em>Your nose, your words. Not lab chemistry.</em></p></div><details class="terp-explain-nerd"><summary>The math</summary><p>Share = category mean ÷ sum of recorded category means. Recorded = positive observations ÷ explicit observations. Blanks excluded; explicit "Not present" scores zero. Scores: background .33, noticeable .66, dominant 1. Disc spokes show mean score, not share; ring brightness follows mean score.</p><p><strong>Coverage and mean scores</strong></p>${e.rows.map(r=>`<div>${escapeHtml(r.name)}: ${r.recorded?r.mean.toFixed(2):'UNKNOWN'} · ${r.recorded}/${e.count} sessions assessed</div>`).join('')}<p class="muted">Unequal coverage can distort comparisons.</p></details></details></div>`;
     }
 
     function buildTerpDiscSvg(terpeneAverages, size=40){
@@ -10545,7 +10570,7 @@ function forceRenderFingerprint(elId, blend){
   ]);
 }
 
-</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda31-askchips"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda42"></script>
+</script><script src="affinity.js?v=affinity03"></script><script src="lifted-ui.js?v=uda32-directmath"></script><script src="assets/vendor/qrcode.js?v=1.4.4"></script><script src="assets/vendor/edible-state-engine.js?v=uda16"></script><script src="assets/vendor/state-engine.js?v=uda26"></script><script src="assets/vendor/terpene-keyboard.js?v=uda26"></script><script src="assets/vendor/seed-bank.js?v=uda26"></script><script src="assets/vendor/calibration-lenses.js?v=uda26"></script><script src="assets/vendor/home-v2.js?v=uda42"></script>
 
 <style id="ls-bush-styles">
 .bushCard{background:#12170f;border:1px solid #414634;border-radius:14px;padding:18px 16px;margin:16px 0;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
