@@ -1456,16 +1456,15 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
   var ctx = canvas.getContext('2d');
-  var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  function resize(){
+  var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function measure(){
     var r = canvas.getBoundingClientRect();
     W = r.width; H = r.height;
     canvas.width = Math.max(1, Math.round(W * dpr));
     canvas.height = Math.max(1, Math.round(H * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return W > 100 && H > 100;
   }
-  resize();
-  window.addEventListener('resize', resize);
   var PALETTE = [
     [0,180,220],[20,130,200],[60,80,180],[80,40,160],[0,200,180],[10,10,30]
   ];
@@ -1491,8 +1490,31 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
       }
     }
   }
-  initPoints();
-  window.addEventListener('resize', initPoints);
+  /* Don't init points until canvas has real dimensions. Before SVG aspect-ratio
+     settles, getBoundingClientRect returns ~0, which would collapse all grid
+     points to (0,0) — the top-left-corner bug. */
+  var initialized = false;
+  function tryInit(){
+    if (initialized) return;
+    if (!measure()) { requestAnimationFrame(tryInit); return; }
+    initPoints();
+    initialized = true;
+  }
+  /* Re-seed when the hero resizes so points redistribute to the new dimensions */
+  var lastW = 0, lastH = 0;
+  function onResize(){
+    if (!initialized) { tryInit(); return; }
+    if (!measure()) return;
+    if (Math.abs(W - lastW) > 20 || Math.abs(H - lastH) > 20){
+      initPoints();
+      lastW = W; lastH = H;
+    }
+  }
+  if ('ResizeObserver' in window){
+    new ResizeObserver(onResize).observe(canvas);
+  }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('load', tryInit);
   function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
   function triangleArea(ax,ay,bx,by,cx,cy){return Math.abs((bx-ax)*(cy-ay)-(cx-ax)*(by-ay))/2;}
   /* Wider connection distance so the evenly-spread grid points reliably triangulate.
@@ -1574,7 +1596,7 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
   if (observer) observer.observe(canvas);
   function draw(){
     requestAnimationFrame(draw);
-    if (!running) return;
+    if (!running || !initialized) return;
     t++;
     ctx.clearRect(0,0,W,H);
     /* Move points */
@@ -1643,7 +1665,8 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
       ctx.fill();
     }
   }
-  setTimeout(draw, 100);
+  tryInit();
+  requestAnimationFrame(draw);
 })();
 </script>
 </body>
