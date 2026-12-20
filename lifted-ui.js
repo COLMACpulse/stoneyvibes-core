@@ -262,6 +262,34 @@ function renderCompass(rows){
 }
 compass.querySelector('.cp-dominant-btn').onclick=()=>{cpMode='dominant';compass.querySelector('.cp-dominant-btn').setAttribute('aria-pressed','true');compass.querySelector('.cp-observed-btn').setAttribute('aria-pressed','false');renderCompass(lastCompassRows);};
 compass.querySelector('.cp-observed-btn').onclick=()=>{cpMode='observed';compass.querySelector('.cp-dominant-btn').setAttribute('aria-pressed','false');compass.querySelector('.cp-observed-btn').setAttribute('aria-pressed','true');renderCompass(lastCompassRows);};
+/* CLASSIFICATION MAP — five-lane view of classified specimens. Ported from LIFTED_STATES_CLASSIFICATION_MAP_v1 classification.js. */
+const classmap=document.createElement('section');classmap.className='classmap-panel';classmap.innerHTML='<h2>CLASSIFICATION MAP</h2><p class="classmap-key">Each classified specimen on its state&rsquo;s lane. Horizontal position = % of that specimen&rsquo;s tagged sessions that lean into its leading state. Unclassified specimens aren&rsquo;t placed — they don&rsquo;t have a leading state to score against.</p><div class="classmap-plot"></div><p class="classmap-legend"></p>';
+compass.after(classmap);
+let lastClassmapRows=[],cmSelectedId=null;
+if(!document.getElementById('cm-v1-style')){const st=document.createElement('style');st.id='cm-v1-style';st.textContent='.classmap-panel{border:1px solid #37422f;background:#182016;border-radius:10px;padding:14px;margin-bottom:16px}.classmap-panel h2{letter-spacing:.14em}.classmap-key{color:#9ca99b;font-size:14px;margin:0 0 10px}.classmap-plot{background:radial-gradient(ellipse at center,#202b22,#101710 75%);border:1px solid #625a40;border-radius:8px;overflow-x:auto;overflow-y:hidden;margin:10px 0}.classmap-plot svg{display:block;min-width:620px;width:100%;height:auto}.classmap-legend{color:#9ca99b;font:12px system-ui;margin:0}.classmap-mark{cursor:pointer}.classmap-mark:hover circle,.classmap-mark:focus circle,.classmap-mark.selected circle{stroke:#fff;stroke-width:2}';document.head.append(st);}
+function renderClassmap(rows,onSelect){const classified=rows.map(r=>({...r,...csClassify(r,1)})).filter(r=>r.state&&r.values);if(!classified.length){classmap.querySelector('.classmap-plot').innerHTML='<p style="padding:30px;text-align:center;color:#9ca99b;font-size:14px">No classified specimens yet. Record mood-tagged sessions and a leading state will emerge.</p>';classmap.querySelector('.classmap-legend').textContent='';return;}
+const scored=classified.map(r=>{const i=CS_STATES.findIndex(s=>s[0]===r.state);return {...r,stateIndex:i,score100:100*r.values[i]};});
+const lanes=CS_STATES.map(([state,_,color],i)=>({state,color,i,rows:scored.filter(r=>r.state===state).sort((a,b)=>b.score100-a.score100||a.name.localeCompare(b.name))}));
+const L=166,W=510,viewW=730;let y=53;const layouts=lanes.map(l=>{const h=Math.max(58,36+l.rows.length*29);const out={...l,y,h};y+=h+7;return out;});const viewH=y+20;
+const plot=classmap.querySelector('.classmap-plot');plot.replaceChildren();
+const g=svg('svg',{viewBox:'0 0 '+viewW+' '+viewH,role:'group','aria-label':'Classification map: five state lanes with per-specimen score markers'});plot.append(g);
+/* Score axis ticks */for(let t=0;t<=100;t+=20){const x=L+W*t/100;g.append(svg('line',{x1:String(x),y1:'39',x2:String(x),y2:String(y-8),stroke:'#455447','stroke-opacity':t===0||t===100?'.8':'.4','stroke-dasharray':t===0||t===100?'0':'3 5'}));const tx=svg('text',{x:String(x),y:'26','text-anchor':'middle','font-size':'11','font-family':'Georgia,serif',fill:'#9ca99b'});tx.textContent=String(t);g.append(tx);}
+const axL=svg('text',{x:'12',y:'26','font-size':'11','font-family':'Georgia,serif',fill:'#9ca99b','letter-spacing':'.15em'});axL.textContent='SCORE / 100';g.append(axL);
+/* Lanes */layouts.forEach(l=>{g.append(svg('rect',{x:'3',y:String(l.y),width:'720',height:String(l.h),rx:'4',fill:l.color,'fill-opacity':'.045',stroke:l.color,'stroke-opacity':'.33'}));const lab=svg('text',{x:'12',y:String(l.y+17),'font-size':'12','font-family':'Georgia,serif','letter-spacing':'.14em',fill:l.color});lab.textContent=l.state+' · '+l.rows.length;g.append(lab);
+if(!l.rows.length){const none=svg('text',{x:String(L+8),y:String(l.y+40),'font-size':'12','font-family':'Georgia,serif',fill:'#6a7768'});none.textContent='No classified specimens';g.append(none);return;}
+l.rows.forEach((r,idx)=>{const yy=l.y+34+idx*29,xx=L+W*r.score100/100;const active=cmSelectedId===r.id;const mark=svg('g',{class:'classmap-mark'+(active?' selected':''),role:'button',tabindex:'0','aria-label':r.name+' · '+r.state+' · '+r.score100.toFixed(1)+' of 100'});const title=svg('title',{});title.textContent=r.name+' · '+r.score100.toFixed(1)+'/100';mark.append(title);
+const nm=svg('text',{x:'12',y:String(yy+4),'font-size':'13','font-family':'Georgia,serif',fill:'#e7e4d5'});nm.textContent=r.name.length>19?r.name.slice(0,18)+'…':r.name;mark.append(nm);
+mark.append(svg('line',{x1:String(L),y1:String(yy),x2:String(L+W),y2:String(yy),stroke:'#425044','stroke-opacity':'.55'}));
+mark.append(svg('line',{x1:String(L),y1:String(yy),x2:String(xx),y2:String(yy),stroke:l.color,'stroke-opacity':'.65','stroke-width':active?'3':'1.5'}));
+mark.append(svg('circle',{cx:String(xx),cy:String(yy),r:active?'7':'5',fill:l.color,stroke:active?'#fff':l.color,'stroke-width':active?'2':'1'}));
+const scoreT=svg('text',{x:String(xx>L+W-44?xx-10:xx+10),y:String(yy+4),'text-anchor':xx>L+W-44?'end':'start','font-size':'12','font-family':'Georgia,serif,font-variant-numeric:tabular-nums',fill:l.color});scoreT.textContent=r.score100.toFixed(1);mark.append(scoreT);
+mark.addEventListener('click',()=>{cmSelectedId=r.id;renderClassmap(rows,onSelect);if(onSelect)onSelect(r);});
+mark.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cmSelectedId=r.id;renderClassmap(rows,onSelect);if(onSelect)onSelect(r);}});
+g.append(mark);});
+});
+const unclassified=rows.map(r=>({...r,...csClassify(r,1)})).filter(r=>!r.state&&r.n>0).length;
+classmap.querySelector('.classmap-legend').textContent='Horizontal position = 100 × matching tagged sessions ÷ all tagged sessions for the leading state. Vertical offsets are readability only. '+classified.length+' classified · '+unclassified+' with evidence but no unique lead (ties).';
+lastClassmapRows=rows;}
 const sky=panel.querySelector('.constellation-sky'),detail=panel.querySelector('.constellation-detail'),list=panel.querySelector('.constellation-list'),legend=panel.querySelector('.constellation-legend');let generation=0,exampleMode=false,csMode='field';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;return n;};
 const svg=(tag,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
@@ -277,6 +305,7 @@ const stash=exampleMode?csDemoStash:loadStash(),groups=new Map(stash.map(s=>[Str
 for(const s of sessions){const id=String(s.stashId||'');const tag=String(s.tag||'').trim();const key=id|| (tag?'tag:'+tag.toUpperCase():'unlinked:'+String(s.id));if(!groups.has(key))groups.set(key,{name:stashLabelForSession(s)||'UNKNOWN',records:[]});groups.get(key).records.push(s);}
 const rows=[...groups.values()].map(r=>{const p=csProfile(r.records);return {...r,...p,position:csMode==='field'&&p.values?csProject(p.values):null};});
 renderCompass(rows);
+renderClassmap(rows,r=>{const match=rows.find(x=>x.name===r.name);if(match&&typeof select==='function')select(match);});
 const mapped=rows.filter(r=>r.n&&(csMode==='field'?r.position:(r.calm!==null&&r.focus!==null)));
 sky.replaceChildren();
 const graph=svg('svg',{viewBox:'0 0 700 580',role:'img','aria-label':csMode==='field'?'Specimens projected onto five-state field':'Specimens plotted on recorded calm and focus frequencies'});sky.append(graph);
