@@ -777,6 +777,13 @@
       gap:8px;
       margin-top:10px;
     }
+    /* ASK example chips — visible proof you can type natural language, click to fill */
+    .askExamples{margin-top:14px;padding:12px 14px;background:rgba(217,183,93,0.04);border:1px solid rgba(217,183,93,0.18);border-radius:8px}
+    .askExamplesLabel{margin:0 0 8px;font-size:10px;letter-spacing:0.28em;color:#c79654;font-family:Georgia,serif}
+    .askExamplesRow{display:flex;flex-wrap:wrap;gap:6px}
+    .askExample{padding:6px 12px;font-size:12px;font-family:Georgia,serif;font-style:italic;background:rgba(255,255,255,0.03);border:1px solid rgba(217,183,93,0.22);color:#d2cdb8;border-radius:999px;cursor:pointer;transition:all 0.15s}
+    .askExample:hover{background:rgba(217,183,93,0.12);border-color:#c79654;color:#f3d9a0}
+    .askExample:active{transform:translateY(1px)}
     .askQuick{
       transition:background .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease, color .16s ease;
     }
@@ -1396,6 +1403,14 @@
       font-size:11px;
       letter-spacing:0.08em;
       text-transform:uppercase;
+    }
+    /* KIEF readback — strain-separated kief configured. Amber chip signals active precision modifier. */
+    .specimenLabel.kiefLabel{
+      border-color:rgba(232,165,71,0.5);
+      background:rgba(232,165,71,0.14);
+      color:#f3d9a0;
+      font-weight:600;
+      cursor:help;
     }
     .specimenRule{
       height:1px;
@@ -4054,7 +4069,7 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
           <div class="row topgap">
             <label class="field">
               <span class="label">Question</span>
-              <input id="askInput" class="input" type="text" placeholder="What should I use? / What helps me sleep? / What helps me focus? / Build me a calm blend" />
+              <input id="askInput" class="input" type="text" placeholder="Type any question about your own history — in plain English" />
             </label>
             <div class="ask-voice-panel">
               <button id="askVoiceStart" class="btn" type="button">🎙 Speak question</button>
@@ -4069,6 +4084,17 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
                 </div>
               </div>
               <p id="askVoiceNotice" class="muted" role="status"></p>
+            </div>
+          </div>
+
+          <div class="askExamples">
+            <p class="askExamplesLabel">TRY ASKING</p>
+            <div class="askExamplesRow">
+              <button type="button" class="askExample" data-ask-fill="What's my go-to at night?">"What's my go-to at night?"</button>
+              <button type="button" class="askExample" data-ask-fill="What have I rated highest?">"What have I rated highest?"</button>
+              <button type="button" class="askExample" data-ask-fill="Which strains open up on activation?">"Which strains open up on activation?"</button>
+              <button type="button" class="askExample" data-ask-fill="What works for creative sessions?">"What works for creative sessions?"</button>
+              <button type="button" class="askExample" data-ask-fill="What have I logged most in the PM?">"What have I logged most in the PM?"</button>
             </div>
           </div>
 
@@ -4545,6 +4571,17 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
 
     function confidenceMarkup(count){
       return `<span class="specimenLabel">CONF ${escapeHtml(confidenceLabel(count))}</span>`;
+    }
+
+    // Kief readback badge — visible when a strain has strain-separated kief configured.
+    // Mixed kief is excluded (noise, not predictive). Shows booster if explicit, else 'SAME AS FLOWER'.
+    function kiefBadge(source){
+      if (!source || !source.kief) return "";
+      if (source.kief.type !== "separated") return "";
+      const booster = source.kief.booster ? String(source.kief.booster).toUpperCase() : "SAME AS FLOWER";
+      const beta = source.kief.beta ? Number(source.kief.beta).toFixed(2) : null;
+      const label = "KIEF · " + escapeHtml(booster) + (beta ? ` · β${beta}` : "");
+      return `<span class="specimenLabel kiefLabel" title="Strain-separated kief on hand — 3× multiplier at ${beta || '0.05'} weight in NAVIGATE/COMPASS">${label}</span>`;
     }
 
     function patternBarRow(label, ratio, accent){
@@ -5056,6 +5093,7 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
               <div class="miniTags" style="justify-content:flex-end;">
                 ${categoryBadge(stash)}
                 ${confidenceMarkup(linked.length)}
+                ${kiefBadge(stash)}
               </div>
             </div>
           </div>
@@ -5426,6 +5464,7 @@ ${cautionBits.join(" • ")}`
             <div class="stashBody" data-open="${escapeHtml(it.id)}">
               <div class="specimenTopline">
                 <span class="specimenLabel ${it.status === "CURRENT" ? "statusCurrent" : "statusSampled"}">${it.status === "CURRENT" ? "IN STASH" : "SAMPLED"}</span>
+                ${kiefBadge(it)}
               </div>
               <p class="specimenName">${escapeHtml(it.name || "Unnamed")}</p>
               <div class="specimenRule" style="--specAccent:${accent};"></div>
@@ -9873,6 +9912,14 @@ Ask me something tighter.`;
     askPromptWeird.onclick = () => { setAskQuickActive(askPromptWeird); askInput.value = "I want something different."; };
     if (askPromptTranscript) askPromptTranscript.onclick = () => { setAskQuickActive(askPromptTranscript); askInput.value = "Show me all lanes."; };
 
+    // Wire ASK example chips — click to fill the input, let the user see what natural-language asks look like.
+    document.querySelectorAll('[data-ask-fill]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        askInput.value = btn.getAttribute('data-ask-fill');
+        askInput.focus();
+      });
+    });
+
 
     function buildSteerBlendQuery(goal){
       const g = String(goal || "").toUpperCase();
@@ -13227,6 +13274,8 @@ function forceRenderFingerprint(elId, blend){
     var card = document.createElement('details');
     card.id = 'lsHomeTKCard';
     card.className = 'lsHomeTKCard';
+    // Open by default — this is the doctrine users need to see, not hide behind a summary click.
+    card.open = true;
     card.innerHTML =
       '<summary class="lsHomeTK__summary">'+
         '<div class="lsHomeTK__kicker">— TERPENE KEYBOARD —</div>'+
