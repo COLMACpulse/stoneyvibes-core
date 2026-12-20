@@ -1,0 +1,19 @@
+PASS state-space populated
+PASS stash-map populated
+PASS blend-field populated
+PASS classification-map populated
+PASS constellation populated
+PASS seven calibration rows
+PASS state selection
+PASS missing stash not plotted
+PASS slider updates
+PASS legacy markup imported
+PASS blend-legacy populated
+PASS blend reset
+PASS tie remains unclassified
+PASS unknown identity has evidence
+PASS no tags unplotted
+PASS signed example
+PASS zero observations
+PASS restores screenshot evidence
+TOTAL 18 render-harness assertions (not browser tests)

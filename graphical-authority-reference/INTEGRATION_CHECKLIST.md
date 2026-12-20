@@ -1,0 +1,13 @@
+# Build assistant handoff — do not erase working engines
+
+1. Freeze live version and checksum original app / JS. Compare exact source for each six screenshot graph. Locate output object and field meanings (not guessed). Record source path, line, input shape, units, missing data, denominator. If screenshot revision differs from historical core, treat the live revision as authoritative. Don't overwrite any working engine, state logic, stash/session storage, consent, routing, payment or navigation.
+2. Adapter contract proposed for review (not current live schema):
+   - specimen: stable id, displayName, identityStatus, optional complete stateScores[5], existing state label or null, existing classification score or null, taggedSessionCount, calmOrMellowCount, focusedOrClearCount.
+   - blend: five actual display inputs in documented order; model version and provenance; example flag. 
+   - calibration row: canonical terpene name, count and count unit, coefficient or null, coefficient scale / source, date if recorded, provenance. No new coefficient calculation.
+   - state shares: existing classified state per eligible unique stash ID, denominator definition and unclassified count. If actual current metrics differ, change label and scale rather than port demo math.
+3. Port presentation first; replace individual chart mount only. Preserve selection/navigation routes and existing stored records. Use stable IDs not cultivar names. No inference of unknown labels. Use DOM textContent for user strings.
+4. Compare exact source outputs on same fixture before and after each visual change. Do not treat two-dimensional position as an effect or prediction. Avoid changing math solely to fill empty space.
+5. Test empty, all-zero, ties, duplicate IDs, incomplete vectors, equal profiles, coincident / crowded / long labels, 1 and 1000 specimens, unknown identity with and without evidence, calibration true zero vs absent, original legacy Blend zero case. Demo fixture is small; high-volume layout, accessibility, and actual data contract require production testing.
+6. Run included mathematical and render tests; then actual browser tests at 320/390/820/1440 and iPhone Safari + desktop. Inspect keyboard focus, touch selection, screen reader labels, readable text, long list scrolling, selected details and restored route behavior. Browser driver must be present. No certification without evidence.
+7. Stage one graph at a time. Compare before/after screenshot at same data and viewport. User approves design and semantics before integration. Retain rollback. Do not modify live site from this ZIP automatically.

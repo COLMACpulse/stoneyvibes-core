@@ -1,0 +1,13 @@
+{
+  "standard": "LIFTED_STATES_ENGRAVED_ICON_STYLE_AUTHORITY",
+  "version": "1.0",
+  "canvas": {"width_px":320, "height_px":320, "maximum_ink_extent_px":284, "maximum_long_axis_occupancy":0.8875, "background":"transparent", "position":"center", "preserve_aspect_ratio":true},
+  "palette_anchors": {"gold":"#D9B75D","mauve":"#B876A0","olive":"#7A8349","review_background":"#151A12"},
+  "render_review_sizes_px":[40,80,104],
+  "style":"hand-etched botanical field instrument and banknote engraving; irregular ink hatching and selective crosshatching",
+  "prohibited":["neon","synthetic gradients","metallic 3D","glow","generic vector appearance","baked background","unnecessary circular frames"],
+  "reference_order":["references/01_original_hand_drawn.png","references/02_engraved_v7_examples.png"],
+  "original_assets_preserved":true,
+  "approval_required_before_integration":true,
+  "scope":"Normalization parameters are reproducible; illustration generation is not deterministic."
+}

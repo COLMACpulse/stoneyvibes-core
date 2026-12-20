@@ -1,0 +1,17 @@
+PASS five axes equally spaced
+PASS one-hot direction at outer ring
+PASS equal profile has zero directional concentration
+PASS projection scale invariant, not strength
+PASS zero and missing profiles unplotted
+PASS unique maximum vs tie
+PASS count conserves denominator
+PASS duplicate IDs rejected
+PASS radar independent axes
+PASS frequency missing distinct from zero
+PASS exact historical constellation edge boundary
+PASS unknown identity independent from evidence
+PASS calibration missing is never neutral
+PASS label layout deterministic, bounds and no overlap
+PASS legacy screenshot input renders exact marker math
+PASS legacy zero edge case preserved, not silently repaired
+TOTAL 16 mathematical test groups
