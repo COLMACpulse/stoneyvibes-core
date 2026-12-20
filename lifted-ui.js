@@ -196,6 +196,75 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
    }catch(e){console.warn('SIMILAR panel failed',e);}
   })();
 
+  // Q3 #6 · CHRONICLE — longitudinal read on THIS strain. 3+ sessions required.
+  // Splits sessions early vs recent, compares avg rating, dominant mood lane, dominant time-of-day.
+  // Narrates in 2-4 plain lines — no raw numbers unless a number tells the story.
+  (async()=>{
+   try{
+    if(card.querySelector('.stash-chronicle'))return;
+    const sessions=await (typeof dbGetAll==='function'?dbGetAll():Promise.resolve([]));
+    const linked=sessions.filter(s=>String(s.stashId||'')===String(id)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+    if(linked.length<3)return;
+    // Split early (first third, min 2) vs recent (last third, min 2). If n=3, early=[0,1], recent=[2] — too lopsided, skip.
+    const n=linked.length;
+    const split=Math.max(2,Math.floor(n/3));
+    const early=linked.slice(0,split);
+    const recent=linked.slice(-split);
+    if(early===recent||early.length<2||recent.length<2)return;
+    const avg=(arr,fn)=>{const vs=arr.map(fn).filter(v=>Number.isFinite(v));return vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null;};
+    const earlyRate=avg(early,s=>Number(s.rate));
+    const recentRate=avg(recent,s=>Number(s.rate));
+    // Dominant lane by mood counts.
+    const laneOf=s=>{const m=(s.mood||[]).map(x=>String(x).toUpperCase());if(m.includes('CALM')||m.includes('MELLOW'))return'CALM';if(m.includes('CREATIVE'))return'CREATIVE';if(m.includes('FOCUSED')||m.includes('CLEAR'))return'FOCUS';if(m.includes('SOCIAL'))return'SOCIAL';if(m.includes('WIRED')||m.includes('PISSED')||m.includes('NOT_GREAT'))return'WEIRD';return null;};
+    const topLane=arr=>{const c={};arr.forEach(s=>{const l=laneOf(s);if(l)c[l]=(c[l]||0)+1;});const keys=Object.keys(c);if(!keys.length)return null;return keys.sort((a,b)=>c[b]-c[a])[0];};
+    const earlyLane=topLane(early);
+    const recentLane=topLane(recent);
+    // Dominant time-of-day — reuse app logic shape, map hour to AM/MID-DAY/PM/NIGHT.
+    const periodOf=s=>{const h=new Date(s.createdAt||0).getHours();if(h<5||h>=21)return'NIGHT';if(h<12)return'AM';if(h<17)return'MID-DAY';return'PM';};
+    const topPeriod=arr=>{const c={};arr.forEach(s=>{const p=periodOf(s);c[p]=(c[p]||0)+1;});const keys=Object.keys(c);if(!keys.length)return null;return keys.sort((a,b)=>c[b]-c[a])[0];};
+    const earlyPeriod=topPeriod(early);
+    const recentPeriod=topPeriod(recent);
+    // Build narrative lines. Only include a line when the comparison tells something.
+    const lines=[];
+    const spanDays=Math.round(((linked[linked.length-1].createdAt||0)-(linked[0].createdAt||0))/(24*3600*1000));
+    lines.push('<li><em>Over '+spanDays+' day'+(spanDays===1?'':'s')+'</em>, you&rsquo;ve logged '+n+' session'+(n===1?'':'s')+' on this strain.</li>');
+    if(earlyRate!==null&&recentRate!==null){
+     const d=recentRate-earlyRate;
+     if(Math.abs(d)>=0.5){
+      const dir=d>0?'climbing':'slipping';
+      const arrow=d>0?'\u2191':'\u2193';
+      lines.push('<li>Your ratings are <strong class="trend-'+(d>0?'up':'down')+'">'+dir+' '+arrow+'</strong> ('+earlyRate.toFixed(1)+' early \u2192 '+recentRate.toFixed(1)+' recent).</li>');
+     } else {
+      lines.push('<li>Your ratings are <strong class="trend-flat">holding steady</strong> around '+recentRate.toFixed(1)+'.</li>');
+     }
+    }
+    if(earlyLane&&recentLane){
+     if(earlyLane===recentLane){
+      lines.push('<li>Most sessions land in <strong>'+recentLane+'</strong>. Consistent read.</li>');
+     } else {
+      lines.push('<li>Early sessions leaned <strong>'+earlyLane+'</strong>; recent ones lean <strong>'+recentLane+'</strong>. You&rsquo;re using it differently now.</li>');
+     }
+    } else if(recentLane){
+     lines.push('<li>Recent lane: <strong>'+recentLane+'</strong>.</li>');
+    }
+    if(earlyPeriod&&recentPeriod&&earlyPeriod!==recentPeriod){
+     lines.push('<li>You&rsquo;ve shifted from <strong>'+earlyPeriod+'</strong> to <strong>'+recentPeriod+'</strong> sessions.</li>');
+    } else if(recentPeriod){
+     lines.push('<li>Mostly a <strong>'+recentPeriod+'</strong> strain for you.</li>');
+    }
+    const chronBox=document.createElement('section');
+    chronBox.className='stash-chronicle';
+    chronBox.innerHTML='<div class="stash-chronicle-head"><strong>Chronicle</strong><p>How your relationship with this strain has changed over time.</p></div><ul class="stash-chronicle-lines">'+lines.join('')+'</ul>';
+    // Place right after .stash-similar if present, otherwise after PATTERN SUMMARY.
+    const sim=card.querySelector('.stash-similar');
+    if(sim){sim.after(chronBox);}else{
+     const detailBody=card.querySelector('.detailBody');
+     const patternHead=Array.from(detailBody.querySelectorAll('h2')).find(h=>h.textContent.trim().toUpperCase().includes('PATTERN SUMMARY'));
+     if(patternHead){let cur=patternHead.nextElementSibling;while(cur&&!(cur.tagName==='DIV'&&cur.classList.contains('divider'))&&!(cur.tagName==='H2'))cur=cur.nextElementSibling;if(cur)cur.before(chronBox);else detailBody.append(chronBox);}else{detailBody.append(chronBox);}
+    }
+   }catch(e){console.warn('CHRONICLE failed',e);}
+  })();
+
   // Wire inline capture: toggle open, click levels, save/clear/cancel.
   let draft=Object.assign({},directTerp||{});
   const form=box.querySelector('.stash-terp-capture-form');

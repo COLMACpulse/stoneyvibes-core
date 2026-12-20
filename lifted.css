@@ -261,7 +261,20 @@ html body #pageStash .stash-similar-card:hover{background:rgba(217,183,93,0.08);
 html body #pageStash .stash-similar-name{font-size:14px;color:#f3d9a0;letter-spacing:0.04em;line-height:1.2}
 html body #pageStash .stash-similar-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;letter-spacing:0.14em}
 html body #pageStash .stash-similar-meta em{font-style:normal;font-weight:600}
-html body #pageStash .stash-similar-meta b{color:#a7a894;font-family:ui-monospace,SFMono-Regular,monospace;font-weight:600;font-variant-numeric:tabular-nums}.fp-number{font-size:10px;color:#c79654;white-space:nowrap}.stash-perceived-disc{flex-wrap:wrap}.stash-perceived-disc .terp-readout{flex:1;min-width:0}.terp-pattern .terp-readout{min-width:0}.ex-disc .terp-readout{max-width:340px;margin:auto}
+html body #pageStash .stash-similar-meta b{color:#a7a894;font-family:ui-monospace,SFMono-Regular,monospace;font-weight:600;font-variant-numeric:tabular-nums}
+/* Q3 #6 · CHRONICLE — longitudinal narrative on the strain detail */
+html body #pageStash .stash-chronicle{margin:18px 0;padding:16px 18px;border:1px solid #37422f;border-left:3px solid #c79654;border-radius:10px;background:linear-gradient(120deg,#141b14 0%,#1a2219 100%)}
+html body #pageStash .stash-chronicle-head{margin-bottom:12px}
+html body #pageStash .stash-chronicle-head strong{display:block;font-size:12px;letter-spacing:0.22em;color:#c79654;text-transform:uppercase;font-family:Georgia,serif}
+html body #pageStash .stash-chronicle-head p{margin:4px 0 0;font-size:12px;color:#9ca99b;line-height:1.5;font-family:Georgia,serif;font-style:italic}
+html body #pageStash .stash-chronicle-lines{margin:8px 0 0;padding:0;list-style:none}
+html body #pageStash .stash-chronicle-lines li{padding:8px 0;font-size:14px;line-height:1.55;color:#d2cdb8;font-family:Georgia,serif;border-bottom:1px solid rgba(255,255,255,0.05)}
+html body #pageStash .stash-chronicle-lines li:last-child{border-bottom:none}
+html body #pageStash .stash-chronicle-lines li em{color:#8aa37a;font-style:italic;letter-spacing:0.04em}
+html body #pageStash .stash-chronicle-lines li strong{color:#f3d9a0;font-weight:600;letter-spacing:0.03em}
+html body #pageStash .stash-chronicle-lines li strong.trend-up{color:#8acf6a}
+html body #pageStash .stash-chronicle-lines li strong.trend-down{color:#d6946e}
+html body #pageStash .stash-chronicle-lines li strong.trend-flat{color:#a7a894}.fp-number{font-size:10px;color:#c79654;white-space:nowrap}.stash-perceived-disc{flex-wrap:wrap}.stash-perceived-disc .terp-readout{flex:1;min-width:0}.terp-pattern .terp-readout{min-width:0}.ex-disc .terp-readout{max-width:340px;margin:auto}
 
 /* PANORAMA01 — desktop home only */
 @media(min-width:1024px){
