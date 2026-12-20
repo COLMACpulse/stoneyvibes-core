@@ -253,12 +253,16 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 
 /* ===== COSMIC HERO (nebula-backed state space) ===== */
 .cosmoHero{position:relative;margin:36px auto 0;max-width:1180px;padding:12px;background:#04060c;border:0.5px solid rgba(217,183,93,0.28);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,0.65),inset 0 0 160px rgba(0,0,0,0.5),inset 0 0 40px rgba(217,183,93,0.05);overflow:hidden}
-/* Base deep-space color */
-.cosmoHeroBg{position:absolute;inset:12px;border-radius:12px;pointer-events:none;background:radial-gradient(ellipse at center, #0a0e1a 0%, #04060c 100%)}
-.cosmoHeroBg::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(4,6,12,0.55) 100%);border-radius:12px;z-index:2}
-/* HOMEGATE Space Crystal canvas sits between the base and the SVG */
-.cosmoHeroCrystal{position:absolute;inset:12px;border-radius:12px;pointer-events:none;z-index:1;opacity:0.28;mix-blend-mode:screen;display:block}
-.cosmoHeroSvg{position:relative;z-index:3;width:100%;height:auto;display:block;aspect-ratio:1400/600;shape-rendering:geometricPrecision}
+/* Deep-space backdrop — soft nebula glows in CSS, then the SVG state field on top */
+.cosmoHeroBg{position:absolute;inset:12px;border-radius:12px;pointer-events:none;background:
+  radial-gradient(ellipse 520px 340px at 50% 16%, rgba(232,165,71,0.22), transparent 70%),
+  radial-gradient(ellipse 380px 260px at 88% 48%, rgba(170,207,230,0.18), transparent 70%),
+  radial-gradient(ellipse 380px 260px at 76% 86%, rgba(126,92,179,0.20), transparent 70%),
+  radial-gradient(ellipse 380px 260px at 24% 86%, rgba(214,164,128,0.16), transparent 70%),
+  radial-gradient(ellipse 380px 260px at 12% 48%, rgba(138,176,96,0.14), transparent 70%),
+  radial-gradient(ellipse at center, #0a0e1a 0%, #04060c 100%)}
+.cosmoHeroBg::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 25%,rgba(4,6,12,0.55) 80%,rgba(4,6,12,0.75) 100%);border-radius:12px}
+.cosmoHeroSvg{position:relative;z-index:1;width:100%;height:auto;display:block;aspect-ratio:1400/600;shape-rendering:geometricPrecision}
 .cosmoHeroCaption{position:relative;z-index:1;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:12px;color:#c5c2ae;letter-spacing:0.22em;margin-top:4px;padding:8px}
 
 /* === HERO COSMIC ANIMATIONS === */
@@ -508,7 +512,6 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
   <!-- Cosmic state space hero -->
   <div class="cosmoHero" aria-hidden="true">
     <div class="cosmoHeroBg"></div>
-    <canvas class="cosmoHeroCrystal" id="cosmoHeroCrystal"></canvas>
     <svg class="cosmoHeroSvg" viewBox="0 0 1400 600" preserveAspectRatio="xMidYMid meet">
       <defs>
         <radialGradient id="ch-glow-cre" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd76b" stop-opacity="0.9"/><stop offset="30%" stop-color="#e8a547" stop-opacity="0.5"/><stop offset="100%" stop-color="#e8a547" stop-opacity="0"/></radialGradient>
@@ -1443,230 +1446,6 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
     });
   }, { threshold: 0.35, rootMargin: '0px 0px -10% 0px' });
   stages.forEach(function(s){ obs.observe(s); });
-})();
-</script>
-
-<script>
-/* HOMEGATE SPACE CRYSTAL — deep crystalline background for the cosmic hero.
-   Delaunay-inspired triangulation between drifting points, faces fade in/out with 3-zone light shading.
-   Scoped to #cosmoHeroCrystal canvas, respects prefers-reduced-motion, pauses when offscreen. */
-(function(){
-  var canvas = document.getElementById('cosmoHeroCrystal');
-  if (!canvas) return;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) return;
-  var ctx = canvas.getContext('2d');
-  var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  function measure(){
-    var r = canvas.getBoundingClientRect();
-    W = r.width; H = r.height;
-    canvas.width = Math.max(1, Math.round(W * dpr));
-    canvas.height = Math.max(1, Math.round(H * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return W > 100 && H > 100;
-  }
-  var PALETTE = [
-    [0,180,220],[20,130,200],[60,80,180],[80,40,160],[0,200,180],[10,10,30]
-  ];
-  /* Jittered grid: 7 columns x 4 rows = 28 points, each nudged within its cell.
-     Guarantees coverage across the full hero — no clumping in one quadrant. */
-  var GRID_COLS = 7, GRID_ROWS = 4;
-  var points = [];
-  function initPoints(){
-    points = [];
-    var cellW = W / GRID_COLS, cellH = H / GRID_ROWS;
-    for (var row=0; row<GRID_ROWS; row++){
-      for (var col=0; col<GRID_COLS; col++){
-        var cx = (col + 0.5) * cellW;
-        var cy = (row + 0.5) * cellH;
-        var jx = (Math.random()-0.5) * cellW * 0.9;
-        var jy = (Math.random()-0.5) * cellH * 0.9;
-        points.push({
-          x: cx + jx, y: cy + jy,
-          vx: (Math.random()-0.5)*0.22, vy: (Math.random()-0.5)*0.22,
-          phase: Math.random()*Math.PI*2,
-          phaseSpeed: 0.0006 + Math.random()*0.0009
-        });
-      }
-    }
-  }
-  /* Don't init points until canvas has real dimensions. Before SVG aspect-ratio
-     settles, getBoundingClientRect returns ~0, which would collapse all grid
-     points to (0,0) — the top-left-corner bug. */
-  var initialized = false;
-  function tryInit(){
-    if (initialized) return;
-    if (!measure()) { requestAnimationFrame(tryInit); return; }
-    initPoints();
-    initialized = true;
-  }
-  /* Re-seed when the hero resizes so points redistribute to the new dimensions */
-  var lastW = 0, lastH = 0;
-  function onResize(){
-    if (!initialized) { tryInit(); return; }
-    if (!measure()) return;
-    if (Math.abs(W - lastW) > 20 || Math.abs(H - lastH) > 20){
-      initPoints();
-      lastW = W; lastH = H;
-    }
-  }
-  if ('ResizeObserver' in window){
-    new ResizeObserver(onResize).observe(canvas);
-  }
-  window.addEventListener('resize', onResize);
-  window.addEventListener('load', tryInit);
-  function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
-  function triangleArea(ax,ay,bx,by,cx,cy){return Math.abs((bx-ax)*(cy-ay)-(cx-ax)*(by-ay))/2;}
-  /* Wider connection distance so the evenly-spread grid points reliably triangulate.
-     cellW on a 1156-wide canvas ≈ 165, cellH on a 576-tall canvas ≈ 144,
-     so neighbors sit ~210-230 apart diagonally. 320 covers that cleanly. */
-  var CONNECTION_DIST = 320;
-  var MIN_AREA = 1800;
-  function lightFactor(ax,ay,bx,by,cx,cy){
-    var mx=(ax+bx+cx)/3, my=(ay+by+cy)/3;
-    var lx=W*0.35, ly=H*0.25;
-    var dx=mx-lx, dy=my-ly;
-    var d=Math.sqrt(dx*dx+dy*dy);
-    var maxD=Math.sqrt(W*W+H*H)*0.7;
-    return 1-Math.min(1,d/maxD);
-  }
-  function findTriangles(){
-    var tris=[], n=points.length;
-    for (var i=0;i<n-2;i++){
-      for (var j=i+1;j<n-1;j++){
-        var dij=dist2(points[i],points[j]); if (dij>CONNECTION_DIST) continue;
-        for (var k=j+1;k<n;k++){
-          var dik=dist2(points[i],points[k]); if (dik>CONNECTION_DIST) continue;
-          var djk=dist2(points[j],points[k]); if (djk>CONNECTION_DIST) continue;
-          var area=triangleArea(points[i].x,points[i].y,points[j].x,points[j].y,points[k].x,points[k].y);
-          if (area<MIN_AREA) continue;
-          tris.push([i,j,k]);
-        }
-      }
-    }
-    return tris;
-  }
-  var MAX_ACTIVE_FACES = 14;
-  var activeFaces = [];
-  var currentTris = [];
-  function updateActiveFaces(){
-    currentTris = findTriangles();
-    for (var f=activeFaces.length-1;f>=0;f--){
-      var face = activeFaces[f];
-      if (face.growing){
-        face.alpha = Math.min(face.targetAlpha, face.alpha + 0.004);
-        if (face.alpha >= face.targetAlpha){ face.growing=false; face.holdTimer = 180+Math.random()*300; }
-      } else {
-        face.holdTimer--;
-        if (face.holdTimer <= 0) face.fading = true;
-        if (face.fading){
-          face.alpha -= 0.003;
-          if (face.alpha <= 0){ activeFaces.splice(f,1); continue; }
-        }
-        if (!face.fading){
-          face.shimmerPhase = (face.shimmerPhase||0) + 0.03;
-          face.shimmerAlpha = Math.sin(face.shimmerPhase) * 0.025;
-        }
-      }
-    }
-    if (activeFaces.length < MAX_ACTIVE_FACES && currentTris.length > 0){
-      var activeKeys = {};
-      activeFaces.forEach(function(f){ activeKeys[f.key]=true; });
-      var candidates = currentTris.filter(function(tri){ return !activeKeys[tri[0]+','+tri[1]+','+tri[2]]; });
-      if (candidates.length > 0){
-        var tri = candidates[Math.floor(Math.random()*candidates.length)];
-        var lf = lightFactor(points[tri[0]].x,points[tri[0]].y,points[tri[1]].x,points[tri[1]].y,points[tri[2]].x,points[tri[2]].y);
-        var colorIdx = Math.floor(Math.random()*(PALETTE.length-1));
-        if (Math.random() < 0.3) colorIdx = PALETTE.length - 1;
-        activeFaces.push({
-          i:tri[0], j:tri[1], k:tri[2], key:tri[0]+','+tri[1]+','+tri[2],
-          alpha:0, targetAlpha: 0.025 + lf*0.055 + Math.random()*0.025,
-          growing:true, fading:false, holdTimer:0,
-          shimmerPhase: Math.random()*Math.PI*2, shimmerAlpha: 0,
-          colorIdx: colorIdx, lf: lf
-        });
-      }
-    }
-  }
-  var t = 0;
-  var running = true;
-  var observer = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
-    entries.forEach(function(e){ running = e.isIntersecting; });
-  }, { threshold: 0.01 }) : null;
-  if (observer) observer.observe(canvas);
-  function draw(){
-    requestAnimationFrame(draw);
-    if (!running || !initialized) return;
-    t++;
-    ctx.clearRect(0,0,W,H);
-    /* Move points */
-    points.forEach(function(p){
-      p.phase += p.phaseSpeed;
-      p.x += p.vx + Math.sin(p.phase)*0.15;
-      p.y += p.vy + Math.cos(p.phase*0.7)*0.12;
-      if (p.x<-50) p.x=W+50; if (p.x>W+50) p.x=-50;
-      if (p.y<-50) p.y=H+50; if (p.y>H+50) p.y=-50;
-    });
-    if (t%4===0) updateActiveFaces();
-    /* Draw faces */
-    activeFaces.forEach(function(face){
-      var pi=points[face.i], pj=points[face.j], pk=points[face.k];
-      if (!pi||!pj||!pk) return;
-      var col = PALETTE[face.colorIdx];
-      var a = Math.max(0, Math.min(0.32, face.alpha + face.shimmerAlpha));
-      var lf = face.lf, r,g,b;
-      if (lf < 0.25){
-        var u = lf/0.25;
-        r = Math.round(col[0]*0.07*u); g = Math.round(col[1]*0.06*u); b = Math.round(col[2]*0.11*u);
-        a *= 1.45;
-      } else if (lf < 0.60){
-        var u = (lf-0.25)/0.35;
-        r = Math.round(col[0]*(0.11+0.26*u)); g = Math.round(col[1]*(0.08+0.20*u)); b = Math.round(col[2]*(0.14+0.24*u));
-      } else {
-        var u = (lf-0.60)/0.40;
-        r = Math.min(255, Math.round(col[0]*0.40+125*u));
-        g = Math.min(255, Math.round(col[1]*0.28+138*u));
-        b = Math.min(255, Math.round(col[2]*0.42+145*u));
-        a *= 0.78;
-      }
-      ctx.beginPath();
-      ctx.moveTo(pi.x,pi.y); ctx.lineTo(pj.x,pj.y); ctx.lineTo(pk.x,pk.y); ctx.closePath();
-      ctx.fillStyle = 'rgba('+r+','+g+','+b+','+a+')';
-      ctx.fill();
-      var edgeA = lf>0.58 ? a*0.40 : a*0.10;
-      if (edgeA > 0.012){
-        ctx.strokeStyle = 'rgba(180,230,255,'+edgeA+')';
-        ctx.lineWidth = 0.5;
-        ctx.beginPath();
-        ctx.moveTo(pi.x,pi.y); ctx.lineTo(pj.x,pj.y);
-        ctx.stroke();
-      }
-    });
-    /* Draw edges — fainter, read as background grid lines not foreground mesh */
-    for (var i=0;i<points.length-1;i++){
-      for (var j=i+1;j<points.length;j++){
-        var d = dist2(points[i], points[j]);
-        if (d > CONNECTION_DIST) continue;
-        var edgeA = (1 - d/CONNECTION_DIST) * 0.055;
-        ctx.beginPath();
-        ctx.moveTo(points[i].x, points[i].y);
-        ctx.lineTo(points[j].x, points[j].y);
-        ctx.strokeStyle = 'rgba(0,200,230,'+edgeA+')';
-        ctx.lineWidth = 0.5;
-        ctx.stroke();
-      }
-    }
-    /* Draw nodes — tiny dim dots at vertices */
-    for (var p=0;p<points.length;p++){
-      var pt = points[p];
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 1.1, 0, Math.PI*2);
-      ctx.fillStyle = 'rgba(0,200,230,0.18)';
-      ctx.fill();
-    }
-  }
-  tryInit();
-  requestAnimationFrame(draw);
 })();
 </script>
 </body>
