@@ -14272,7 +14272,253 @@ function forceRenderFingerprint(elId, blend){
 
   window.LS_SIMILAR = { findSimilar: findSimilar };
 })();
+
+// ========================================================================
+// LS_RECAP — weekly digest card + 'Year in Review' moment card for HOME.
+// Reads from the sessions store, aggregates over a date range, narrates.
+// Weekly card: always present when there are last-7-day sessions.
+// YIR card: active in Dec 15 — Jan 10 window (end-of-year moment).
+// Both share one computeRecap(start, end) helper for stats aggregation.
+// ========================================================================
+(function LS_RECAP(){
+  'use strict';
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function loadStash(){ try { return JSON.parse(localStorage.getItem('sv_stash_v1')||'[]'); } catch(e){ return []; } }
+  function allSessions(){
+    // Prefer the app's own cached sessions store if exposed, else reach into IDB.
+    return (typeof dbGetAll === 'function')
+      ? dbGetAll()
+      : new Promise(function(res,rej){
+          var r = indexedDB.open('stoneyvibes_db_v1', 2);
+          r.onsuccess = function(){ var db=r.result; var tx=db.transaction('sessions','readonly'); var req=tx.objectStore('sessions').getAll(); req.onsuccess=function(){ res(req.result||[]); }; req.onerror=function(){ rej(req.error); }; };
+          r.onerror = function(){ rej(r.error); };
+        });
+  }
+
+  // Lane membership — reuse the same categorization the Chronicle uses.
+  function laneOf(s){
+    var m = (s.mood || []).map(function(x){ return String(x).toUpperCase(); });
+    if (m.indexOf('CALM')>=0 || m.indexOf('MELLOW')>=0) return 'CALM';
+    if (m.indexOf('CREATIVE')>=0) return 'CREATIVE';
+    if (m.indexOf('FOCUSED')>=0 || m.indexOf('CLEAR')>=0) return 'FOCUS';
+    if (m.indexOf('SOCIAL')>=0) return 'SOCIAL';
+    if (m.indexOf('WIRED')>=0 || m.indexOf('PISSED')>=0 || m.indexOf('NOT_GREAT')>=0) return 'WEIRD';
+    return null;
+  }
+
+  function computeRecap(sessions, startMs, endMs){
+    var stash = loadStash();
+    var stashById = {};
+    stash.forEach(function(x){ stashById[String(x.id||'')] = x; });
+    var list = sessions.filter(function(s){ var t = Number(s.createdAt||0); return t >= startMs && t <= endMs; });
+    var count = list.length;
+    // Strain tallies
+    var strainCounts = {};
+    var strainRatings = {};
+    list.forEach(function(s){
+      var id = String(s.stashId||'');
+      if (!id) return;
+      strainCounts[id] = (strainCounts[id]||0) + 1;
+      if (Number.isFinite(Number(s.rate))){
+        strainRatings[id] = strainRatings[id] || [];
+        strainRatings[id].push(Number(s.rate));
+      }
+    });
+    var strainRank = Object.keys(strainCounts).map(function(id){
+      var ratings = strainRatings[id] || [];
+      var avg = ratings.length ? ratings.reduce(function(a,b){return a+b;},0)/ratings.length : null;
+      return { id: id, name: (stashById[id] && stashById[id].name) || 'Unknown', count: strainCounts[id], avgRating: avg };
+    }).sort(function(a,b){ return b.count - a.count || (b.avgRating||0) - (a.avgRating||0); });
+    // Lane distribution
+    var laneCounts = { SLEEP:0, BODY:0, CALM:0, SOCIAL:0, CREATIVE:0, FOCUS:0, WEIRD:0 };
+    list.forEach(function(s){
+      var l = laneOf(s);
+      if (l && laneCounts.hasOwnProperty(l)) laneCounts[l]++;
+    });
+    var totalLaneTagged = Object.values(laneCounts).reduce(function(a,b){return a+b;}, 0);
+    var topLane = null, topLaneCount = 0;
+    Object.keys(laneCounts).forEach(function(l){ if (laneCounts[l] > topLaneCount){ topLaneCount = laneCounts[l]; topLane = l; } });
+    // Highest-rated strain (min 2 sessions to qualify — avoid singletons)
+    var ratedCandidates = strainRank.filter(function(r){ return r.avgRating !== null && r.count >= 2; });
+    var topRated = ratedCandidates.sort(function(a,b){ return b.avgRating - a.avgRating || b.count - a.count; })[0] || null;
+    // Discovery = top-rated single-session (if any), from among strains new to this window
+    var discoveries = strainRank.filter(function(r){ return r.count === 1 && r.avgRating !== null; }).sort(function(a,b){ return b.avgRating - a.avgRating; });
+    var discovery = discoveries[0] || null;
+    // Average rating across all list
+    var ratedAll = list.map(function(s){ return Number(s.rate); }).filter(function(x){ return Number.isFinite(x); });
+    var avgRating = ratedAll.length ? (ratedAll.reduce(function(a,b){return a+b;},0)/ratedAll.length) : null;
+    return {
+      count: count,
+      strainRank: strainRank,
+      laneCounts: laneCounts,
+      totalLaneTagged: totalLaneTagged,
+      topLane: topLane,
+      topLaneShare: totalLaneTagged ? Math.round(100 * topLaneCount / totalLaneTagged) : 0,
+      topRated: topRated,
+      discovery: discovery,
+      avgRating: avgRating
+    };
+  }
+
+  // ---------- WEEKLY DIGEST ----------
+  async function injectDigest(){
+    var home = document.getElementById('pageHome');
+    if (!home) return;
+    if (home.querySelector('#lsHomeDigest')) return;
+    var sessions = await allSessions();
+    var now = Date.now();
+    var weekAgo = now - 7*24*3600*1000;
+    var stats = computeRecap(sessions, weekAgo, now);
+    if (stats.count === 0) return;
+    var card = document.createElement('section');
+    card.id = 'lsHomeDigest';
+    card.className = 'lsHomeDigest';
+    var topStrainBit = stats.strainRank[0]
+      ? '<div class="lsDigest__cell"><div class="lsDigest__cellKicker">MOST REACHED FOR</div><div class="lsDigest__cellValue">'+esc(stats.strainRank[0].name)+'</div><div class="lsDigest__cellMeta">'+stats.strainRank[0].count+' session'+(stats.strainRank[0].count===1?'':'s')+'</div></div>'
+      : '';
+    var topLaneBit = stats.topLane
+      ? '<div class="lsDigest__cell"><div class="lsDigest__cellKicker">STRONGEST LANE</div><div class="lsDigest__cellValue">'+esc(stats.topLane)+'</div><div class="lsDigest__cellMeta">'+stats.topLaneShare+'% of tagged sessions</div></div>'
+      : '';
+    var avgBit = stats.avgRating !== null
+      ? '<div class="lsDigest__cell"><div class="lsDigest__cellKicker">AVG RATING</div><div class="lsDigest__cellValue">'+stats.avgRating.toFixed(1)+'</div><div class="lsDigest__cellMeta">across '+stats.count+' session'+(stats.count===1?'':'s')+'</div></div>'
+      : '';
+    var discBit = stats.discovery
+      ? '<p class="lsDigest__discovery"><em>Discovery:</em> <strong>'+esc(stats.discovery.name)+'</strong> rated <strong>'+stats.discovery.avgRating.toFixed(1)+'</strong> on its first session this week.</p>'
+      : '';
+    card.innerHTML =
+      '<div class="lsDigest__head">'+
+        '<div class="lsDigest__kicker">LAST 7 DAYS</div>'+
+        '<h3 class="lsDigest__title">Your week</h3>'+
+      '</div>'+
+      '<div class="lsDigest__grid">'+topStrainBit+topLaneBit+avgBit+'</div>'+
+      discBit;
+    var lsfoot = home.querySelector('.lsfoot');
+    if (lsfoot) home.insertBefore(card, lsfoot); else home.appendChild(card);
+  }
+
+  // ---------- YEAR IN REVIEW ----------
+  function isYirWindow(now){
+    // Active Dec 15 — Jan 10 next year. Pulls last full calendar year.
+    var d = now || new Date();
+    var m = d.getMonth();
+    var day = d.getDate();
+    return (m === 11 && day >= 15) || (m === 0 && day <= 10);
+  }
+  function yirYearFor(now){
+    // Dec: show current year. Jan: show previous year.
+    var d = now || new Date();
+    return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear();
+  }
+
+  async function injectYearInReview(){
+    var home = document.getElementById('pageHome');
+    if (!home) return;
+    if (home.querySelector('#lsHomeYir')) return;
+    var now = new Date();
+    if (!isYirWindow(now)) return;
+    var year = yirYearFor(now);
+    var start = new Date(year, 0, 1).getTime();
+    var end = new Date(year, 11, 31, 23, 59, 59).getTime();
+    var sessions = await allSessions();
+    var stats = computeRecap(sessions, start, end);
+    if (stats.count === 0) return;
+    // Build lane distribution bars
+    var laneOrder = ['SLEEP','BODY','CALM','SOCIAL','CREATIVE'];
+    var laneColors = { SLEEP:'#9b6cd6', BODY:'#d6946e', CALM:'#8acf6a', SOCIAL:'#7ec8e8', CREATIVE:'#e8c547' };
+    var laneBars = laneOrder.map(function(l){
+      var c = stats.laneCounts[l] || 0;
+      var pct = stats.totalLaneTagged ? Math.round(100 * c / stats.totalLaneTagged) : 0;
+      return '<div class="lsYir__laneRow"><span class="lsYir__laneLabel">'+l+'</span><div class="lsYir__laneTrack"><div class="lsYir__laneFill" style="width:'+pct+'%;background:'+laneColors[l]+';"></div></div><span class="lsYir__lanePct">'+pct+'%</span></div>';
+    }).join('');
+    var top3 = stats.strainRank.slice(0,3).map(function(r,i){
+      return '<div class="lsYir__topItem"><span class="lsYir__topRank">'+(i+1)+'</span><div class="lsYir__topMeta"><strong>'+esc(r.name)+'</strong><em>'+r.count+' session'+(r.count===1?'':'s')+(r.avgRating!==null?' · avg '+r.avgRating.toFixed(1):'')+'</em></div></div>';
+    }).join('');
+    var ratedBit = stats.topRated
+      ? '<p class="lsYir__line"><em>Highest you rated:</em> <strong>'+esc(stats.topRated.name)+'</strong> averaged <strong>'+stats.topRated.avgRating.toFixed(1)+'</strong> across '+stats.topRated.count+' sessions.</p>'
+      : '';
+    var avgBit = stats.avgRating !== null
+      ? '<p class="lsYir__line"><em>Overall:</em> you rated the year an average <strong>'+stats.avgRating.toFixed(1)+'</strong>.</p>'
+      : '';
+    var card = document.createElement('section');
+    card.id = 'lsHomeYir';
+    card.className = 'lsHomeYir';
+    card.innerHTML =
+      '<div class="lsYir__hero">'+
+        '<div class="lsYir__hero-kicker">YOUR YEAR IN REVIEW</div>'+
+        '<h2 class="lsYir__hero-title">'+year+'</h2>'+
+        '<div class="lsYir__hero-sub">'+stats.count+' observed session'+(stats.count===1?'':'s')+' · '+stats.strainRank.length+' strain'+(stats.strainRank.length===1?'':'s')+' logged</div>'+
+      '</div>'+
+      '<div class="lsYir__section">'+
+        '<div class="lsYir__sectionKicker">TOP 3 YOU REACHED FOR</div>'+
+        '<div class="lsYir__top">'+(top3 || '<p class="lsYir__line"><em>No strain-linked sessions yet.</em></p>')+'</div>'+
+      '</div>'+
+      (stats.totalLaneTagged ? ('<div class="lsYir__section">'+
+        '<div class="lsYir__sectionKicker">HOW YOU USED THE PLANT</div>'+
+        '<div class="lsYir__lanes">'+laneBars+'</div>'+
+      '</div>') : '')+
+      '<div class="lsYir__section">'+
+        '<div class="lsYir__sectionKicker">NOTES FROM THE YEAR</div>'+
+        ratedBit+avgBit+
+        (stats.discovery ? '<p class="lsYir__line"><em>Last discovery:</em> <strong>'+esc(stats.discovery.name)+'</strong> rated <strong>'+stats.discovery.avgRating.toFixed(1)+'</strong>.</p>' : '')+
+      '</div>'+
+      '<div class="lsYir__foot">LIFTED STATES · '+year+'</div>';
+    var digest = home.querySelector('#lsHomeDigest');
+    if (digest) home.insertBefore(card, digest); else {
+      var lsfoot = home.querySelector('.lsfoot');
+      if (lsfoot) home.insertBefore(card, lsfoot); else home.appendChild(card);
+    }
+  }
+
+  function boot(){ injectYearInReview(); injectDigest(); }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(boot, 220);
+  else document.addEventListener('DOMContentLoaded', boot);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(boot, 220); });
+
+  window.LS_RECAP = { injectDigest: injectDigest, injectYearInReview: injectYearInReview, computeRecap: computeRecap };
+})();
 </script>
+
+<style id="ls-recap-styles">
+/* Q3 #13 · WEEKLY DIGEST card — compact, present when 1+ sessions logged in last 7 days */
+.lsHomeDigest{margin:18px 14px 20px;padding:18px 20px 20px;background:#0f1316;border:1px solid #37422f;border-left:3px solid #c79654;border-radius:10px;font-family:Georgia,serif}
+.lsDigest__head{margin-bottom:14px}
+.lsDigest__kicker{font-size:10px;letter-spacing:0.3em;color:#c79654;margin-bottom:4px}
+.lsDigest__title{margin:0;font-size:18px;color:#f3d9a0;letter-spacing:0.04em;font-weight:600}
+.lsDigest__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}
+.lsDigest__cell{padding:10px 12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:6px}
+.lsDigest__cellKicker{font-size:9px;letter-spacing:0.22em;color:#8aa37a;margin-bottom:4px}
+.lsDigest__cellValue{font-size:16px;color:#f3d9a0;letter-spacing:0.02em;line-height:1.2}
+.lsDigest__cellMeta{margin-top:4px;font-size:10px;color:#9ca99b;letter-spacing:0.04em;font-style:italic}
+.lsDigest__discovery{margin:10px 0 0;padding:8px 12px;font-size:13px;color:#d2cdb8;background:rgba(138,163,122,0.08);border-left:2px solid #8aa37a;border-radius:3px;line-height:1.5}
+.lsDigest__discovery em{color:#8aa37a;font-style:italic}
+.lsDigest__discovery strong{color:#f3d9a0;font-weight:600}
+
+/* Year in Review — Dec 15–Jan 10 moment card */
+.lsHomeYir{margin:24px 14px 20px;padding:0;background:#0b0f10;border:1px solid #c5a93a;border-radius:14px;overflow:hidden;font-family:Georgia,serif;box-shadow:0 6px 40px rgba(197,169,58,0.18)}
+.lsYir__hero{padding:28px 24px 20px;background:linear-gradient(140deg,#1a1611 0%,#0b0f10 55%,#1a1611 100%);border-bottom:1px solid rgba(197,169,58,0.3);text-align:center}
+.lsYir__hero-kicker{font-size:10px;letter-spacing:0.38em;color:#c5a93a;margin-bottom:8px}
+.lsYir__hero-title{margin:0;font-size:52px;color:#f3d9a0;letter-spacing:0.04em;font-weight:500;line-height:1}
+.lsYir__hero-sub{margin-top:10px;font-size:12px;color:#9ca99b;letter-spacing:0.14em;font-style:italic}
+.lsYir__section{padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.lsYir__section:last-of-type{border-bottom:none}
+.lsYir__sectionKicker{font-size:9px;letter-spacing:0.32em;color:#c79654;margin-bottom:12px}
+.lsYir__top{display:flex;flex-direction:column;gap:8px}
+.lsYir__topItem{display:flex;align-items:center;gap:14px;padding:10px 12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:6px}
+.lsYir__topRank{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:#c5a93a;color:#141811;border-radius:50%;font-weight:600;font-size:13px;flex:none}
+.lsYir__topMeta{flex:1;min-width:0}
+.lsYir__topMeta strong{display:block;color:#f3d9a0;font-size:15px;font-weight:600;letter-spacing:0.02em;line-height:1.2}
+.lsYir__topMeta em{display:block;color:#9ca99b;font-size:11px;letter-spacing:0.08em;margin-top:2px;font-style:italic}
+.lsYir__lanes{display:flex;flex-direction:column;gap:7px}
+.lsYir__laneRow{display:grid;grid-template-columns:70px 1fr 38px;gap:10px;align-items:center}
+.lsYir__laneLabel{font-size:10px;letter-spacing:0.18em;color:#d2cdb8}
+.lsYir__laneTrack{height:9px;background:rgba(255,255,255,0.05);border-radius:999px;overflow:hidden}
+.lsYir__laneFill{height:100%;border-radius:999px;transition:width 0.6s ease-out}
+.lsYir__lanePct{text-align:right;font-size:11px;color:#9ca99b;font-variant-numeric:tabular-nums}
+.lsYir__line{margin:8px 0;font-size:13.5px;line-height:1.55;color:#d2cdb8}
+.lsYir__line em{color:#8aa37a;font-style:italic}
+.lsYir__line strong{color:#f3d9a0;font-weight:600}
+.lsYir__foot{padding:14px 24px 18px;font-size:9px;letter-spacing:0.3em;color:#5a6450;text-align:center;background:#0a0d0e}
+</style>
 
 <style id="ls-navigate-styles">
 /* HOME navigate card */
