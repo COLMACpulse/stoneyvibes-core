@@ -140,22 +140,23 @@ const values=[64,48,25,58,72],labels=['Uplift','Calm','Sedation','Clarity','Stea
   const old=box.querySelector('.stash-direct-row');
   if(old)old.remove();
   if(directTerp){
+   // Insert chips right before the session-averaged readout table, matching initial build order
    const chipsHtml=buildChips(directTerp);
-   const marker=box.querySelector('.stash-perceived-disc-head');
+   const marker=box.querySelector('.terp-readout');
    const temp=document.createElement('div');temp.innerHTML=chipsHtml;
-   marker.after(temp.firstElementChild);
+   if(marker)marker.before(temp.firstElementChild);
   }
   const toggle=box.querySelector('.stash-terp-capture-toggle');
-  if(toggle)toggle.textContent=(directTerp?'Edit direct impression':'Capture direct impression')+' \u2192';
+  if(toggle)toggle.textContent=(directTerp?'Update what you smell':'What do you smell?')+' \u2192';
  };
 
  const decorate=async()=>{const card=detail.querySelector('.stashDetailCard');if(!card||card.querySelector('.stash-perceived-disc'))return;const id=selectedStashId;try{const stats=await computePatternStats();if(id!==selectedStashId||!card.isConnected||card.querySelector('.stash-perceived-disc'))return;const row=stats.rows.find(r=>r.stashId===String(id));if(!row)return;
   const strain=loadStash().find(s=>String(s.id)===String(id));
   const directTerp=strain&&strain.terpenes&&Object.keys(strain.terpenes).length?strain.terpenes:null;
-  const captureToggle='<button type="button" class="stash-terp-capture-toggle" aria-expanded="false">'+(directTerp?'Edit direct impression':'Capture direct impression')+' \u2192</button>';
+  const captureToggle='<button type="button" class="stash-terp-capture-toggle" aria-expanded="false">'+(directTerp?'Update what you smell':'What do you smell?')+' \u2192</button>';
   const box=document.createElement('section');
   box.className='stash-perceived-disc';
-  box.innerHTML='<div class="stash-perceived-disc-head"><strong>Perceived terpene profile</strong><p>From '+row.count+' linked sessions. Subjective observations, not lab measurements.</p></div>'+buildChips(directTerp)+terpReadout(row.terpEvidence,100)+captureToggle+buildCaptureForm(directTerp||{});
+  box.innerHTML='<div class="stash-perceived-disc-head"><strong>Perceived terpene profile</strong><p>From '+row.count+' linked sessions. Subjective observations, not lab measurements.</p></div>'+captureToggle+buildCaptureForm(directTerp||{})+buildChips(directTerp)+terpReadout(row.terpEvidence,100);
   card.querySelector('.detailBody').prepend(box);
 
   // Wire inline capture: toggle open, click levels, save/clear/cancel.
