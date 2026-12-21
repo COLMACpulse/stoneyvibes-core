@@ -545,16 +545,7 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 <!-- <script>window.plausible = window.plausible || function(){(window.plausible.q = window.plausible.q || []).push(arguments)}</script> -->
 </head>
 <body>
-<div id="lsAgeGate" role="dialog" aria-modal="true" aria-labelledby="lsAgeTitle">
-  <div class="box card p-gold">
-    <img class="sigil" src="assets/lunar-ascension-cutout.webp" alt="" width="676" height="700" style="width:90px">
-    <h2 id="lsAgeTitle">LIFTED STATES</h2>
-    <div class="caps" style="font-size:11px;color:var(--muted)">Personal observation · Private records</div>
-    <p id="lsAgeMsg">This app is for adults 21 and over. Are you 21 or older?</p>
-    <div id="lsAgeBtns"><button id="lsAgeYes" type="button">Yes, I'm 21+</button><button id="lsAgeNo" type="button">No</button></div>
-  </div>
-</div>
-<script>(function(){var KEY='ls_age_ok_v1',g=document.getElementById('lsAgeGate');var ok=false;try{ok=localStorage.getItem(KEY)==='1';}catch(e){}if(ok){g.remove();return;}document.documentElement.style.overflow='hidden';document.getElementById('lsAgeYes').onclick=function(){try{localStorage.setItem(KEY,'1');}catch(e){}document.documentElement.style.overflow='';g.remove();};document.getElementById('lsAgeNo').onclick=function(){document.getElementById('lsAgeMsg').textContent='LIFTED STATES is only for adults 21 and over. Come back when you are.';document.getElementById('lsAgeBtns').style.display='none';};})();</script>
+<!-- Age gate removed from the landing page. The landing is marketing — the gate still fires on app.html, where the actual journaling happens. Fine-print "21+ where cannabis is legal" remains in the footer. -->
 
 <header class="hero wrap">
   <div class="hero-top">
