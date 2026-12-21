@@ -668,13 +668,28 @@ body{
     });
   }
 
+  // Check URL params — ?sample=1 auto-loads sample mode (useful for cold shares)
+  function isSampleParam(){
+    try {
+      var qs = window.location.search || '';
+      if (qs.indexOf('sample=1') >= 0) return true;
+      if (qs.indexOf('sample=true') >= 0) return true;
+      if (qs.indexOf('demo=1') >= 0) return true;
+    } catch(e){}
+    return false;
+  }
+
   // Go
-  Promise.all([Promise.resolve(loadStash()), loadSessions()]).then(function(parts){
-    render(parts[0], parts[1]);
-  }).catch(function(e){
-    document.getElementById('root').innerHTML =
-      '<div class="empty">Something went wrong loading your data. <a href="/app.html">Open the app</a> and try again.</div>';
-  });
+  if (isSampleParam()){
+    renderSample();
+  } else {
+    Promise.all([Promise.resolve(loadStash()), loadSessions()]).then(function(parts){
+      render(parts[0], parts[1]);
+    }).catch(function(e){
+      document.getElementById('root').innerHTML =
+        '<div class="empty">Something went wrong loading your data. <a href="/app.html">Open the app</a> and try again.</div>';
+    });
+  }
 })();
 </script>
 </body>
