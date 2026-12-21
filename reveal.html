@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BLIND REVEAL · LIFTED STATES</title>
+<meta name="description" content="How often did the retail label match what you actually felt? The LIFTED STATES Blind Reveal shows your personal hit rate.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --bg:#0e120c;
+  --panel:#15190f;
+  --panel-2:#1b2013;
+  --ink:#f3e9c7;
+  --ink-soft:#d3c89d;
+  --gold:#d9b75d;
+  --gold-soft:#c5a93a;
+  --sage:#8fb16e;
+  --sage-ink:#cae0a8;
+  --amber:#e5a53c;
+  --rule:rgba(217,183,93,0.18);
+  --serif:Georgia, "Hoefler Text", "Times New Roman", serif;
+  --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--serif)}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(1200px 500px at 50% -100px, rgba(217,183,93,0.08), transparent 60%),
+    var(--bg);
+  padding:28px 18px 48px;
+  font-size:16px;
+  line-height:1.5;
+}
+.wrap{max-width:560px;margin:0 auto}
+
+/* Header */
+.brand{
+  text-align:center;
+  letter-spacing:0.3em;
+  font-size:11px;
+  color:var(--ink-soft);
+  text-decoration:none;
+  display:block;
+  margin-bottom:28px;
+}
+.brand span{color:var(--gold)}
+.pageTitle{
+  text-align:center;
+  font-size:30px;
+  letter-spacing:0.14em;
+  margin:0 0 6px;
+  color:var(--ink);
+  font-weight:400;
+}
+.pageSub{
+  text-align:center;
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:14px;
+  margin:0 0 32px;
+}
+
+/* Hero stat */
+.hero{
+  background:var(--panel);
+  border:1px solid var(--rule);
+  border-radius:4px;
+  padding:34px 22px 28px;
+  text-align:center;
+  margin-bottom:34px;
+  position:relative;
+}
+.hero__kicker{
+  font-size:10px;
+  letter-spacing:0.28em;
+  color:var(--gold);
+  margin-bottom:12px;
+}
+.hero__stat{
+  font-size:88px;
+  line-height:1;
+  font-weight:600;
+  color:var(--ink);
+  margin:0;
+  letter-spacing:-0.02em;
+}
+.hero__stat sup{font-size:34px;color:var(--gold-soft);vertical-align:top;margin-left:3px}
+.hero__sub{
+  margin-top:10px;
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:15px;
+  padding:0 8px;
+}
+.hero__meta{
+  margin-top:18px;
+  padding-top:18px;
+  border-top:1px solid var(--rule);
+  font-size:11px;
+  color:var(--ink-soft);
+  letter-spacing:0.12em;
+}
+.hero__meta strong{color:var(--ink)}
+
+.shareRow{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.shareBtn{
+  background:transparent;
+  color:var(--gold);
+  border:1px solid var(--gold-soft);
+  padding:9px 18px;
+  font-size:11px;
+  letter-spacing:0.22em;
+  font-family:var(--serif);
+  border-radius:3px;
+  cursor:pointer;
+  transition:background 0.15s,color 0.15s;
+}
+.shareBtn:hover{background:var(--gold-soft);color:var(--bg)}
+
+/* Scorecards */
+.sectionTitle{
+  font-size:11px;
+  letter-spacing:0.3em;
+  color:var(--gold);
+  text-align:center;
+  margin:14px 0 20px;
+}
+.sectionSub{
+  text-align:center;
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:13px;
+  margin-bottom:22px;
+}
+
+.card{
+  background:var(--panel-2);
+  border:1px solid var(--rule);
+  border-radius:4px;
+  padding:18px 18px 16px;
+  margin-bottom:14px;
+}
+.card.mismatch{
+  border-color:rgba(229,165,60,0.55);
+  background:linear-gradient(180deg, rgba(229,165,60,0.06), rgba(27,32,19,1));
+}
+.card.match{
+  border-color:rgba(143,177,110,0.4);
+}
+.card.inconclusive{
+  border-color:rgba(255,255,255,0.08);
+  opacity:0.82;
+}
+
+.card__name{
+  font-size:18px;
+  color:var(--ink);
+  margin:0 0 10px;
+  letter-spacing:0.02em;
+}
+.card__badge{
+  display:inline-block;
+  font-size:10px;
+  letter-spacing:0.28em;
+  padding:3px 10px;
+  border-radius:2px;
+  font-family:var(--sans);
+  font-weight:600;
+}
+.card__badge.mismatch{background:rgba(229,165,60,0.14);color:var(--amber);border:1px solid rgba(229,165,60,0.4)}
+.card__badge.match{background:rgba(143,177,110,0.12);color:var(--sage-ink);border:1px solid rgba(143,177,110,0.4)}
+.card__badge.inconclusive{background:rgba(255,255,255,0.04);color:var(--ink-soft);border:1px solid rgba(255,255,255,0.1)}
+
+.card__compare{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0;
+  margin-top:14px;
+  border-top:1px solid var(--rule);
+}
+.card__col{
+  padding:12px 4px 4px;
+  text-align:center;
+}
+.card__col + .card__col{border-left:1px solid var(--rule)}
+.card__col__label{
+  font-size:10px;
+  letter-spacing:0.22em;
+  color:var(--ink-soft);
+  margin-bottom:6px;
+}
+.card__col__value{
+  font-size:18px;
+  color:var(--ink);
+  letter-spacing:0.08em;
+  font-weight:500;
+}
+.card__col__value.indica{color:#b599d6}
+.card__col__value.sativa{color:var(--sage-ink)}
+.card__col__value.hybrid{color:var(--gold)}
+.card__col__value.unknown{color:var(--ink-soft);font-style:italic;font-size:14px}
+
+.card__meta{
+  margin-top:12px;
+  font-size:11px;
+  color:var(--ink-soft);
+  letter-spacing:0.08em;
+  text-align:center;
+}
+.card__moods{
+  margin-top:10px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  justify-content:center;
+}
+.moodChip{
+  font-size:9px;
+  letter-spacing:0.18em;
+  padding:2px 7px;
+  border-radius:2px;
+  color:var(--ink-soft);
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+  font-family:var(--sans);
+}
+
+/* Empty state */
+.empty{
+  text-align:center;
+  padding:60px 20px;
+  color:var(--ink-soft);
+  font-style:italic;
+  font-size:15px;
+  line-height:1.6;
+}
+.empty a{color:var(--gold)}
+
+/* Explanation */
+.explain{
+  margin-top:40px;
+  padding:22px 20px;
+  background:var(--panel);
+  border:1px solid var(--rule);
+  border-radius:4px;
+  font-size:13px;
+  color:var(--ink-soft);
+  line-height:1.65;
+}
+.explain h3{
+  font-size:11px;
+  letter-spacing:0.28em;
+  color:var(--gold);
+  margin:0 0 10px;
+}
+.explain p{margin:0 0 10px}
+.explain p:last-child{margin-bottom:0}
+
+/* Footer */
+.footer{
+  margin-top:32px;
+  text-align:center;
+  font-size:11px;
+  color:var(--ink-soft);
+  letter-spacing:0.2em;
+}
+.footer a{color:var(--gold)}
+
+/* Toast */
+.toast{
+  position:fixed;
+  bottom:28px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--panel);
+  color:var(--ink);
+  padding:10px 22px;
+  border-radius:4px;
+  border:1px solid var(--gold-soft);
+  font-size:12px;
+  letter-spacing:0.2em;
+  font-family:var(--sans);
+  opacity:0;
+  transition:opacity 0.2s;
+  pointer-events:none;
+  z-index:999;
+}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="/">LIFTED <span>·</span> STATES</a>
+  <h1 class="pageTitle">BLIND REVEAL</h1>
+  <p class="pageSub">the retail label vs. what you actually felt</p>
+
+  <div id="root"></div>
+
+  <div class="footer">
+    <a href="/app.html">← back to the app</a>
+    &nbsp; · &nbsp;
+    <a href="/">liftedstates.com</a>
+  </div>
+</div>
+
+<div id="toast" class="toast">copied</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var DB_NAME = 'stoneyvibes_db_v1';
+  var DB_VERSION = 2;
+  var STORE = 'sessions';
+  var STASH_KEY = 'sv_stash_v1';
+
+  // Classical expectation mapping
+  var INDICA_MOODS = ['CALM','HEAVY','MELLOW','QUIET'];
+  var SATIVA_MOODS = ['FOCUSED','WIRED','SOCIAL'];
+
+  function openDB(){
+    return new Promise(function(resolve, reject){
+      try {
+        var req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onsuccess = function(){ resolve(req.result); };
+        req.onerror = function(){ reject(req.error); };
+        req.onupgradeneeded = function(){
+          // If DB doesn't exist yet, create empty — nothing to show
+          var db = req.result;
+          if (!db.objectStoreNames.contains(STORE)){
+            db.createObjectStore(STORE, { keyPath: 'id' });
+          }
+        };
+      } catch(e){ reject(e); }
+    });
+  }
+
+  function loadSessions(){
+    return openDB().then(function(db){
+      return new Promise(function(resolve){
+        try {
+          var tx = db.transaction(STORE, 'readonly');
+          var store = tx.objectStore(STORE);
+          var req = store.getAll();
+          req.onsuccess = function(){ resolve(req.result || []); };
+          req.onerror = function(){ resolve([]); };
+        } catch(e){ resolve([]); }
+      });
+    }).catch(function(){ return []; });
+  }
+
+  function loadStash(){
+    try {
+      return JSON.parse(localStorage.getItem(STASH_KEY) || '[]') || [];
+    } catch(e){ return []; }
+  }
+
+  // Score a single stash's observed lean from its sessions
+  function observedLeanForStash(stashId, sessions){
+    var i = 0, s = 0, sessCount = 0, moods = {};
+    for (var k = 0; k < sessions.length; k++){
+      var sess = sessions[k];
+      if (sess.stashId !== stashId) continue;
+      sessCount++;
+      var mArr = Array.isArray(sess.mood) ? sess.mood : [];
+      for (var j = 0; j < mArr.length; j++){
+        var m = String(mArr[j]).toUpperCase().replace(/ /g,'_');
+        moods[m] = (moods[m] || 0) + 1;
+        if (INDICA_MOODS.indexOf(m) >= 0) i++;
+        if (SATIVA_MOODS.indexOf(m) >= 0) s++;
+      }
+    }
+    var lean = null;
+    if (i === 0 && s === 0){
+      lean = null;
+    } else if (i > s * 1.3){
+      lean = 'INDICA';
+    } else if (s > i * 1.3){
+      lean = 'SATIVA';
+    } else {
+      lean = 'HYBRID';
+    }
+    return { lean: lean, sessions: sessCount, moods: moods, iScore: i, sScore: s };
+  }
+
+  function isMatch(retail, observed){
+    if (!retail) return null;
+    if (!observed) return null;
+    if (retail === 'HYBRID') return true; // hybrid is tolerant
+    return retail === observed;
+  }
+
+  function topMoods(moodsObj, limit){
+    var arr = Object.keys(moodsObj).map(function(k){ return [k, moodsObj[k]]; });
+    arr.sort(function(a,b){ return b[1] - a[1]; });
+    return arr.slice(0, limit || 5).map(function(x){ return x[0].replace(/_/g,' '); });
+  }
+
+  function renderEmpty(){
+    document.getElementById('root').innerHTML =
+      '<div class="empty">'+
+        'You haven\u2019t logged any sessions on this device yet.<br><br>'+
+        'Log a few sessions against named stash entries in '+
+        '<a href="/app.html">the app</a>, then come back here.<br><br>'+
+        'This page reveals how often the retail label matched what you actually felt.'+
+      '</div>';
+  }
+
+  function renderNoLabels(){
+    document.getElementById('root').innerHTML =
+      '<div class="empty">'+
+        'You have sessions logged, but none of your stash entries have a retail label (INDICA / SATIVA / HYBRID) set yet.<br><br>'+
+        'Add retail labels to your <a href="/app.html">stash entries</a> so we can compare what the label claimed against what you observed.'+
+      '</div>';
+  }
+
+  function render(stash, sessions){
+    if (!sessions || sessions.length === 0){
+      return renderEmpty();
+    }
+
+    // For each stash entry with a retail category and sessions logged, compute
+    var rows = [];
+    var matches = 0, total = 0;
+    for (var i = 0; i < stash.length; i++){
+      var item = stash[i];
+      if (!item || !item.id) continue;
+      var retail = (item.category || '').toUpperCase();
+      if (!retail || ['INDICA','SATIVA','HYBRID'].indexOf(retail) < 0) continue;
+      var obs = observedLeanForStash(item.id, sessions);
+      if (obs.sessions === 0) continue; // no sessions logged for this stash
+      var match = isMatch(retail, obs.lean);
+      var status = 'inconclusive';
+      if (match === true){ status = 'match'; matches++; total++; }
+      else if (match === false){ status = 'mismatch'; total++; }
+      // inconclusive doesn't count toward total
+      rows.push({ item: item, retail: retail, obs: obs, status: status });
+    }
+
+    if (rows.length === 0){
+      return renderNoLabels();
+    }
+
+    var hitRate = total > 0 ? Math.round((matches / total) * 100) : null;
+
+    var html = '';
+
+    // Hero
+    html += '<div class="hero">';
+    html += '<div class="hero__kicker">PERSONAL HIT RATE</div>';
+    if (hitRate === null){
+      html += '<div class="hero__stat" style="font-size:40px">INCONCLUSIVE</div>';
+      html += '<div class="hero__sub">Log a few more sessions with mood tags to produce a hit rate.</div>';
+    } else {
+      html += '<p class="hero__stat">'+ hitRate +'<sup>%</sup></p>';
+      html += '<div class="hero__sub">of retail labels matched what you actually felt</div>';
+    }
+    html += '<div class="hero__meta">';
+    html += '<strong>'+ sessions.length +'</strong> sessions &nbsp;·&nbsp; '+
+            '<strong>'+ rows.length +'</strong> specimens &nbsp;·&nbsp; '+
+            '<strong>'+ total +'</strong> scored';
+    html += '</div>';
+    html += '<div class="shareRow">';
+    html += '<button class="shareBtn" id="copyBtn">COPY SUMMARY</button>';
+    html += '<button class="shareBtn" id="shareBtn">SHARE</button>';
+    html += '</div>';
+    html += '</div>';
+
+    // Section title
+    html += '<div class="sectionTitle">SPECIMENS, BY LABEL</div>';
+    html += '<div class="sectionSub">one card per stash entry you\u2019ve logged against</div>';
+
+    // Sort: mismatches first (the thesis evidence)
+    rows.sort(function(a,b){
+      var order = { mismatch: 0, match: 1, inconclusive: 2 };
+      return order[a.status] - order[b.status];
+    });
+
+    // Scorecards
+    for (var k = 0; k < rows.length; k++){
+      var r = rows[k];
+      html += '<div class="card '+ r.status +'">';
+      html += '<h3 class="card__name">'+ escapeHtml(r.item.name || 'UNNAMED') +'</h3>';
+      if (r.status === 'mismatch'){
+        html += '<span class="card__badge mismatch">LABEL &ne; EXPERIENCE</span>';
+      } else if (r.status === 'match'){
+        html += '<span class="card__badge match">LABEL MATCHED</span>';
+      } else {
+        html += '<span class="card__badge inconclusive">INCONCLUSIVE</span>';
+      }
+
+      html += '<div class="card__compare">';
+      html += '<div class="card__col">';
+      html += '<div class="card__col__label">LABEL SAID</div>';
+      html += '<div class="card__col__value '+ r.retail.toLowerCase() +'">'+ r.retail +'</div>';
+      html += '</div>';
+      html += '<div class="card__col">';
+      html += '<div class="card__col__label">YOU FELT</div>';
+      if (r.obs.lean){
+        html += '<div class="card__col__value '+ r.obs.lean.toLowerCase() +'">'+ r.obs.lean +'</div>';
+      } else {
+        html += '<div class="card__col__value unknown">no mood signal</div>';
+      }
+      html += '</div>';
+      html += '</div>';
+
+      html += '<div class="card__meta">'+ r.obs.sessions +' session'+ (r.obs.sessions===1?'':'s') +' logged</div>';
+
+      var moods = topMoods(r.obs.moods, 6);
+      if (moods.length){
+        html += '<div class="card__moods">';
+        for (var m = 0; m < moods.length; m++){
+          html += '<span class="moodChip">'+ escapeHtml(moods[m]) +'</span>';
+        }
+        html += '</div>';
+      }
+
+      html += '</div>';
+    }
+
+    // Explanation
+    html += '<div class="explain">';
+    html += '<h3>HOW THIS IS SCORED</h3>';
+    html += '<p>Each session you logged includes a set of mood tags you picked (CALM, FOCUSED, WIRED, HEAVY, SOCIAL, QUIET, MELLOW, etc).</p>';
+    html += '<p>Classical expectation: INDICA labels should predominantly produce CALM, HEAVY, MELLOW, QUIET. SATIVA labels should produce FOCUSED, WIRED, SOCIAL. HYBRID is tolerant &mdash; it counts as a match against either lean.</p>';
+    html += '<p>If your sessions for a specimen tilted the opposite direction from the label, that\'s a MISMATCH. The hit rate is matches divided by the total scored specimens. Inconclusive specimens (not enough mood signal) are excluded.</p>';
+    html += '<p>This is one indicator, not a verdict. Mood is one dimension of experience and tolerance, setting, and intent all shape it.</p>';
+    html += '</div>';
+
+    var root = document.getElementById('root');
+    root.innerHTML = html;
+
+    // Wire buttons
+    var summaryText = buildSummary(hitRate, total, rows, sessions.length);
+    var copyBtn = document.getElementById('copyBtn');
+    var shareBtn = document.getElementById('shareBtn');
+    if (copyBtn){
+      copyBtn.onclick = function(){
+        copyText(summaryText);
+      };
+    }
+    if (shareBtn){
+      shareBtn.onclick = function(){
+        if (navigator.share){
+          navigator.share({
+            title: 'My LIFTED STATES Blind Reveal',
+            text: summaryText,
+            url: 'https://liftedstates.com'
+          }).catch(function(){});
+        } else {
+          copyText(summaryText);
+        }
+      };
+    }
+  }
+
+  function buildSummary(hitRate, total, rows, allSessions){
+    var mismatches = rows.filter(function(r){ return r.status === 'mismatch'; }).length;
+    var lines = [];
+    if (hitRate !== null){
+      lines.push('Retail labels matched my actual experience ' + hitRate + '% of the time.');
+    }
+    lines.push(allSessions + ' blind-logged sessions across ' + rows.length + ' specimens' + (total ? ' (' + total + ' scored)' : '') + '.');
+    if (mismatches > 0){
+      lines.push(mismatches + ' label(s) did NOT line up with what I observed.');
+    }
+    lines.push('Built with LIFTED STATES \u2014 liftedstates.com');
+    return lines.join('\n\n');
+  }
+
+  function copyText(text){
+    var toast = document.getElementById('toast');
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(function(){ toast.classList.remove('show'); }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        showToast('copied');
+      }).catch(function(){
+        showToast('copy failed');
+      });
+    } else {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('copied');
+      } catch(e){
+        showToast('copy failed');
+      }
+    }
+  }
+
+  function escapeHtml(s){
+    return String(s || '').replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+
+  // Go
+  Promise.all([Promise.resolve(loadStash()), loadSessions()]).then(function(parts){
+    render(parts[0], parts[1]);
+  }).catch(function(e){
+    document.getElementById('root').innerHTML =
+      '<div class="empty">Something went wrong loading your data. <a href="/app.html">Open the app</a> and try again.</div>';
+  });
+})();
+</script>
+</body>
+</html>
