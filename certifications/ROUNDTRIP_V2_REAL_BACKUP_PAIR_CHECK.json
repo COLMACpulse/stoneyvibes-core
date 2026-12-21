@@ -1,0 +1,66 @@
+{
+  "artifact": "LIFTED STATES Real-Backup Round-Trip Context Preservation Pair Check",
+  "status": "PASS_PAIR_CONTEXT",
+  "timestamp_run": "2026-12-21T16:15:00Z",
+  "liveSite": "https://liftedstates.com",
+  "deployedCommit_at_export": "cfa3d99",
+  "tool": "EXPORT_PAIR_CHECK logic applied to real user backup pair",
+  "patchBase": "CHEEBS Export Context Preservation & Round-Trip Certification Gauntlet v1.0 (20 Dec 2026)",
+
+  "inputs": {
+    "V1": {
+      "file": "lifted_states_export_v1B.json",
+      "sha256": "5086ad968e9101a83c170075285ce5d05fee832904b55106a833a7bcc7bb143e",
+      "exportedAt": "2026-12-21T15:44:49.277Z",
+      "sizeBytes": 29090677
+    },
+    "V2": {
+      "file": "lifted_states_full_backup_v2.json",
+      "sha256": "e061f59dc51aa0e63016ddfbafae5dd536c888f80e7305e95fb85378d0a9ae0d",
+      "exportedAt": "2026-12-21T16:12:19.215Z",
+      "sizeBytes": 29083968
+    },
+    "time_between_exports_seconds": 1649,
+    "same_source_device": true,
+    "user_attestation": "same unchanged journal, exported sequentially from the deployed patched build"
+  },
+
+  "aggregates": {
+    "stash": { "shared": 15, "onlyV1": 0, "onlyV2": 0 },
+    "sessions": { "shared": 13, "onlyV1": 0, "onlyV2": 0 },
+    "edibles": { "shared": 0, "onlyV1": 0, "onlyV2": 0 }
+  },
+
+  "results": {
+    "sessionFieldsCompared": 104,
+    "sessionContextChanges": 0,
+    "edibleFieldsCompared": 0,
+    "edibleContextChanges": 0,
+    "observationFieldChanges": 0,
+    "audioChannelsInV2": 0,
+    "identitiesMatch": true
+  },
+
+  "verdict": "PASS",
+
+  "interpretation": [
+    "A V1 export and a V2 export of the same unchanged real journal round-trip to each other with ZERO context-field changes across all 104 audited session context fields (13 sessions × 8 fields).",
+    "All 15 stash entries and 13 sessions are present and identical in both exports. No orphans, no drift.",
+    "Six additional observation fields (stashId, mood, terpenes, transcriptText, photoDataUrl, createdAt) match exactly.",
+    "This is the definitive real-backup verification of the context-preservation patch deployed as commit cfa3d99.",
+    "Historical comparison: the same journal on 8 December 2026 (pre-patch) showed 66/104 context-property changes. Today, 21 December 2026 (post-patch), the same journal shows 0/104. The patch functions as certified."
+  ],
+
+  "privacy": [
+    "This artifact contains only aggregate counts and cryptographic hashes.",
+    "No raw session IDs, stash labels, mood tags, perceived-terpene values, timestamps, notes, photos, or audio data are included.",
+    "The input files were read in private temporary storage and are not distributed."
+  ],
+
+  "limits": [
+    "This certification applies to one real journal at one moment in time. Other users' journals may surface other patterns.",
+    "The pair was exported 27:30 apart. User attestation that no edits happened between the two exports is the required precondition.",
+    "Physical iPhone Safari rendering of the patched build is not certified by this artifact. See docs/SMOKE_TEST_IPHONE.md for that pass.",
+    "Historical records predating patch cfa3d99 retain whatever context values were saved at write time. The patch stops future fabrication; it does not retroactively repair past values."
+  ]
+}
