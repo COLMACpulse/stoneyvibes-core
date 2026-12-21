@@ -1,0 +1,26 @@
+LIFTED STATES — Proprietary License
+Copyright (c) 2025–2026 Range Art and Design LLC. All rights reserved.
+
+This repository is published for review, demonstration, and verification of
+the LIFTED STATES observation app. The source code and all accompanying
+materials are copyrighted by Range Art and Design LLC.
+
+No permission is granted to copy, modify, redistribute, sublicense, host,
+serve, deploy, or commercialize this software or any derivative work, in
+whole or in part, without a written and signed agreement with the copyright
+holder.
+
+Independent verification of the app's behavior — running the code in an
+isolated local environment to reproduce the published certifications or to
+audit the architecture — is permitted and encouraged. Any other use
+requires prior written permission.
+
+The research artifacts referenced by this repository (the CHEEBS research
+stack, the Observational Integrity Audit, and the Round-Trip Certification
+Gauntlet) are governed by their own terms and are not redistributed here.
+
+Trademarks, brand names, and visual identity (including LIFTED STATES,
+COLMAC TOOLWORKS, Range Art and Design) are retained by their owner.
+
+For licensing, acquisition, partnership, or republication inquiries,
+contact Range Art and Design LLC.

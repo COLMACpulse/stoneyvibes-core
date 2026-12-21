@@ -1,109 +1,100 @@
-# RC6 — Personal Intelligence Gauntlet
-See RELEASE_NOTES.md for changes and limitations.
+# LIFTED STATES
 
-# Lifted States v1.0 RC5 — Instrument Mastery
-Core logic, language, and experiments for # Lifted States
+A personal cannabis observation app. Private, local-only, offline-capable.
+No account. No backend. No analytics on your sessions.
 
-**Lifted States helps experienced cannabis users feel clear, grounded, and intentional — without shame, paranoia, or bullshit.**
+Live at **https://liftedstates.com**
 
-This project is built around one core rule:
+## What it is
 
-> A signal is only considered real if it survives isolation and repeats across parallel, independent branches under comparable conditions.
+LIFTED STATES is a journal, not a strain-review site, recommendation engine
+or social feed. The design rule is simple:
 
----
+> Personal observation and empirical reference are kept in separate lanes.
+> They are never fused. A shared specimen is linked only by the user's
+> explicit attestation. No cross-domain score, identity inference, or
+> fabricated measurement is ever produced.
 
-## What This Is
+The app records what you actually observed — mood tags, perceived terpene
+presence, visual gauges, smell signals, direct terpene impression — against
+a stash of items you own. It computes similarity (AFFINITY) only when you
+explicitly recorded both the consumption method AND the time period.
+Everything else stays UNKNOWN by design.
 
-Lifted States is not:
-- a strain review app
-- a recommendation engine
-- a social feed
-- a marketplace
+## Architecture
 
-Lifted States *is*:
-- a personal signal-mapping system
-- a tool for awareness, not consumption
-- a way to separate noise from truth
-- a record of how cannabis actually affects *you*
+**Two lanes, one firewall:**
 
-No judgment.  
-No optimization pressure.  
-No performative wellness.
+1. **Personal observation lane** — your records, tags, impressions, COA
+   captures. Lives entirely in browser IndexedDB on your device.
+2. **Empirical reference lane** — the CHEEBS research stack (not bundled
+   in this repo; available to acquirers under separate terms).
 
----
+These lanes do not merge. Ever. The connection between a personal
+observation and an empirical chemistry record requires explicit user
+attestation of specimen identity, nothing more.
 
-## How It Works (At a High Level)
+## Audit trail
 
-1. You log a session (optional, lightweight).
-2. You answer simple questions shortly after.
-3. Patterns are only acknowledged when:
-   - they repeat
-   - they survive time
-   - they appear across different conditions
+This codebase has been independently audited:
 
-Nothing is “true” because it felt strong once.
+- **CHEEBS Observational Integrity Audit** — compared real V1 and V2
+  backups against the reconciliation contract.
+- **Round-Trip Context Preservation Gauntlet v1.0** — certified the
+  context-preservation patch applied in this build (commit `cfa3d99`),
+  with 28/28 passing unit tests and a certified source diff.
+- **Live site certification** — in-page round-trip pair check executed
+  against the deployed https://liftedstates.com build, PASS verdict,
+  0 context changes across 40 session fields and 9 edible fields.
+  See `certifications/ROUNDTRIP_V1_LIVE_PAIR_CHECK.json`.
 
----
+## Repository layout
 
-## Data Philosophy
+| Path | What it is |
+|---|---|
+| `index.html` | Landing page |
+| `app.html` | The LS application |
+| `context-integrity.js` | Context-preservation boundary module (`LSContext`) |
+| `affinity.js` | Similarity scoring (requires recognized method + period) |
+| `lifted-ui.js` | Session capture UI enhancements |
+| `match.html` | Budtender QR landing |
+| `claim.html`, `privacy.html` | Supporting pages |
+| `assets/` | Fonts, icons, vendor libs |
+| `certifications/` | Durable audit artifacts |
+| `LICENSE` | Proprietary license. All rights reserved. |
 
-- User data belongs to the user.
-- Anonymity is optional.
-- No selling data.
-- No external training use without explicit consent.
+## Build and run locally
 
-Patterns matter more than intensity.
+No build step. Static files. Serve the folder with any static server:
 
----
+```sh
+python3 -m http.server 8080
+# or
+npx serve .
+```
 
-## Language Policy
+Then open `http://localhost:8080/app.html`. The age gate must be cleared
+on first run. All data stored locally; nothing is sent to a server.
 
-This is a mature product for experienced users.
+## Verifying an export
 
-Plain language is allowed.  
-Scientific thinking is required.  
-The word “bullshit” is used intentionally and sparingly.
+To verify a backup round-trips cleanly, use the `EXPORT_PAIR_CHECK.html`
+tool from the CHEEBS Round-Trip Certification Gauntlet. Export a V1 and
+a V2 from your journal with no edits in between, drop both into the
+checker, confirm PASS verdict.
 
----
+## Status
 
-## Project Status
+- Platform: web (Chromium verified, iPhone Safari pending)
+- Build: `cfa3d99` as of 2026-12-20 (round-trip certified)
+- License: proprietary — see `LICENSE`
+- Contact: Range Art and Design LLC
 
-- Kernel: **Frozen**
-- Rules engine: **In progress**
-- UI/UX: **Pending**
-- Code: **Intentionally minimal (v1)**
+## Not in this repository
 
----
+- The CHEEBS empirical research stack (5 packages)
+- Proprietary math (Kernel V1.0, State Engineering Framework)
+- Design assets and brand identity files
 
-## Guiding Principle
-
-Clarity beats novelty.  
-Signal beats story.  
-Grounded beats hype.
-# stoneyvibes-core
-
-Core experiments, logic, and vibe research.
-
-This repo contains:
-- index.html — first live prototype
-- README.md — project context
-
-Built mobile-first. More coming.
-
-Current candidate: RC4 — Visual reconciliation. See RELEASE_NOTES.md.
-
-## RC7
-Ten independent instrument views; see RELEASE_NOTES.md for scope and certification limits.
-
-RC8: run qa/render_capture.py for in-memory visual captures. See release notes for limits.
-
-RC9: see RELEASE_NOTES.md for composition changes and limitations.
-
-## RC10
-Cinematic presentation update; see RELEASE_NOTES.md for actual tests and limitations.
-
-## RC11
-Screen-specific composition; see RELEASE_NOTES.md. Commerce deferred.
-
-## RC12
-See RELEASE_NOTES.md for visual changes and certification limitations. Commerce remains frozen.
+These are governed by separate agreements. Available to serious
+acquirers under NDA.
