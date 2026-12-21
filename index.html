@@ -566,7 +566,31 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
   <div class="ctaRow" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center;margin-top:8px">
     <a class="btn" href="app.html">Open Lifted States</a>
     <a class="btn btnSecondary" href="#demos" style="background:transparent;color:var(--gold);border:1px solid rgba(217,183,93,0.4)">See the instruments first</a>
+    <button id="lsShareBtn" class="btn btnSecondary" type="button" style="background:transparent;color:var(--gold);border:1px solid rgba(217,183,93,0.4);font:inherit;cursor:pointer" aria-label="Share Lifted States">Share ↗</button>
   </div>
+  <script>
+  (function(){
+    var btn = document.getElementById('lsShareBtn');
+    if (!btn) return;
+    var url = 'https://liftedstates.com';
+    var title = 'LIFTED STATES';
+    var text = 'The plant reveals. Figure it out yourself. A private cannabis journal that never leaves your device. Free · $29 lifetime · 21+.';
+    btn.onclick = async function(){
+      if (navigator.share) {
+        try { await navigator.share({ title: title, text: text, url: url }); return; }
+        catch(e){ /* user cancelled — fall through to copy */ }
+      }
+      try {
+        await navigator.clipboard.writeText(text + ' ' + url);
+        var orig = btn.textContent;
+        btn.textContent = 'Link copied ✓';
+        setTimeout(function(){ btn.textContent = orig; }, 1800);
+      } catch(e) {
+        prompt('Copy and share:', text + ' ' + url);
+      }
+    };
+  })();
+  </script>
   <div class="fine">Free · No account · <a href="https://github.com/COLMACpulse/stoneyvibes-core/blob/main/certifications/ROUNDTRIP_V1_LIVE_PAIR_CHECK.json" target="_blank" rel="noopener">Round-trip certified</a> · Your records stay on your device</div>
 
   <!-- Cosmic state space hero -->
