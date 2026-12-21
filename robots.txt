@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://liftedstates.com/sitemap.xml
