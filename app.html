@@ -16373,5 +16373,113 @@ function forceRenderFingerprint(elId, blend){
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) render(); });
 })();
 </script>
+<script id="ls-upgrade-script">
+/* Lifted States — PRO upgrade card. Always-visible home card (hides when already PRO). Lets non-paying visitors see the paywall and preview what unlocks without first having to earn a signature. */
+(function LS_UPGRADE(){
+  'use strict';
+  var LS_CHECKOUT_URL = 'https://buy.stripe.com/dRmbJ1dLN65pdgf5rZcbC03';
+  var STYLE_ID = 'lsProCard-style';
+  if (!document.getElementById(STYLE_ID)) {
+    var st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = '#lsProCard{margin:16px 14px 20px;padding:20px 22px;background:linear-gradient(180deg,rgba(214,190,133,0.10) 0%,rgba(20,24,17,0.4) 100%);border:1px solid rgba(214,190,133,0.4);border-radius:10px;text-align:center}'
+      + '.lsPro__kicker{font-size:9px;letter-spacing:0.32em;color:#c5a93a;margin-bottom:10px;font-family:Georgia,serif}'
+      + '.lsPro__title{margin:0 0 8px;font-size:20px;color:#f3d9a0;font-family:Georgia,serif;font-weight:400;letter-spacing:0.04em}'
+      + '.lsPro__body{margin:0 0 16px;font-size:13px;color:#b5b9a6;font-family:Georgia,serif;line-height:1.55;font-style:italic}'
+      + '.lsPro__btnRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}'
+      + '.lsPro__buy{background:#c5a93a;color:#141811;border:0;padding:11px 20px;border-radius:4px;cursor:pointer;font-size:10px;letter-spacing:0.22em;font-weight:600;font-family:Georgia,serif}'
+      + '.lsPro__buy:hover{background:#e8c547}'
+      + '.lsPro__preview{background:transparent;color:#c5a93a;border:1px solid rgba(197,169,58,0.4);padding:10px 16px;border-radius:4px;cursor:pointer;font-size:10px;letter-spacing:0.22em;font-weight:600;font-family:Georgia,serif}'
+      + '.lsPro__preview:hover{background:rgba(214,190,133,0.1);border-color:#c5a93a}'
+      + '.lsPro__paste{display:inline-block;margin-top:10px;font-size:10px;color:#8a8f7e;cursor:pointer;background:transparent;border:0;letter-spacing:0.18em;font-family:Georgia,serif;text-decoration:underline;text-underline-offset:3px}'
+      + '.lsPro__paste:hover{color:#c5a93a}'
+      + '.lsPro__pasteBox{margin-top:12px;padding:12px;background:rgba(0,0,0,0.25);border:1px solid rgba(74,80,51,0.5);border-radius:6px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}'
+      + '.lsPro__pasteBox input{flex:1;min-width:180px;background:#0f130d;color:#e8dfc9;border:1px solid #3a4030;padding:8px 10px;border-radius:4px;font-family:ui-monospace,monospace;font-size:11px}'
+      + '.lsPro__pasteBox button{background:#4a5033;color:#f3d9a0;border:0;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:10px;letter-spacing:0.18em;font-family:Georgia,serif}'
+      + '.lsPro__pasteStatus{display:block;margin-top:8px;font-size:10px;color:#8a8f7e;font-style:italic;font-family:Georgia,serif;min-height:12px}';
+    document.head.appendChild(st);
+  }
+
+  function isPro() {
+    try { return !!(window.LS_REPORT && typeof window.LS_REPORT.isPro === 'function' && window.LS_REPORT.isPro()); }
+    catch (e) { return false; }
+  }
+
+  function card() {
+    var c = document.createElement('section');
+    c.id = 'lsProCard';
+    c.innerHTML = ''
+      + '<div class="lsPro__kicker">LIFTED STATES PRO</div>'
+      + '<h3 class="lsPro__title">$29 once · yours forever</h3>'
+      + '<p class="lsPro__body">Unlocks the Signature Report — a full personal strain profile card you can save, share with your budtender, or keep as a decision tool. No subscription. No account.</p>'
+      + '<div class="lsPro__btnRow">'
+      +   '<button class="lsPro__buy" type="button" id="lsProBuyBtn">GO PRO · $29 →</button>'
+      +   '<button class="lsPro__preview" type="button" id="lsProPreviewBtn">SEE WHAT UNLOCKS</button>'
+      + '</div>'
+      + '<button class="lsPro__paste" type="button" id="lsProPasteToggle">already bought? paste your license</button>'
+      + '<div class="lsPro__pasteBox" id="lsProPasteBox" hidden>'
+      +   '<input type="text" id="lsProLicenseInput" placeholder="paste license key here" autocomplete="off" spellcheck="false">'
+      +   '<button type="button" id="lsProActivateBtn">ACTIVATE</button>'
+      + '</div>'
+      + '<span class="lsPro__pasteStatus" id="lsProStatus"></span>';
+    return c;
+  }
+
+  function wire(el) {
+    el.querySelector('#lsProBuyBtn').onclick = function(){ window.open(LS_CHECKOUT_URL, '_blank', 'noopener'); };
+    el.querySelector('#lsProPreviewBtn').onclick = function(){
+      if (window.LS_REPORT && typeof window.LS_REPORT.openBudtenderDemo === 'function') {
+        window.LS_REPORT.openBudtenderDemo();
+      } else {
+        el.querySelector('#lsProStatus').textContent = 'Preview not ready yet — try again in a moment.';
+      }
+    };
+    var box = el.querySelector('#lsProPasteBox');
+    el.querySelector('#lsProPasteToggle').onclick = function(){
+      box.hidden = !box.hidden;
+      if (!box.hidden) { var i = el.querySelector('#lsProLicenseInput'); if (i) i.focus(); }
+    };
+    el.querySelector('#lsProActivateBtn').onclick = function(){
+      var input = el.querySelector('#lsProLicenseInput');
+      var status = el.querySelector('#lsProStatus');
+      var val = input ? input.value.trim() : '';
+      if (!val) { status.textContent = 'Paste a license key first.'; return; }
+      status.textContent = 'Verifying…';
+      Promise.resolve().then(function(){
+        if (window.LS_REPORT && typeof window.LS_REPORT.activateLicense === 'function') {
+          return window.LS_REPORT.activateLicense(val);
+        }
+        return null;
+      }).then(function(){
+        if (isPro()) { status.textContent = 'PRO activated. Thank you.'; render(); }
+        else { status.textContent = 'License not accepted. Check for typos or contact support.'; }
+      }).catch(function(e){
+        status.textContent = 'Activation failed: ' + (e && e.message ? e.message : 'unknown error');
+      });
+    };
+  }
+
+  function render() {
+    var home = document.getElementById('pageHome');
+    if (!home) return;
+    var existing = document.getElementById('lsProCard');
+    if (isPro()) { if (existing) existing.remove(); return; }
+    if (existing) return;
+    var c = card();
+    var lsfoot = home.querySelector('.lsfoot');
+    if (lsfoot) home.insertBefore(c, lsfoot); else home.appendChild(c);
+    wire(c);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', render);
+  } else {
+    render();
+  }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) render(); });
+
+  window.LS_UPGRADE = { render: render, isPro: isPro };
+})();
+</script>
 </body>
 </html>
