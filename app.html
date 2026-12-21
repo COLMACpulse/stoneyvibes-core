@@ -16462,22 +16462,34 @@ function forceRenderFingerprint(elId, blend){
   function render() {
     var home = document.getElementById('pageHome');
     if (!home) return;
-    var existing = document.getElementById('lsProCard');
-    if (isPro()) { if (existing) existing.remove(); return; }
-    if (existing) return;
-    var c = card();
-    // Prefer inserting INSIDE home-v2 layout, right after status row, so the card sits above the fold.
-    // Falls back to before .lsfoot if home-v2 layout isn't present.
+    if (isPro()) { var ex = document.getElementById('lsProCard'); if (ex) ex.remove(); return; }
+
+    // Find the BEST container available right now: inside home-v2 (above the fold) > before lsfoot (bottom fallback).
     var v2 = home.querySelector('#lsHomeV2');
     var v2Status = v2 && v2.querySelector('.lsHomeV2__status');
-    if (v2 && v2Status && v2Status.nextSibling) {
-      v2.insertBefore(c, v2Status.nextSibling);
-    } else if (v2 && v2Status) {
-      v2.appendChild(c);
+    var lsfoot = home.querySelector('.lsfoot');
+    var targetParent, targetBefore;
+    if (v2 && v2Status) {
+      targetParent = v2;
+      targetBefore = v2Status.nextSibling || null;
+    } else if (lsfoot) {
+      targetParent = home;
+      targetBefore = lsfoot;
     } else {
-      var lsfoot = home.querySelector('.lsfoot');
-      if (lsfoot) home.insertBefore(c, lsfoot); else home.appendChild(c);
+      targetParent = home;
+      targetBefore = null;
     }
+
+    var existing = document.getElementById('lsProCard');
+    if (existing) {
+      // Card already present — move it if the preferred container has become available (home-v2 arrived late).
+      if (existing.parentNode === targetParent && existing.nextSibling === targetBefore) return;
+      targetParent.insertBefore(existing, targetBefore);
+      return;
+    }
+
+    var c = card();
+    targetParent.insertBefore(c, targetBefore);
     wire(c);
   }
 
