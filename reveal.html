@@ -406,7 +406,49 @@ body{
         'Log a few sessions against named stash entries in '+
         '<a href="/app.html">the app</a>, then come back here.<br><br>'+
         'This page reveals how often the retail label matched what you actually felt.'+
+        '<div style="margin-top:28px"><button class="shareBtn" id="demoBtn" style="padding:11px 22px;font-size:11px">SEE A SAMPLE &rarr;</button></div>'+
+        '<div style="margin-top:14px;font-size:11px;color:var(--ink-soft);letter-spacing:0.18em">preview what this looks like with real data</div>'+
       '</div>';
+    var btn = document.getElementById('demoBtn');
+    if (btn) btn.onclick = function(){ renderSample(); };
+  }
+
+  // Sample dataset — the mistletoe cohort case, anonymized to demonstrate the feature
+  function sampleData(){
+    var stash = [
+      { id:'demo-zook', name:'ZOOKIE', category:'INDICA' },
+      { id:'demo-lemon', name:'LEMON TREE', category:'SATIVA' },
+      { id:'demo-elmer', name:'ELMER\u2019S GLUE', category:'HYBRID' },
+      { id:'demo-fries', name:'FRIES KUSH', category:'INDICA' },
+      { id:'demo-kush', name:'KUSH MINTS', category:'INDICA' }
+    ];
+    var sessions = [
+      // ZOOKIE: labeled INDICA, observed SATIVA (mismatch)
+      { id:'ds1', stashId:'demo-zook', mood:['FOCUSED','WIRED','SOCIAL'] },
+      { id:'ds2', stashId:'demo-zook', mood:['FOCUSED','SOCIAL'] },
+      { id:'ds3', stashId:'demo-zook', mood:['WIRED','CALM'] },
+      // LEMON TREE: labeled SATIVA, observed SATIVA (match)
+      { id:'ds4', stashId:'demo-lemon', mood:['FOCUSED','WIRED'] },
+      { id:'ds5', stashId:'demo-lemon', mood:['SOCIAL','FOCUSED'] },
+      // ELMER'S GLUE: labeled HYBRID (always match)
+      { id:'ds6', stashId:'demo-elmer', mood:['CALM','MELLOW'] },
+      { id:'ds7', stashId:'demo-elmer', mood:['SOCIAL'] },
+      // FRIES KUSH: labeled INDICA, observed SATIVA (the anchor mismatch)
+      { id:'ds8', stashId:'demo-fries', mood:['FOCUSED','WIRED','SOCIAL'] },
+      { id:'ds9', stashId:'demo-fries', mood:['WIRED','FOCUSED'] },
+      { id:'ds10', stashId:'demo-fries', mood:['SOCIAL','WIRED'] },
+      // KUSH MINTS: labeled INDICA, observed INDICA (match)
+      { id:'ds11', stashId:'demo-kush', mood:['MELLOW','CALM','SLEEPY'] },
+      { id:'ds12', stashId:'demo-kush', mood:['CALM','HEAVY'] }
+    ];
+    return { stash: stash, sessions: sessions };
+  }
+
+  function renderSample(){
+    var d = sampleData();
+    var root = document.getElementById('root');
+    // Insert a banner, then render with sample data
+    render(d.stash, d.sessions, { sample: true });
   }
 
   function renderNoLabels(){
@@ -417,7 +459,8 @@ body{
       '</div>';
   }
 
-  function render(stash, sessions){
+  function render(stash, sessions, opts){
+    opts = opts || {};
     if (!sessions || sessions.length === 0){
       return renderEmpty();
     }
@@ -447,6 +490,14 @@ body{
     var hitRate = total > 0 ? Math.round((matches / total) * 100) : null;
 
     var html = '';
+
+    // Sample mode banner
+    if (opts.sample){
+      html += '<div style="background:rgba(229,165,60,0.08);border:1px solid rgba(229,165,60,0.4);border-radius:4px;padding:14px 18px;margin-bottom:24px;text-align:center;font-size:12px;letter-spacing:0.12em;color:var(--amber);font-family:var(--sans)">'+
+                '<strong style="letter-spacing:0.22em;color:var(--amber)">SAMPLE DATA</strong> &middot; not yours. '+
+                '<a href="/app.html" style="color:var(--gold);text-decoration:underline">Log sessions</a> to see your own.'+
+              '</div>';
+    }
 
     // Hero
     html += '<div class="hero">';
@@ -534,7 +585,7 @@ body{
     root.innerHTML = html;
 
     // Wire buttons
-    var summaryText = buildSummary(hitRate, total, rows, sessions.length);
+    var summaryText = buildSummary(hitRate, total, rows, sessions.length, !!opts.sample);
     var copyBtn = document.getElementById('copyBtn');
     var shareBtn = document.getElementById('shareBtn');
     if (copyBtn){
@@ -557,17 +608,29 @@ body{
     }
   }
 
-  function buildSummary(hitRate, total, rows, allSessions){
+  function buildSummary(hitRate, total, rows, allSessions, isSample){
     var mismatches = rows.filter(function(r){ return r.status === 'mismatch'; }).length;
     var lines = [];
-    if (hitRate !== null){
-      lines.push('Retail labels matched my actual experience ' + hitRate + '% of the time.');
+    if (isSample){
+      lines.push('Sample from LIFTED STATES BLIND REVEAL:');
+      if (hitRate !== null){
+        lines.push('Retail labels matched blind observation ' + hitRate + '% of the time.');
+      }
+      lines.push(allSessions + ' blind-logged sessions across ' + rows.length + ' specimens' + (total ? ' (' + total + ' scored)' : '') + '.');
+      if (mismatches > 0){
+        lines.push(mismatches + ' label(s) did NOT line up with observation.');
+      }
+      lines.push('Try it with your own stash \u2014 liftedstates.com');
+    } else {
+      if (hitRate !== null){
+        lines.push('Retail labels matched my actual experience ' + hitRate + '% of the time.');
+      }
+      lines.push(allSessions + ' blind-logged sessions across ' + rows.length + ' specimens' + (total ? ' (' + total + ' scored)' : '') + '.');
+      if (mismatches > 0){
+        lines.push(mismatches + ' label(s) did NOT line up with what I observed.');
+      }
+      lines.push('Built with LIFTED STATES \u2014 liftedstates.com');
     }
-    lines.push(allSessions + ' blind-logged sessions across ' + rows.length + ' specimens' + (total ? ' (' + total + ' scored)' : '') + '.');
-    if (mismatches > 0){
-      lines.push(mismatches + ' label(s) did NOT line up with what I observed.');
-    }
-    lines.push('Built with LIFTED STATES \u2014 liftedstates.com');
     return lines.join('\n\n');
   }
 
