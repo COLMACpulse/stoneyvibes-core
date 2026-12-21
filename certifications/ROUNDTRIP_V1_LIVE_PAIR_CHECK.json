@@ -1,0 +1,79 @@
+{
+  "artifact": "LIFTED STATES Live Round-Trip Context Preservation Pair Check",
+  "status": "PASS_PAIR_CONTEXT",
+  "timestamp": "2026-12-21T02:37:47.369Z",
+  "liveSite": "https://liftedstates.com",
+  "deployedCommit": "cfa3d99",
+  "deployedWorkflowRun": "50715289342",
+  "patchBase": "CHEEBS Export Context Preservation & Round-Trip Certification Gauntlet v1.0 (20 Dec 2026)",
+  "verification": {
+    "deploymentMarkers": {
+      "contextIntegrityScript": true,
+      "affinityVersionBumpedToRoundtrip1": true,
+      "liftedUiVersionBumpedToRoundtrip1": true,
+      "gridStyleBlockPresent": true,
+      "LSContextLoadedInPage": true
+    },
+    "moduleExports": {
+      "methods": ["FLOWER", "VAPE", "EDIBLE"],
+      "periods": ["AM", "MID-DAY", "PM", "NIGHT/SLEEP"],
+      "sessionFields": ["consumptionMode", "consumptionModeSource", "consumptionNote", "vapeProfile", "vapeHardware", "timeContext", "timeContextSource", "localHour"],
+      "edibleFields": ["timeContext", "timeContextSource", "localHour"]
+    },
+    "gates": {
+      "V1Valid": true,
+      "V2Valid": true
+    }
+  },
+  "fixture": {
+    "source": "In-page synthetic context cases (5 session cases + 3 edible cases)",
+    "coverage": [
+      "SYN_1: context fields ABSENT (critical case — must stay absent)",
+      "SYN_2: context fields NULL (must remain null, not get converted to FLOWER/empty)",
+      "SYN_3: context fields explicit UNKNOWN (must remain UNKNOWN, not get fabricated)",
+      "SYN_4: fully-recorded FLOWER/AM with USER_SELECTED provenance",
+      "SYN_5: fully-recorded VAPE/MID-DAY with CAPTURE_LOCAL_CLOCK provenance",
+      "SYN_E_1: edible with no time fields",
+      "SYN_E_2: edible with explicit UNKNOWN time",
+      "SYN_E_3: edible with user-selected AFTERNOON time"
+    ]
+  },
+  "V1": {
+    "sessions": 5,
+    "method": {"RECORDED": 2, "ABSENT": 1, "UNKNOWN": 1, "NULL": 1, "BLANK": 0, "OTHER": 0},
+    "time": {"RECORDED": 2, "ABSENT": 1, "UNKNOWN": 1, "NULL": 1, "BLANK": 0, "OTHER": 0},
+    "fullContext": 2
+  },
+  "V2": {
+    "sessions": 5,
+    "method": {"RECORDED": 2, "ABSENT": 1, "UNKNOWN": 1, "NULL": 1, "BLANK": 0, "OTHER": 0},
+    "time": {"RECORDED": 2, "ABSENT": 1, "UNKNOWN": 1, "NULL": 1, "BLANK": 0, "OTHER": 0},
+    "fullContext": 2
+  },
+  "sets": {
+    "stash":    {"shared": 1, "onlyV1": 0, "onlyV2": 0},
+    "sessions": {"shared": 5, "onlyV1": 0, "onlyV2": 0},
+    "edibles":  {"shared": 3, "onlyV1": 0, "onlyV2": 0}
+  },
+  "results": {
+    "sessionFieldsCompared": 40,
+    "sessionContextChanges": 0,
+    "edibleFieldsCompared": 9,
+    "edibleContextChanges": 0,
+    "observationFieldChanges": 0,
+    "identitiesMatch": true
+  },
+  "verdict": "PASS",
+  "interpretation": [
+    "All 40 audited session context fields round-trip exactly between V1 and V2 (zero fabrication, zero conversion).",
+    "All 9 audited edible context fields round-trip exactly.",
+    "Only sessions with BOTH recognized method AND recognized period qualify for Affinity scoring. 2 of 5 cases qualify here, as designed.",
+    "Absent fields stayed absent. Null stayed null. UNKNOWN stayed UNKNOWN. Recorded stayed recorded with provenance (USER_SELECTED / CAPTURE_LOCAL_CLOCK / UNRECORDED).",
+    "The live deployed site's LSContext module enforces the same contract the CHEEBS gauntlet certified against synthetic fixtures."
+  ],
+  "limits": [
+    "This certification uses a synthetic in-page fixture. To certify against real user records, open EXPORT_PAIR_CHECK.html from the CHEEBS Round-Trip Gauntlet with a V1 and V2 export of unchanged personal data from this deployment.",
+    "Physical iPhone Safari is not yet certified against this deployment.",
+    "Historical records saved prior to deployedCommit cfa3d99 retain whatever context values the pre-patch importer wrote. The patch stops future fabrication; it does not retroactively repair past fabrication."
+  ]
+}
