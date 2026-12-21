@@ -1421,6 +1421,14 @@
       cursor:help;
       letter-spacing:0.14em;
     }
+    /* Reconciliation state — CHEEBS 5-state contract made visible per stash card. */
+    /* State 2 OBSERVATIONS (personal history only) — sage/mint */
+    .specimenLabel.reconLabel{font-weight:600;cursor:help;letter-spacing:0.16em;}
+    .specimenLabel.reconState2{border-color:rgba(164,198,132,0.5);background:rgba(164,198,132,0.10);color:#cae0a8;}
+    /* State 3 LAB DATA (chemistry only, no observations yet) — amber */
+    .specimenLabel.reconState3{border-color:rgba(217,183,93,0.55);background:rgba(217,183,93,0.12);color:#f0d490;}
+    /* State 4 RECONCILED (both present, user-attested) — gold with mint cast */
+    .specimenLabel.reconState4{border-color:rgba(243,217,160,0.65);background:linear-gradient(120deg,rgba(164,198,132,0.14),rgba(217,183,93,0.14));color:#f3d9a0;}
     .specimenRule{
       height:1px;
       margin:10px 0 12px 0;
@@ -4616,6 +4624,18 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
       return `<span class="specimenLabel coaLabel" title="${escapeHtml(title)}">COA · ${knownCount}/8</span>`;
     }
 
+    // Reconciliation state badge. Maps CHEEBS 5-state contract onto what this stash has.
+    // State 1: nothing (no badge)  ·  State 2: sessions only  ·  State 3: COA only  ·  State 4: both
+    // Shows visitors the evidence boundary at a glance. Not a confidence or quality score.
+    function reconciliationBadge(source, linkedCount){
+      const hasObs = linkedCount > 0;
+      const hasCoa = !!(source && source.coa && source.coa.terps && Object.keys(source.coa.terps).some(k => Number(source.coa.terps[k]) > 0));
+      if (!hasObs && !hasCoa) return "";
+      if (hasObs && hasCoa)   return `<span class="specimenLabel reconLabel reconState4" title="State 4 · Observations AND lab data on same specimen. Reconciled by your attestation only — no cross-domain inference.">RECONCILED</span>`;
+      if (hasObs)             return `<span class="specimenLabel reconLabel reconState2" title="State 2 · Personal observations only. Chemistry unknown.">OBSERVATIONS</span>`;
+      return                        `<span class="specimenLabel reconLabel reconState3" title="State 3 · Lab chemistry only. Personal history unrecorded.">LAB DATA</span>`;
+    }
+
     function patternBarRow(label, ratio, accent){
       const pct = Math.max(0, Math.min(100, Math.round((ratio || 0) * 100)));
       return `
@@ -5483,6 +5503,7 @@ ${cautionBits.join(" • ")}`
         const tagBits = [];
         if (Array.isArray(it.visuals) && it.visuals.length) tagBits.push(...it.visuals);
         if (it.visualOther) tagBits.push(it.visualOther);
+        const linkedCountForBadge = (stats?.sessions || []).filter(s => String(s.stashId || "") === String(it.id)).length;
 
         const el = document.createElement("div");
         el.className = "item specimenCard";
@@ -5497,6 +5518,7 @@ ${cautionBits.join(" • ")}`
             <div class="stashBody" data-open="${escapeHtml(it.id)}">
               <div class="specimenTopline">
                 <span class="specimenLabel ${it.status === "CURRENT" ? "statusCurrent" : "statusSampled"}">${it.status === "CURRENT" ? "IN STASH" : "SAMPLED"}</span>
+                ${reconciliationBadge(it, linkedCountForBadge)}
                 ${coaBadge(it)}
                 ${kiefBadge(it)}
               </div>
