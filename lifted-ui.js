@@ -482,6 +482,15 @@ const control=document.createElement('button');control.className='btn ex-control
 const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);}),{threshold:0});cards.forEach(c=>{observer.observe(c.a);c.update(c.a,.85);});let last=0;function tick(now){requestAnimationFrame(tick);if(!playing||document.hidden||now-last<65)return;last=now;for(const c of cards){if(!visible.has(c.a))continue;const t=(now%12000)/12000;c.update(c.a,t);c.a.style.setProperty('--pulse',String(.5+.5*Math.sin(t*6.28)));}}requestAnimationFrame(tick);
 })();
 
+// CHEEBS EVIDENCE TOPOLOGY + graphical expressions — commercial research candidate panel. Mounts above existing starmap on pagePatterns.
+(()=>{
+const page=document.getElementById('pagePatterns');if(!page||typeof LSGraphical==='undefined')return;
+const evidencePanel=LSGraphical.mount(page);
+const anchor=document.createElement('section');anchor.className='constellation-panel ls-affinity-existing';
+const banner=document.createElement('p');banner.textContent='SEPARATE LOCAL JOURNAL · Existing Affinity instruments and their own labeled examples.';
+anchor.append(banner);evidencePanel.after(anchor);
+})();
+
 // Constellation R01: read-only map of recorded mood-tag frequencies.
 (()=>{
 const page=document.getElementById('pagePatterns');if(!page)return;

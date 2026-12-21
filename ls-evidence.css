@@ -1,0 +1,41 @@
+/* Scoped to the new existing PATTERNS / CONSTELLATION evidence surface. */
+.ls-evidence{--ev-bg:#17241b;--ev-paper:#f1eedf;--ev-muted:#b4c1ad;--ev-line:#46584a;--ev-green:#9bc3a2;--ev-gold:#d6b579;--ev-lav:#b9acc5;--ev-rust:#d5a28c;box-sizing:border-box;color:var(--ev-paper);min-width:0}
+.ls-evidence *{box-sizing:border-box}
+.ls-evidence h2{font-family:Georgia,serif;font-size:clamp(23px,3.5vw,34px);line-height:1.12;letter-spacing:.04em;margin:0;color:var(--ev-paper)}
+.ls-evidence h3{font-size:16px;letter-spacing:.05em;margin:10px 0 5px;color:var(--ev-paper)}
+.ls-evidence p{color:var(--ev-muted);font-size:13px;line-height:1.45;margin:5px 0 10px}
+.ls-evidence .ev-top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.ls-evidence .ev-top img{width:38px;height:38px;object-fit:contain}
+.ls-evidence .ev-title{display:flex;gap:10px;align-items:center;flex:1}
+.ls-evidence .ev-button,.ls-evidence select{border:1px solid var(--ev-line);background:#1c2b20;color:var(--ev-paper);padding:9px 12px;border-radius:8px;min-height:44px;font:inherit;cursor:pointer}
+.ls-evidence .ev-button:hover,.ls-evidence .ev-button:focus-visible{border-color:var(--ev-gold)}
+.ls-evidence .ev-button[aria-pressed=true]{color:var(--ev-gold);border-color:var(--ev-gold);background:#26382a}
+.ls-evidence .ev-tabs,.ls-evidence .ev-actions{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+.ls-evidence .ev-tabs .ev-button{flex:1 1 115px}
+.ls-evidence .ev-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:7px 0 11px}
+.ls-evidence .ev-filters label{font-size:11px;font-weight:700;color:var(--ev-muted);display:grid;gap:5px;min-width:0}
+.ls-evidence .ev-filters select{width:100%;min-width:0;font-size:13px}
+.ls-evidence .ev-scope{color:var(--ev-gold);letter-spacing:.07em;font-weight:700;font-size:11px;margin:8px 0}
+.ls-evidence .ev-card{border-radius:12px;border:1px solid var(--ev-line);padding:12px;background:var(--ev-bg);margin:8px 0;min-width:0;overflow:hidden}
+.ls-evidence .ev-chart{display:block;width:100%;max-width:650px;margin:0 auto;height:auto}
+.ls-evidence .ev-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:7px;margin:8px 0}
+.ls-evidence .ev-metrics>div{border:1px solid var(--ev-line);border-radius:8px;background:#1b2a20;padding:8px;min-width:0}
+.ls-evidence .ev-metrics strong{display:block;color:var(--ev-paper);font:23px/1.1 Georgia,serif}
+.ls-evidence .ev-metrics small{font-size:11px;color:var(--ev-muted);line-height:1.3;display:block;margin-top:4px}
+.ls-evidence .ev-list{display:grid;gap:5px;margin:8px 0}
+.ls-evidence .ev-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;border-bottom:1px solid var(--ev-line);padding:6px 0;color:var(--ev-muted)}
+.ls-evidence .ev-row b{color:var(--ev-paper);font-weight:600;text-align:right}
+.ls-evidence .ev-plan{border-top:1px solid var(--ev-line);margin-top:12px;padding-top:9px}
+.ls-evidence .ev-plan[hidden],.ls-evidence [hidden]{display:none!important}
+.ls-evidence .ev-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:7px}
+.ls-evidence .ev-offers>div{padding:10px;border:1px solid var(--ev-line);border-radius:8px;min-width:0}
+.ls-evidence .ev-offers b{font:24px Georgia,serif;color:var(--ev-gold)}
+.ls-evidence .ev-detail{font-size:12px;color:var(--ev-muted);margin:10px 0}
+.ls-evidence .ev-chart text{font-family:system-ui,sans-serif}
+.ls-evidence .ev-select-node{cursor:pointer}
+.ls-evidence .ev-select-node:focus{outline:none;stroke:var(--ev-gold);stroke-width:2.5}
+.ls-evidence dialog{color:var(--ev-paper);background:#17241b;border:1px solid var(--ev-gold);border-radius:12px;max-width:min(970px,96vw);max-height:92vh;overflow:auto;padding:10px;width:96vw}
+.ls-evidence dialog::backdrop{background:#000b}
+.ls-evidence .ev-zoom{clear:both;overflow:auto}.ls-evidence .ev-zoom svg{width:100%;min-width:740px;height:auto}
+.ls-evidence .ev-note{margin:6px 0;font-size:12px}
+@media(max-width:420px){.ls-evidence .ev-filters{grid-template-columns:1fr}.ls-evidence .ev-tabs .ev-button{font-size:12px}.ls-evidence .ev-button{font-size:13px;padding:8px}.ls-evidence .ev-metrics strong{font-size:20px}.ls-evidence .ev-card{padding:8px}}
