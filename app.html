@@ -16466,15 +16466,31 @@ function forceRenderFingerprint(elId, blend){
     if (isPro()) { if (existing) existing.remove(); return; }
     if (existing) return;
     var c = card();
-    var lsfoot = home.querySelector('.lsfoot');
-    if (lsfoot) home.insertBefore(c, lsfoot); else home.appendChild(c);
+    // Prefer inserting INSIDE home-v2 layout, right after status row, so the card sits above the fold.
+    // Falls back to before .lsfoot if home-v2 layout isn't present.
+    var v2 = home.querySelector('#lsHomeV2');
+    var v2Status = v2 && v2.querySelector('.lsHomeV2__status');
+    if (v2 && v2Status && v2Status.nextSibling) {
+      v2.insertBefore(c, v2Status.nextSibling);
+    } else if (v2 && v2Status) {
+      v2.appendChild(c);
+    } else {
+      var lsfoot = home.querySelector('.lsfoot');
+      if (lsfoot) home.insertBefore(c, lsfoot); else home.appendChild(c);
+    }
     wire(c);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', render);
-  } else {
+  // Deferred render: home-v2.js rewrites the home page after DOMContentLoaded, so we re-render
+  // a few times to catch the latest layout. Cheap, idempotent, stops after the card is wired.
+  function deferredRender() {
     render();
+    [50, 200, 800, 2000].forEach(function(t){ setTimeout(render, t); });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', deferredRender);
+  } else {
+    deferredRender();
   }
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) render(); });
 
