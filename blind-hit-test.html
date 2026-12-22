@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Blind Hit Test · LIFTED STATES</title>
+<meta name="description" content="A structured observational protocol for cannabis sessions. Phase 0 baseline, 8-question onset check at 2–4 min, 3-question follow-up at 10–15 min. Run on yourself. Run on a cohort. Local-only.">
+<meta name="keywords" content="blind hit test, cannabis observation test, cannabis observation protocol, blind cannabis test, cannabis effect test, strain test, cannabis questionnaire, observational cannabis study">
+<meta name="author" content="Range Art and Design LLC">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Blind Hit Test · a structured cannabis observational protocol">
+<meta property="og:description" content="Phase 0 baseline, 8-question onset check at 2–4 min, 3-question follow-up at 10–15 min. Run it on yourself. Run it on a cohort. Local-only.">
+<meta property="og:url" content="https://liftedstates.com/blind-hit-test.html">
+<meta property="og:site_name" content="LIFTED STATES">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --bg:#0e120c;
+  --panel:#15190f;
+  --panel-2:#1b2013;
+  --ink:#f3e9c7;
+  --ink-soft:#d3c89d;
+  --gold:#d9b75d;
+  --gold-soft:#c5a93a;
+  --sage-ink:#cae0a8;
+  --amber:#e5a53c;
+  --rule:rgba(217,183,93,0.18);
+  --serif:Georgia, "Hoefler Text", "Times New Roman", serif;
+  --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.55}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(1200px 500px at 50% -100px, rgba(217,183,93,0.08), transparent 60%),
+    var(--bg);
+  padding:28px 18px 48px;
+  font-size:16px;
+}
+.wrap{max-width:640px;margin:0 auto}
+
+.brand{
+  text-align:center;
+  letter-spacing:0.3em;
+  font-size:11px;
+  color:var(--ink-soft);
+  text-decoration:none;
+  display:block;
+  margin-bottom:22px;
+}
+.brand span{color:var(--gold)}
+
+.kicker{
+  text-align:center;
+  font-size:11px;
+  letter-spacing:0.3em;
+  color:var(--gold);
+  margin-bottom:8px;
+}
+.pageTitle{
+  text-align:center;
+  font-size:clamp(30px, 6vw, 42px);
+  letter-spacing:0.08em;
+  margin:0 0 10px;
+  color:var(--ink);
+  font-weight:400;
+  line-height:1.15;
+}
+.pageSub{
+  text-align:center;
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:15px;
+  margin:0 auto 32px;
+  max-width:520px;
+  padding:0 10px;
+}
+
+.phasePill{
+  display:inline-block;
+  padding:4px 10px;
+  border:1px solid var(--rule);
+  border-radius:3px;
+  font-size:10px;
+  letter-spacing:0.22em;
+  color:var(--ink-soft);
+  font-family:var(--sans);
+  margin-bottom:14px;
+}
+.phasePill.active{background:rgba(217,183,93,0.08);border-color:var(--gold-soft);color:var(--gold)}
+.phasePill + .phasePill{margin-left:4px}
+
+h2.sec{
+  font-size:13px;
+  letter-spacing:0.28em;
+  color:var(--gold);
+  margin:36px 0 8px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--rule);
+}
+.secMeta{
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:13px;
+  margin:0 0 20px;
+}
+
+p{margin:0 0 14px}
+em{color:var(--gold-soft)}
+strong{color:var(--ink)}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--rule);
+  border-radius:6px;
+  padding:22px 22px 18px;
+  margin:0 0 18px;
+}
+
+.q{margin:0 0 22px}
+.q__label{
+  font-size:14px;
+  color:var(--ink);
+  margin-bottom:10px;
+  font-weight:500;
+  letter-spacing:0.02em;
+}
+.q__label .n{
+  display:inline-block;
+  width:24px;
+  text-align:right;
+  margin-right:8px;
+  color:var(--gold);
+  font-family:var(--sans);
+  font-size:12px;
+  letter-spacing:0.14em;
+}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{
+  background:transparent;
+  color:var(--ink-soft);
+  border:1px solid var(--rule);
+  border-radius:3px;
+  padding:9px 14px;
+  font-family:var(--serif);
+  font-size:13px;
+  cursor:pointer;
+  transition:background 0.12s, color 0.12s, border-color 0.12s;
+  letter-spacing:0.02em;
+}
+.opt:hover{color:var(--ink);border-color:var(--gold-soft)}
+.opt.selected{
+  background:rgba(217,183,93,0.14);
+  color:var(--ink);
+  border-color:var(--gold);
+}
+
+.ta{
+  width:100%;
+  background:transparent;
+  color:var(--ink);
+  border:1px solid var(--rule);
+  border-radius:3px;
+  padding:10px 12px;
+  font-family:var(--serif);
+  font-size:14px;
+  min-height:68px;
+  resize:vertical;
+}
+.ta:focus{outline:1px solid var(--gold-soft);border-color:var(--gold-soft)}
+
+.btnRow{
+  margin:22px 0 10px;
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.btn{
+  display:inline-block;
+  padding:12px 24px;
+  border-radius:4px;
+  font-size:11px;
+  letter-spacing:0.26em;
+  font-family:var(--serif);
+  text-decoration:none;
+  cursor:pointer;
+  border:none;
+}
+.btn.primary{background:var(--gold);color:#141811;border:1px solid var(--gold)}
+.btn.primary:disabled{opacity:0.4;cursor:not-allowed}
+.btn.primary:hover:not(:disabled){background:var(--gold-soft);border-color:var(--gold-soft)}
+.btn.secondary{background:transparent;color:var(--gold);border:1px solid var(--gold-soft)}
+.btn.secondary:hover{background:rgba(217,183,93,0.08)}
+.btn.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--rule)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--gold-soft)}
+
+.timerBox{
+  text-align:center;
+  padding:40px 20px;
+}
+.timerBig{
+  font-size:88px;
+  line-height:1;
+  color:var(--ink);
+  font-weight:600;
+  letter-spacing:-0.02em;
+  margin:10px 0 6px;
+  font-family:var(--serif);
+}
+.timerSub{
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:15px;
+  margin-bottom:28px;
+}
+.timerReady{
+  padding:14px 18px;
+  background:rgba(143,177,110,0.08);
+  border:1px solid rgba(143,177,110,0.4);
+  border-radius:4px;
+  color:var(--sage-ink);
+  font-size:13px;
+  letter-spacing:0.08em;
+  margin:14px 0;
+}
+
+.notice{
+  background:rgba(229,165,60,0.06);
+  border:1px solid rgba(229,165,60,0.3);
+  border-radius:4px;
+  padding:12px 16px;
+  font-size:13px;
+  color:var(--ink-soft);
+  margin:16px 0;
+  letter-spacing:0.02em;
+  line-height:1.6;
+}
+.notice strong{color:var(--amber)}
+
+.resultSummary{
+  background:var(--panel);
+  border:1px solid var(--gold-soft);
+  border-radius:6px;
+  padding:26px;
+  margin:18px 0;
+}
+.resultSummary h3{
+  margin:0 0 8px;
+  font-size:12px;
+  letter-spacing:0.3em;
+  color:var(--gold);
+}
+.resultLine{
+  display:flex;
+  gap:14px;
+  padding:10px 0;
+  border-top:1px solid var(--rule);
+  font-size:14px;
+}
+.resultLine:first-of-type{border-top:none;padding-top:0}
+.resultLine .lbl{color:var(--ink-soft);min-width:170px;font-size:12px;letter-spacing:0.08em}
+.resultLine .val{color:var(--ink);flex:1}
+.resultLine .val.empty{color:var(--ink-soft);font-style:italic}
+
+.footerNav{
+  margin-top:36px;
+  text-align:center;
+  font-size:11px;
+  color:var(--ink-soft);
+  letter-spacing:0.2em;
+}
+.footerNav a{color:var(--gold)}
+
+.toast{
+  position:fixed;
+  bottom:28px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--panel);
+  color:var(--ink);
+  padding:10px 22px;
+  border-radius:4px;
+  border:1px solid var(--gold-soft);
+  font-size:12px;
+  letter-spacing:0.2em;
+  font-family:var(--sans);
+  opacity:0;
+  transition:opacity 0.2s;
+  pointer-events:none;
+  z-index:999;
+}
+.toast.show{opacity:1}
+
+/* Print / PDF styling — "Save as PDF" or Cmd/Ctrl+P gives the clean paper version */
+@media print {
+  html, body {
+    background: #ffffff !important;
+    color: #111 !important;
+    font-family: Georgia, serif;
+    font-size: 11pt;
+    padding: 0;
+    margin: 0;
+  }
+  body { padding: 0.5in; }
+  .wrap { max-width: none; }
+  .brand, .footerNav, .btnRow, .btn, .toast, .notice, .phasePill, .timerBox, .pageSub { display:none !important; }
+  .pageTitle { color: #111; font-size: 24pt; letter-spacing: 0.04em; margin-bottom: 4pt; border-bottom: 1pt solid #333; padding-bottom: 6pt; }
+  .printOnly { display:block !important; }
+  .printSection { break-inside: avoid; page-break-inside: avoid; margin: 0 0 18pt; }
+  .printSection h3 { font-size: 10pt; letter-spacing: 0.22em; color:#555; margin:12pt 0 4pt; text-transform:uppercase; }
+  .printSection p { margin: 0 0 4pt; font-size: 10pt; color:#333; }
+  .printSection ul { margin: 2pt 0 8pt 14pt; padding: 0; }
+  .printSection ul li { margin: 0 0 2pt; font-size: 10pt; color:#111; }
+  .printSection ul li::marker { color:#888; }
+  .printCheckbox { display:inline-block; width:10pt; height:10pt; border:1pt solid #333; vertical-align:middle; margin-right:6pt; }
+  .screenOnly { display:none !important; }
+}
+.printOnly { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand screenOnly" href="/">LIFTED <span>·</span> STATES</a>
+
+  <div class="kicker screenOnly">AN INSTRUMENT</div>
+  <h1 class="pageTitle">The Blind Hit Test</h1>
+  <p class="pageSub screenOnly">A structured observational protocol. Phase 0 baseline, 8-question onset check at 2&ndash;4 minutes post-exhale, 3-question follow-up at 10&ndash;15 minutes. Local-only. Nothing leaves your device.</p>
+
+  <!-- ========== INTRO ========== -->
+  <div id="screen-intro" class="screen screenOnly">
+    <div class="panel">
+      <p><strong>What this is.</strong> A structured observational protocol for a cannabis session. You answer a baseline before, eight short questions at onset (2&ndash;4 minutes after exhale), and three follow-ups at the delayed plateau (10&ndash;15 minutes). The questions are built to be answered while you are, by design, not fully sober.</p>
+      <p><strong>Why run it.</strong> Observational data is more honest than labels. Running the test once, in your own body, surfaces what the strain actually did for you &mdash; the lean, the onset shape, the behavioral pull &mdash; separate from whatever the jar said.</p>
+      <p><strong>What this is not.</strong> A diagnostic. A verdict. A prescription. One run is one data point. The test is useful because it is <em>structured</em>, not because it is authoritative.</p>
+    </div>
+
+    <div class="notice"><strong>21+</strong> &middot; Only run this if cannabis is legal where you are and you are a responsible adult. Do not drive or operate machinery while impaired. If you experience adverse effects, stop and seek support.</div>
+
+    <div class="btnRow">
+      <button class="btn primary" id="btn-start">BEGIN THE TEST &rarr;</button>
+      <button class="btn secondary" onclick="window.print()">DOWNLOAD / PRINT PDF</button>
+    </div>
+
+    <p style="text-align:center;font-size:12px;color:var(--ink-soft);margin-top:14px;font-style:italic">The print version is a clean clipboard-style form &mdash; run the test on paper, or on a cohort.</p>
+  </div>
+
+  <!-- ========== PHASE 0 BASELINE ========== -->
+  <div id="screen-p0" class="screen screenOnly" hidden>
+    <span class="phasePill active">PHASE 0 &middot; BASELINE</span>
+    <span class="phasePill">PHASE 1</span>
+    <span class="phasePill">PHASE 2</span>
+
+    <h2 class="sec">BASELINE</h2>
+    <p class="secMeta">Answer these before you take your first hit. Pre-existing fatigue or tension shouldn't be misattributed to the sample.</p>
+
+    <div class="panel">
+      <div class="q" data-q="b1">
+        <div class="q__label"><span class="n">B1</span>Baseline energy</div>
+        <div class="opts">
+          <button class="opt" data-value="Low">Low</button>
+          <button class="opt" data-value="Moderate">Moderate</button>
+          <button class="opt" data-value="High">High</button>
+        </div>
+      </div>
+      <div class="q" data-q="b2">
+        <div class="q__label"><span class="n">B2</span>Baseline stress or tension</div>
+        <div class="opts">
+          <button class="opt" data-value="Calm">Calm</button>
+          <button class="opt" data-value="Mildly tense">Mildly tense</button>
+          <button class="opt" data-value="High stress">High stress</button>
+        </div>
+      </div>
+      <div class="q" data-q="b3">
+        <div class="q__label"><span class="n">B3</span>Context notes <span style="color:var(--ink-soft);font-weight:400;font-size:12px;font-style:italic">&mdash; optional</span></div>
+        <textarea class="ta" id="b3-text" placeholder="Time of day, recent food, hydration, setting, intent for the session&hellip;"></textarea>
+      </div>
+    </div>
+
+    <div class="btnRow">
+      <button class="btn ghost" onclick="LSTEST.goto('intro')">&larr; BACK</button>
+      <button class="btn primary" id="btn-p0-next">I'VE EXHALED &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ========== PHASE 1 ONSET ========== -->
+  <div id="screen-p1" class="screen screenOnly" hidden>
+    <span class="phasePill">PHASE 0</span>
+    <span class="phasePill active">PHASE 1 &middot; ONSET</span>
+    <span class="phasePill">PHASE 2</span>
+
+    <h2 class="sec">ONSET &middot; 2&ndash;4 MINUTES POST-EXHALE</h2>
+    <p class="secMeta">Answer in the register the moment you&rsquo;re in. Don&rsquo;t overthink. These are built to be answered fast while you&rsquo;re being moved by the thing.</p>
+
+    <div class="panel">
+      <div class="q" data-q="p1">
+        <div class="q__label"><span class="n">1</span>Primary physical sensation &mdash; where did it show up first?</div>
+        <div class="opts">
+          <button class="opt" data-value="Head pressure / behind eyes">Head pressure / behind eyes</button>
+          <button class="opt" data-value="Facial warmth / tingles">Facial warmth / tingles</button>
+          <button class="opt" data-value="Chest / heart rate shift">Chest / heart rate shift</button>
+          <button class="opt" data-value="Limb heaviness">Limb heaviness</button>
+          <button class="opt" data-value="None noticed">None noticed</button>
+        </div>
+      </div>
+
+      <div class="q" data-q="p2">
+        <div class="q__label"><span class="n">2</span>Motor & balance stability</div>
+        <div class="opts">
+          <button class="opt" data-value="Steady (100%)">Steady (100%)</button>
+          <button class="opt" data-value="Mildly unsteady (~80%)">Mildly unsteady (~80%)</button>
+          <button class="opt" data-value="Noticeably impaired (<=50%)">Noticeably impaired (&le;50%)</button>
+        </div>
+      </div>
+
+      <div class="q" data-q="p3">
+        <div class="q__label"><span class="n">3</span>Autonomic & sensory cues</div>
+        <div class="opts">
+          <button class="opt" data-value="Dry mouth / electric tongue">Dry mouth / electric tongue</button>
+          <button class="opt" data-value="Heavy eyelids (half-mast)">Heavy eyelids (half-mast)</button>
+          <button class="opt" data-value="Eye sensitivity / wide awake">Eye sensitivity / wide awake</button>
+          <button class="opt" data-value="No noticeable change">No noticeable change</button>
+        </div>
+      </div>
+
+      <div class="q" data-q="p4">
+        <div class="q__label"><span class="n">4</span>Thought pace</div>
+        <div class="opts">
+          <button class="opt" data-value="Accelerated">Accelerated</button>
+          <button class="opt" data-value="Fluctuating / wave-like">Fluctuating / wave-like</button>
+          <button class="opt" data-value="Unchanged">Unchanged</button>
+          <button class="opt" data-value="Slowed">Slowed</button>
+        </div>
+      </div>
+
+      <div class="q" data-q="p5">
+        <div class="q__label"><span class="n">5</span>Short-term working memory &mdash; can you recall what you were thinking 30 seconds ago?</div>
+        <div class="opts">
+          <button class="opt" data-value="Clearly">Clearly</button>
+          <button class="opt" data-value="Partially / fragment only">Partially / fragment only</button>
+          <button class="opt" data-value="Unable to recall">Unable to recall</button>
+        </div>
+      </div>
+
+      <div class="q" data-q="p6">
+        <div class="q__label"><span class="n">6</span>Stress & vigilance response</div>
+        <div class="opts">
+          <button class="opt" data-value="Relaxed / unbothered">Relaxed / unbothered</button>
+          <button class="opt" data-value="Neutral">Neutral</button>
+          <button class="opt" data-value="Heightened alertness or anxiety">Heightened alertness or anxiety</button>
+        </div>
+      </div>
+
+      <div class="q" data-q="p7">
+        <div class="q__label"><span class="n">7</span>Dominant affective state</div>
+        <div class="opts">
+          <button class="opt" data-value="Calm">Calm</button>
+          <button class="opt" data-value="Curious / amused">Curious / amused</button>
+          <button class="opt" data-value="Energized">Energized</button>
+          <button class="opt" data-value="Distracted">Distracted</button>
+          <button class="opt" data-value="Detached">Detached</button>
+        </div>
+      </div>
+
+      <div class="q" data-q="p8">
+        <div class="q__label"><span class="n">8</span>Primary behavioral inclination</div>
+        <div class="opts">
+          <button class="opt" data-value="Rest / lie down">Rest / lie down</button>
+          <button class="opt" data-value="Quiet focus / task">Quiet focus / task</button>
+          <button class="opt" data-value="Daydream / nature">Daydream / nature</button>
+          <button class="opt" data-value="Conversation">Conversation</button>
+          <button class="opt" data-value="Appetite">Appetite</button>
+          <button class="opt" data-value="No specific urge">No specific urge</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="btnRow">
+      <button class="btn ghost" onclick="LSTEST.goto('p0')">&larr; BACK</button>
+      <button class="btn primary" id="btn-p1-next">START THE 15-MIN WAIT &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ========== TIMER ========== -->
+  <div id="screen-timer" class="screen screenOnly" hidden>
+    <span class="phasePill">PHASE 0</span>
+    <span class="phasePill">PHASE 1</span>
+    <span class="phasePill active">PHASE 2 &middot; FOLLOW-UP</span>
+
+    <div class="timerBox">
+      <div class="kicker">OBSERVATION WINDOW IN PROGRESS</div>
+      <div class="timerBig" id="timer-display">15:00</div>
+      <div class="timerSub">Come back in 10&ndash;15 minutes. We&rsquo;ll let you know when the delayed plateau check is ready.</div>
+      <div id="timer-ready" class="timerReady" hidden><strong>Ready.</strong> You can run Phase 2 now.</div>
+      <div class="btnRow">
+        <button class="btn secondary" id="btn-skip-timer">SKIP TO PHASE 2</button>
+      </div>
+      <p style="font-size:12px;color:var(--ink-soft);font-style:italic;margin-top:14px">You can close this tab and come back &mdash; your answers are saved on this device only.</p>
+    </div>
+  </div>
+
+  <!-- ========== PHASE 2 FOLLOW-UP ========== -->
+  <div id="screen-p2" class="screen screenOnly" hidden>
+    <span class="phasePill">PHASE 0</span>
+    <span class="phasePill">PHASE 1</span>
+    <span class="phasePill active">PHASE 2 &middot; FOLLOW-UP</span>
+
+    <h2 class="sec">DELAYED PLATEAU &middot; 10&ndash;15 MINUTES POST-EXHALE</h2>
+    <p class="secMeta">Three quick checks on the trajectory.</p>
+
+    <div class="panel">
+      <div class="q" data-q="f1">
+        <div class="q__label"><span class="n">F1</span>Intensity trajectory since Phase 1</div>
+        <div class="opts">
+          <button class="opt" data-value="Increasing">Increasing</button>
+          <button class="opt" data-value="Stabilized">Stabilized</button>
+          <button class="opt" data-value="Decreasing">Decreasing</button>
+        </div>
+      </div>
+      <div class="q" data-q="f2">
+        <div class="q__label"><span class="n">F2</span>Cognitive clarity now</div>
+        <div class="opts">
+          <button class="opt" data-value="Clear / sharper">Clear / sharper</button>
+          <button class="opt" data-value="Softened / relaxed">Softened / relaxed</button>
+          <button class="opt" data-value="Mildly clouded">Mildly clouded</button>
+          <button class="opt" data-value="Significantly impaired">Significantly impaired</button>
+        </div>
+      </div>
+      <div class="q" data-q="f3">
+        <div class="q__label"><span class="n">F3</span>Adverse effects?</div>
+        <div class="opts">
+          <button class="opt" data-value="No">No</button>
+          <button class="opt" data-value="Yes (dizziness / nausea / racing heart / acute anxiety)">Yes</button>
+        </div>
+      </div>
+      <div class="q" data-q="f4">
+        <div class="q__label"><span class="n">F4</span>Repeatability verdict</div>
+        <div class="opts">
+          <button class="opt" data-value="Would repeat soon">Would repeat soon</button>
+          <button class="opt" data-value="Save for specific context">Save for specific context</button>
+          <button class="opt" data-value="Would not repeat">Would not repeat</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="btnRow">
+      <button class="btn primary" id="btn-finish">SEE THE RESULT &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ========== RESULT ========== -->
+  <div id="screen-result" class="screen screenOnly" hidden>
+    <span class="kicker" style="display:block;margin-bottom:6px">YOUR RESPONSE PROFILE</span>
+    <h2 style="text-align:center;font-size:24px;letter-spacing:0.06em;margin:0 0 6px;color:var(--ink);font-weight:400">One run of the Blind Hit Test</h2>
+    <p style="text-align:center;font-style:italic;color:var(--ink-soft);margin:0 0 24px" id="result-datetime"></p>
+
+    <div class="resultSummary" id="result-summary"></div>
+
+    <div class="btnRow">
+      <button class="btn primary" id="btn-copy-result">COPY RESULT</button>
+      <button class="btn secondary" onclick="window.print()">PRINT / SAVE AS PDF</button>
+      <button class="btn ghost" id="btn-reset">RESET &middot; NEW TEST</button>
+    </div>
+
+    <div class="panel" style="margin-top:28px;text-align:center">
+      <p style="font-size:14px;margin:0 0 12px;color:var(--ink)"><strong>Want to see how this adds up across many sessions?</strong></p>
+      <p style="font-size:13px;color:var(--ink-soft);margin:0 0 16px;font-style:italic">LIFTED STATES digitizes this protocol into a journal. Over time it builds a personal signature. Shows you how often the retail label actually matched what you felt.</p>
+      <a class="btn primary" href="/app.html" style="text-decoration:none">OPEN LIFTED STATES</a>
+      &nbsp;
+      <a class="btn secondary" href="/reveal.html?sample=1" style="text-decoration:none">SEE BLIND REVEAL</a>
+    </div>
+  </div>
+
+  <div class="footerNav screenOnly">
+    <a href="/">liftedstates.com</a>
+    &nbsp; &middot; &nbsp;
+    <a href="story.html">The origin</a>
+    &nbsp; &middot; &nbsp;
+    <a href="reveal.html">Blind reveal</a>
+  </div>
+
+  <!-- ========== PRINT-ONLY PAPER FORM ========== -->
+  <div class="printOnly">
+    <div class="printSection">
+      <h3>Overview</h3>
+      <p>A structured observational protocol for a cannabis session. Phase 0 baseline before. Phase 1 onset check at 2&ndash;4 minutes post-exhale. Phase 2 follow-up at 10&ndash;15 minutes. Local only. 21+.</p>
+    </div>
+
+    <div class="printSection">
+      <h3>Phase 0 · Baseline (before session)</h3>
+      <p><strong>B1. Baseline energy:</strong> <span class="printCheckbox"></span> Low &nbsp; <span class="printCheckbox"></span> Moderate &nbsp; <span class="printCheckbox"></span> High</p>
+      <p><strong>B2. Baseline stress or tension:</strong> <span class="printCheckbox"></span> Calm &nbsp; <span class="printCheckbox"></span> Mildly tense &nbsp; <span class="printCheckbox"></span> High stress</p>
+      <p><strong>B3. Context notes:</strong></p>
+      <p>_________________________________________________________________________</p>
+      <p>_________________________________________________________________________</p>
+    </div>
+
+    <div class="printSection">
+      <h3>Phase 1 · Onset check (2&ndash;4 min post-exhale)</h3>
+      <p><strong>1. Primary physical sensation &mdash; where first?</strong></p>
+      <ul>
+        <li><span class="printCheckbox"></span> Head pressure / behind eyes</li>
+        <li><span class="printCheckbox"></span> Facial warmth / tingles</li>
+        <li><span class="printCheckbox"></span> Chest / heart rate shift</li>
+        <li><span class="printCheckbox"></span> Limb heaviness</li>
+        <li><span class="printCheckbox"></span> None noticed</li>
+      </ul>
+      <p><strong>2. Motor & balance stability:</strong> <span class="printCheckbox"></span> Steady (100%) &nbsp; <span class="printCheckbox"></span> Mildly unsteady (~80%) &nbsp; <span class="printCheckbox"></span> Noticeably impaired (&le;50%)</p>
+      <p><strong>3. Autonomic & sensory cues:</strong></p>
+      <ul>
+        <li><span class="printCheckbox"></span> Dry mouth / electric tongue</li>
+        <li><span class="printCheckbox"></span> Heavy eyelids (half-mast)</li>
+        <li><span class="printCheckbox"></span> Eye sensitivity / wide awake</li>
+        <li><span class="printCheckbox"></span> No noticeable change</li>
+      </ul>
+      <p><strong>4. Thought pace:</strong> <span class="printCheckbox"></span> Accelerated &nbsp; <span class="printCheckbox"></span> Fluctuating / wave-like &nbsp; <span class="printCheckbox"></span> Unchanged &nbsp; <span class="printCheckbox"></span> Slowed</p>
+      <p><strong>5. 30-sec working memory recall:</strong> <span class="printCheckbox"></span> Clearly &nbsp; <span class="printCheckbox"></span> Partially / fragment only &nbsp; <span class="printCheckbox"></span> Unable to recall</p>
+      <p><strong>6. Stress & vigilance response:</strong> <span class="printCheckbox"></span> Relaxed / unbothered &nbsp; <span class="printCheckbox"></span> Neutral &nbsp; <span class="printCheckbox"></span> Heightened alertness or anxiety</p>
+      <p><strong>7. Dominant affective state:</strong></p>
+      <ul>
+        <li><span class="printCheckbox"></span> Calm</li>
+        <li><span class="printCheckbox"></span> Curious / amused</li>
+        <li><span class="printCheckbox"></span> Energized</li>
+        <li><span class="printCheckbox"></span> Distracted</li>
+        <li><span class="printCheckbox"></span> Detached</li>
+      </ul>
+      <p><strong>8. Primary behavioral inclination:</strong></p>
+      <ul>
+        <li><span class="printCheckbox"></span> Rest / lie down</li>
+        <li><span class="printCheckbox"></span> Quiet focus / task</li>
+        <li><span class="printCheckbox"></span> Daydream / nature</li>
+        <li><span class="printCheckbox"></span> Conversation</li>
+        <li><span class="printCheckbox"></span> Appetite</li>
+        <li><span class="printCheckbox"></span> No specific urge</li>
+      </ul>
+    </div>
+
+    <div class="printSection">
+      <h3>Phase 2 · Delayed follow-up (10&ndash;15 min post-exhale)</h3>
+      <p><strong>F1. Intensity trajectory:</strong> <span class="printCheckbox"></span> Increasing &nbsp; <span class="printCheckbox"></span> Stabilized &nbsp; <span class="printCheckbox"></span> Decreasing</p>
+      <p><strong>F2. Cognitive clarity:</strong> <span class="printCheckbox"></span> Clear / sharper &nbsp; <span class="printCheckbox"></span> Softened / relaxed &nbsp; <span class="printCheckbox"></span> Mildly clouded &nbsp; <span class="printCheckbox"></span> Significantly impaired</p>
+      <p><strong>F3. Adverse effects?</strong> <span class="printCheckbox"></span> No &nbsp; <span class="printCheckbox"></span> Yes</p>
+      <p><strong>F4. Repeatability verdict:</strong> <span class="printCheckbox"></span> Would repeat soon &nbsp; <span class="printCheckbox"></span> Save for specific context &nbsp; <span class="printCheckbox"></span> Would not repeat</p>
+    </div>
+
+    <div class="printSection">
+      <p style="font-size:9pt;color:#666;margin-top:16pt">The Blind Hit Test &middot; LIFTED STATES &middot; liftedstates.com &middot; For adults 21+ where cannabis is legal.</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">copied</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var STORAGE_KEY = 'ls_blind_hit_test_state_v1';
+  var state = loadState();
+
+  // --- state --- //
+  function loadState(){
+    try {
+      var s = sessionStorage.getItem(STORAGE_KEY);
+      return s ? JSON.parse(s) : { phase: 'intro', answers: {}, timerEnd: null };
+    } catch(e){ return { phase:'intro', answers:{}, timerEnd:null }; }
+  }
+  function saveState(){
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+  }
+
+  // --- screens --- //
+  function showScreen(name){
+    var screens = ['intro','p0','p1','timer','p2','result'];
+    screens.forEach(function(s){
+      var el = document.getElementById('screen-' + s);
+      if (el) el.hidden = (s !== name);
+    });
+    state.phase = name;
+    saveState();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  window.LSTEST = { goto: showScreen };
+
+  // --- option buttons --- //
+  document.querySelectorAll('.q').forEach(function(q){
+    var key = q.getAttribute('data-q');
+    var opts = q.querySelectorAll('.opt');
+    opts.forEach(function(opt){
+      opt.addEventListener('click', function(){
+        opts.forEach(function(o){ o.classList.remove('selected'); });
+        opt.classList.add('selected');
+        state.answers[key] = opt.getAttribute('data-value');
+        saveState();
+        validateNext();
+      });
+    });
+  });
+
+  // Rehydrate selected states on load
+  function rehydrate(){
+    Object.keys(state.answers).forEach(function(k){
+      var q = document.querySelector('.q[data-q="' + k + '"]');
+      if (!q) return;
+      var opts = q.querySelectorAll('.opt');
+      opts.forEach(function(o){
+        if (o.getAttribute('data-value') === state.answers[k]) o.classList.add('selected');
+      });
+    });
+    var b3 = document.getElementById('b3-text');
+    if (b3 && state.answers.b3_text) b3.value = state.answers.b3_text;
+  }
+
+  // Text area
+  var b3 = document.getElementById('b3-text');
+  if (b3){
+    b3.addEventListener('input', function(){
+      state.answers.b3_text = b3.value;
+      saveState();
+    });
+  }
+
+  // --- validators --- //
+  function allAnswered(keys){
+    return keys.every(function(k){ return !!state.answers[k]; });
+  }
+  function validateNext(){
+    var p0Next = document.getElementById('btn-p0-next');
+    if (p0Next) p0Next.disabled = !allAnswered(['b1','b2']);
+    var p1Next = document.getElementById('btn-p1-next');
+    if (p1Next) p1Next.disabled = !allAnswered(['p1','p2','p3','p4','p5','p6','p7','p8']);
+    var fin = document.getElementById('btn-finish');
+    if (fin) fin.disabled = !allAnswered(['f1','f2','f3','f4']);
+  }
+
+  // --- wire buttons --- //
+  document.getElementById('btn-start').onclick = function(){ showScreen('p0'); };
+  document.getElementById('btn-p0-next').onclick = function(){
+    if (!allAnswered(['b1','b2'])) return;
+    showScreen('p1');
+  };
+  document.getElementById('btn-p1-next').onclick = function(){
+    if (!allAnswered(['p1','p2','p3','p4','p5','p6','p7','p8'])) return;
+    // Start a 15-minute timer
+    state.timerEnd = Date.now() + 15 * 60 * 1000;
+    saveState();
+    showScreen('timer');
+    startTimerLoop();
+  };
+  document.getElementById('btn-skip-timer').onclick = function(){
+    showScreen('p2');
+  };
+  document.getElementById('btn-finish').onclick = function(){
+    if (!allAnswered(['f1','f2','f3','f4'])) return;
+    state.answers._finishedAt = new Date().toISOString();
+    saveState();
+    renderResult();
+    showScreen('result');
+  };
+  document.getElementById('btn-reset').onclick = function(){
+    if (!confirm('Start a new test? This clears your current answers on this device.')) return;
+    state = { phase:'intro', answers:{}, timerEnd:null };
+    saveState();
+    document.querySelectorAll('.opt.selected').forEach(function(o){ o.classList.remove('selected'); });
+    if (b3) b3.value = '';
+    showScreen('intro');
+  };
+  document.getElementById('btn-copy-result').onclick = function(){
+    var txt = buildResultText();
+    navigator.clipboard && navigator.clipboard.writeText(txt).then(function(){
+      toast('copied');
+    }).catch(function(){
+      prompt('Copy your result:', txt);
+    });
+  };
+
+  // --- timer --- //
+  var timerInterval = null;
+  function startTimerLoop(){
+    stopTimerLoop();
+    updateTimer();
+    timerInterval = setInterval(updateTimer, 500);
+  }
+  function stopTimerLoop(){ if (timerInterval){ clearInterval(timerInterval); timerInterval = null; } }
+  function updateTimer(){
+    var disp = document.getElementById('timer-display');
+    var ready = document.getElementById('timer-ready');
+    var skipBtn = document.getElementById('btn-skip-timer');
+    if (!disp) return;
+    var remaining = Math.max(0, (state.timerEnd || Date.now()) - Date.now());
+    var mins = Math.floor(remaining / 60000);
+    var secs = Math.floor((remaining % 60000) / 1000);
+    disp.textContent = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+    if (remaining <= 0){
+      ready.hidden = false;
+      if (skipBtn) skipBtn.textContent = 'RUN PHASE 2 NOW';
+      stopTimerLoop();
+      // Try to notify
+      try {
+        document.title = '⏰ Phase 2 ready · The Blind Hit Test';
+        if ('Notification' in window && Notification.permission === 'granted'){
+          new Notification('LIFTED STATES', { body: 'Phase 2 of the Blind Hit Test is ready.', icon: '/icon-192.png' });
+        }
+      } catch(e){}
+    }
+  }
+
+  // --- result --- //
+  function labelFor(k){
+    var m = {
+      b1:'Baseline energy',
+      b2:'Baseline stress / tension',
+      b3_text:'Context notes',
+      p1:'1. Primary physical sensation',
+      p2:'2. Motor & balance',
+      p3:'3. Autonomic / sensory',
+      p4:'4. Thought pace',
+      p5:'5. Working memory (30-sec)',
+      p6:'6. Stress & vigilance',
+      p7:'7. Dominant affect',
+      p8:'8. Behavioral inclination',
+      f1:'F1. Intensity trajectory',
+      f2:'F2. Cognitive clarity',
+      f3:'F3. Adverse effects?',
+      f4:'F4. Repeatability verdict'
+    };
+    return m[k] || k;
+  }
+
+  function renderResult(){
+    var dt = state.answers._finishedAt ? new Date(state.answers._finishedAt) : new Date();
+    var dtEl = document.getElementById('result-datetime');
+    if (dtEl) dtEl.textContent = dt.toLocaleString();
+
+    var container = document.getElementById('result-summary');
+    if (!container) return;
+
+    var order = ['b1','b2','b3_text','p1','p2','p3','p4','p5','p6','p7','p8','f1','f2','f3','f4'];
+    var html = '<h3>RESPONSE SUMMARY</h3>';
+    order.forEach(function(k){
+      var val = state.answers[k];
+      if (k === 'b3_text' && (!val || !val.trim())) return; // skip empty context notes
+      var displayVal = val ? escapeHtml(val) : '<span class="val empty">&mdash;</span>';
+      html += '<div class="resultLine"><div class="lbl">' + escapeHtml(labelFor(k)) + '</div><div class="val">' + displayVal + '</div></div>';
+    });
+    container.innerHTML = html;
+  }
+
+  function buildResultText(){
+    var dt = state.answers._finishedAt ? new Date(state.answers._finishedAt) : new Date();
+    var out = ['The Blind Hit Test · one run · ' + dt.toLocaleString(), ''];
+    var order = ['b1','b2','b3_text','p1','p2','p3','p4','p5','p6','p7','p8','f1','f2','f3','f4'];
+    order.forEach(function(k){
+      var v = state.answers[k];
+      if (k === 'b3_text' && (!v || !v.trim())) return;
+      if (!v) return;
+      out.push(labelFor(k) + ' — ' + v);
+    });
+    out.push('');
+    out.push('— from LIFTED STATES / liftedstates.com');
+    return out.join('\n');
+  }
+
+  function escapeHtml(s){
+    return String(s || '').replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+
+  function toast(msg){
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(function(){ el.classList.remove('show'); }, 1600);
+  }
+
+  // --- boot --- //
+  rehydrate();
+  validateNext();
+  if (state.phase === 'timer' && state.timerEnd && state.timerEnd > Date.now()){
+    showScreen('timer');
+    startTimerLoop();
+  } else if (state.phase === 'result') {
+    renderResult();
+    showScreen('result');
+  } else {
+    // Start wherever they left off (default: intro)
+    showScreen(state.phase || 'intro');
+  }
+
+  // Request notification permission on first timer start (silently)
+  var p1NextBtn = document.getElementById('btn-p1-next');
+  if (p1NextBtn){
+    p1NextBtn.addEventListener('click', function(){
+      try {
+        if ('Notification' in window && Notification.permission === 'default'){
+          Notification.requestPermission();
+        }
+      } catch(e){}
+    }, { once:true });
+  }
+})();
+</script>
+</body>
+</html>
