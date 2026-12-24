@@ -3057,6 +3057,7 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
 
 <body>
 <script src="context-integrity.js?v=roundtrip1"></script>
+<script src="aromatic-wheel.js?v=r1"></script>
 <!-- AGE GATE 01: adults 21+ only, remembered per device -->
 <div id="lsAgeGate" role="dialog" aria-modal="true" aria-labelledby="lsAgeTitle" style="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:#090c09;color:#c9c7b9;font-family:Arial,Helvetica,sans-serif">
   <div style="max-width:420px;width:100%;text-align:center;border:1px solid #514a37;border-radius:14px;background:#111610;padding:32px 24px">
@@ -3733,9 +3734,22 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
 
               <div class="divider"></div>
 
+              <div class="terpRow" id="aromaticWheelRow">
+                <p class="terpName">Aromatic fingerprint</p>
+                <p class="terpHint">Tap a dot along each axis to set intensity: <em>none → subtle → present → dominant</em>. Tap the same dot again to clear.</p>
+                <div class="row topgap" style="justify-content:center;">
+                  <div id="aromaticWheelMount" style="width:100%;max-width:300px;"></div>
+                </div>
+                <div class="row topgap" style="justify-content:center;">
+                  <button id="aromaticWheelReset" class="btn btnTiny" type="button">Reset wheel</button>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
               <div class="terpRow">
                 <p class="terpName">Smell notes (multi-select)</p>
-                <p class="terpHint">Fast tags + optional one-word “Other”.</p>
+                <p class="terpHint">Fast tags + optional one-word “Other”. Uses the same vocabulary as the wheel — pick either, or use both.</p>
 
                 <div class="row topgap" style="gap:8px;">
                   <button class="btn btnTiny chip" type="button" data-smell="SWEET">SWEET</button>
@@ -6479,6 +6493,41 @@ ${cautionBits.join(" • ")}`
     const smellReset = document.getElementById("smellReset");
     let smellSet = new Set();
     function renderSmell(){ smellChips.forEach(b => b.classList.toggle("active", smellSet.has(b.getAttribute("data-smell")))); }
+
+    // --- Aromatic Wheel ----------------------------------------------------
+    let aromaticWheelValue = {};
+    let aromaticWheelHandle = null;
+    function initAromaticWheel(){
+      if (!window.LSAromaticWheel) return;
+      var mount = document.getElementById("aromaticWheelMount");
+      if (!mount) return;
+      aromaticWheelHandle = LSAromaticWheel.mountInput(mount, {
+        value: aromaticWheelValue,
+        size: 290,
+        onChange: function(v){
+          aromaticWheelValue = v;
+          // Mirror onto smell chip set: any axis >= 1 activates its chip
+          try {
+            Object.keys(v).forEach(function(k){
+              if (Number(v[k] || 0) >= 1) smellSet.add(k);
+            });
+            renderSmell();
+          } catch(e){}
+        }
+      });
+      var resetBtn = document.getElementById("aromaticWheelReset");
+      if (resetBtn && !resetBtn._wired){
+        resetBtn._wired = true;
+        resetBtn.addEventListener("click", function(){
+          aromaticWheelValue = {};
+          if (aromaticWheelHandle) aromaticWheelHandle.set({});
+        });
+      }
+    }
+    function setAromaticWheel(v){
+      aromaticWheelValue = (window.LSAromaticWheel && LSAromaticWheel.sanitize(v)) || {};
+      if (aromaticWheelHandle) aromaticWheelHandle.set(aromaticWheelValue);
+    }
     smellChips.forEach(b => b.onclick = () => {
       const v = b.getAttribute("data-smell"); if (!v) return;
       if (smellSet.has(v)) smellSet.delete(v); else smellSet.add(v);
@@ -6579,6 +6628,7 @@ ${cautionBits.join(" • ")}`
     }
     buildTerpenes();
     initLaneControls();
+    initAromaticWheel();
     function readTerpenePresence(){
       const out = {};
       TERPENES.forEach(t => {
@@ -7246,6 +7296,7 @@ ${cautionBits.join(" • ")}`
         rate: String(raw.rate || ""),
         smell: Array.isArray(raw.smell) ? raw.smell.map(v => String(v)) : [],
         smellOther: String(raw.smellOther || ""),
+        aromaticWheel: (window.LSAromaticWheel ? LSAromaticWheel.sanitize(raw.aromaticWheel || {}) : ((raw.aromaticWheel && typeof raw.aromaticWheel === "object") ? raw.aromaticWheel : {})),
         terpenes: (raw.terpenes && typeof raw.terpenes === "object") ? raw.terpenes : {},
         photoDataUrl: String(raw.photoDataUrl || ""),
         transcriptMode: String(raw.transcriptMode || "AUDIO_PLUS_TRANSCRIPT"),
@@ -7407,6 +7458,7 @@ ${cautionBits.join(" • ")}`
         rate: rateScore.value || "",
         smell: Array.from(smellSet),
         smellOther: (smellOther.value || "").trim(),
+        aromaticWheel: (window.LSAromaticWheel ? LSAromaticWheel.sanitize(aromaticWheelValue) : aromaticWheelValue) || {},
         terpenes: readTerpenePresence(),
         photoDataUrl: photoDataUrl.value || "",
         transcriptMode: readTranscriptMode(),
@@ -7444,6 +7496,7 @@ ${cautionBits.join(" • ")}`
       resetFeelingSnapshot();
       visualSet = new Set(); visualOther.value = ""; renderVisual();
       smellSet = new Set(); smellOther.value = ""; renderSmell();
+      setAromaticWheel({});
       resetCheckedValue("visualGaugeFrost");
       resetCheckedValue("visualGaugeDensity");
       resetCheckedValue("visualGaugeHairs");
@@ -11409,6 +11462,12 @@ function forceRenderFingerprint(elId, blend){
 .lsBud__sec{margin-bottom:12px}
 .lsBud__sec:last-child{margin-bottom:0}
 .lsBud__kicker{font-size:9px;letter-spacing:0.26em;color:#c5a93a;margin-bottom:6px;font-family:Georgia,serif}
+.lsBud__wheelWrap{display:flex;justify-content:center;align-items:center;padding:4px 0 6px}
+.lsBud__wheelWrap svg{width:100%;max-width:240px;height:auto}
+.lsBud__wheelSub{text-align:center;font-size:10px;color:#8a8f7e;font-style:italic;font-family:ui-serif,Georgia,serif;margin-top:2px}
+#aromaticWheelMount{display:flex;justify-content:center;align-items:center}
+#aromaticWheelMount svg{width:100%;max-width:290px;height:auto}
+.lsAromaWheel text{font-family:Georgia,serif;font-size:10px;letter-spacing:0.12em}
 .lsBud__meter{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center;margin-bottom:5px}
 .lsBud__meterLab{font-size:10px;color:#d2cdb8;letter-spacing:0.12em;text-transform:uppercase;font-family:Georgia,serif}
 .lsBud__meterBar{height:6px;background:#1b1f1b;border-radius:2px;overflow:hidden}
@@ -11585,6 +11644,32 @@ function forceRenderFingerprint(elId, blend){
     sessions.forEach(function(s){ (s.smell || []).forEach(function(m){ counts[m] = (counts[m]||0)+1; }); });
     return Object.keys(counts).map(function(k){ return { label: k.toLowerCase(), count: counts[k] }; })
       .sort(function(a,b){ return b.count - a.count; });
+  }
+
+  // Aggregate aromatic wheel intensities across sessions.
+  // For each axis, take the average intensity across sessions that recorded a wheel.
+  // Returns { AXIS: 0-3 } rounded. Also emits per-axis session count for provenance.
+  function aromaticWheelProfile(sessions){
+    var AXES = (window.LSAromaticWheel && LSAromaticWheel.AXES) || [];
+    if (!AXES.length) return { value: {}, sessionsWithWheel: 0 };
+    var sums = {}, counts = {};
+    AXES.forEach(function(a){ sums[a.key] = 0; counts[a.key] = 0; });
+    var sessionsWithWheel = 0;
+    sessions.forEach(function(s){
+      var w = s.aromaticWheel;
+      if (!w || typeof w !== 'object') return;
+      var any = false;
+      AXES.forEach(function(a){
+        var v = Number(w[a.key] || 0);
+        if (v > 0) { sums[a.key] += v; counts[a.key] += 1; any = true; }
+      });
+      if (any) sessionsWithWheel++;
+    });
+    var value = {};
+    AXES.forEach(function(a){
+      value[a.key] = counts[a.key] > 0 ? Math.round(sums[a.key] / counts[a.key]) : 0;
+    });
+    return { value: value, sessionsWithWheel: sessionsWithWheel };
   }
 
   function timeProfile(sessions){
@@ -12028,6 +12113,7 @@ function forceRenderFingerprint(elId, blend){
     var cls = classify(sessions, stash);
     var mood = moodProfile(inLean);
     var smell = smellProfile(inLean);
+    var aw = aromaticWheelProfile(inLean);
     var tp = timeProfile(inLean);
     var patterns = definingSessions(inLean, 3);
     var seed = buildSeedText(h);
@@ -12039,7 +12125,7 @@ function forceRenderFingerprint(elId, blend){
     };
 
     // Stash the harvest+computed data so the budtender view can read it
-    window.__LS_LAST_REPORT = { h:h, cls:cls, mood:mood, smell:smell, tp:tp, dt:dt };
+    window.__LS_LAST_REPORT = { h:h, cls:cls, mood:mood, smell:smell, aromaticWheel:aw, tp:tp, dt:dt };
 
     var content = '<div class="lsRep">'+
       '<button class="lsRep__close" onclick="document.getElementById(\'lsReportOverlay\')?.remove()">×</button>'+
@@ -12128,6 +12214,20 @@ function forceRenderFingerprint(elId, blend){
       '<div class="lsBud__tags">'+ smell.slice(0,6).map(function(s){ return '<span class="lsBud__tag">'+esc(s.label)+'</span>'; }).join('') +'</div>'+
     '</div>';
   }
+  function renderBudAromaticWheelRow(aw){
+    if (!aw || !aw.value || !window.LSAromaticWheel) return '';
+    if (LSAromaticWheel.isBlank(aw.value)) return '';
+    // Render the wheel as inline SVG markup via serializer
+    var svg = LSAromaticWheel.render({ value: aw.value, mode: 'display', size: 240 });
+    var serializer = new XMLSerializer();
+    var svgMarkup = serializer.serializeToString(svg);
+    var n = aw.sessionsWithWheel || 0;
+    var sub = n ? (n + ' session' + (n===1?'':'s') + ' with wheel data') : '';
+    return '<div class="lsBud__sec"><div class="lsBud__kicker">AROMATIC FINGERPRINT</div>'+
+      '<div class="lsBud__wheelWrap">'+ svgMarkup +'</div>'+
+      (sub ? '<div class="lsBud__wheelSub">'+esc(sub)+'</div>' : '')+
+    '</div>';
+  }
   function renderBudTimeRow(tp){
     if (!tp.total) return '';
     // Map internal keys (morning/afternoon/evening/night) to display labels
@@ -12148,7 +12248,7 @@ function forceRenderFingerprint(elId, blend){
   function openBudtender(){
     var data = window.__LS_LAST_REPORT;
     if (!data) return;
-    var h = data.h, mood = data.mood, smell = data.smell, tp = data.tp, dt = data.dt;
+    var h = data.h, mood = data.mood, smell = data.smell, tp = data.tp, dt = data.dt, aw = data.aromaticWheel;
     var lean = (h.profile && h.profile.lean) || 'UNKNOWN';
     var leanClass = ({INDICA:'indica',SATIVA:'sativa',HYBRID:'hybrid'})[lean] || 'ghost';
     var url = buildMatchUrl(h, mood, smell, tp, dt);
@@ -12173,6 +12273,7 @@ function forceRenderFingerprint(elId, blend){
           '</div>'+
           '<div class="lsBud__cols">'+
             '<div class="lsBud__col">'+
+              renderBudAromaticWheelRow(aw)+
               renderBudMoodRow(mood)+
               renderBudSmellRow(smell)+
               renderBudTimeRow(tp)+
@@ -12260,6 +12361,7 @@ function forceRenderFingerprint(elId, blend){
       }
       var mood = moodProfile(linked);
       var smell = smellProfile(linked);
+      var aw = aromaticWheelProfile(linked);
       var tp = timeProfile(linked);
       var today = new Date().toISOString().slice(0,10);
       var h = {
@@ -12268,7 +12370,7 @@ function forceRenderFingerprint(elId, blend){
         sessionCount: linked.length,
         profile: { lean: (it.classification || '').toUpperCase() }
       };
-      window.__LS_LAST_REPORT = { h:h, cls:{}, mood:mood, smell:smell, tp:tp, dt:today };
+      window.__LS_LAST_REPORT = { h:h, cls:{}, mood:mood, smell:smell, aromaticWheel:aw, tp:tp, dt:today };
       openBudtender();
     }).catch(function(){ openBudtenderDemo(); });
   }
@@ -12298,6 +12400,7 @@ function forceRenderFingerprint(elId, blend){
         { label:'SWEET',  count:3 },
         { label:'SPICY',  count:2 }
       ],
+      aromaticWheel: { value: { EARTHY:3, PINEY:2, GASSY:2, SWEET:1, SPICY:1, SKUNKY:1, CITRUS:0, FUNKY:0, PEPPERY:0 }, sessionsWithWheel: 11 },
       tp: { buckets:{morning:1, afternoon:2, evening:8, night:3}, total:14, dominant:'evening', order:['morning','afternoon','evening','night'] },
       dt: today
     };
