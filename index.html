@@ -232,6 +232,20 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 .bsAromaWheelWrap .bsRowLab{display:block;min-width:0;padding-top:0;margin-bottom:4px;text-align:center}
 .bsAromaWheel{width:100%;max-width:180px;height:auto;display:block;margin:0 auto}
 .bsAromaWheelSub{font-size:10px;letter-spacing:0.08em;color:#5a4d2e;font-style:italic;margin-top:4px}
+.bsThcBand{display:inline-block;padding:1px 6px;font-size:9px;letter-spacing:0.14em;border-radius:3px;background:#e8ead6;color:#3f5230;border:0.5px solid #8a9a68;font-style:normal;vertical-align:1px}
+.bsFormatTag{display:inline-block;padding:2px 9px;font-size:9px;letter-spacing:0.22em;border-radius:999px;background:#f1e2b4;color:#6a4a0a;border:0.5px solid #b58d2a;margin-left:6px;vertical-align:1px}
+.bsTerpBlock{margin-bottom:14px;padding-bottom:12px;border-bottom:0.5px dashed rgba(42,42,31,0.18)}
+.bsTerpBlock .bsRowLab{display:block;min-width:0;padding-top:0;margin-bottom:8px}
+.bsTerpRows{display:flex;flex-direction:column;gap:5px}
+.bsTerpRow{display:flex;align-items:center;gap:8px;font-size:11px;color:#2a2a1f;font-family:Georgia,serif}
+.bsTerpDot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 0.5px rgba(42,42,31,0.3) inset}
+.bsTerpName{flex:1 1 auto;letter-spacing:0.04em}
+.bsTerpLvl{font-size:8px;letter-spacing:0.22em;padding:2px 7px;border-radius:999px;font-family:Georgia,serif}
+.bsTerpLvl--dominant{background:#f1e2b4;color:#6a4a0a;border:0.5px solid #b58d2a}
+.bsTerpLvl--noticeable{background:#e7ead7;color:#415030;border:0.5px solid #8a9a68}
+.bsTerpLvl--background{background:#dde6e4;color:#2f4a46;border:0.5px solid #6a8884}
+.bsCompanion{display:inline-block;padding:2px 8px;margin-right:4px;font-size:10px;letter-spacing:0.14em;border-radius:3px;background:#f2efe5;color:#2a4a1a;border:0.5px solid #9fb37a;font-family:Georgia,serif}
+.bsRowAvoid .bsRowVal{color:#7a3a1a}
 .bsCardQrCol{display:flex;flex-direction:column;align-items:center;gap:6px}
 .bsCardQr{width:80px;height:80px;background:#fff;padding:3px;border:0.5px solid rgba(42,42,31,0.3);border-radius:4px}
 .bsCardQr svg{width:100%;height:100%;display:block}
@@ -1216,8 +1230,8 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
         <div class="bsCardHero">
           <div class="bsCardKicker">— A STRAIN THAT WORKED FOR THEM —</div>
           <div class="bsCardName">LEMON TREE</div>
-          <div class="bsCardSub">9 logged sessions · lab-verified batch</div>
-          <div class="bsCardLean"><span class="bsLeanTag bsLean--sat">Sativa-leaning hybrid</span></div>
+          <div class="bsCardSub">9 logged sessions · <span class="bsThcBand">24.3% THC · 2.10% TERPS</span></div>
+          <div class="bsCardLean"><span class="bsLeanTag bsLean--sat">Sativa-leaning hybrid</span> <span class="bsFormatTag">FLOWER</span></div>
         </div>
         <div class="bsCardCols">
           <div class="bsCardCol">
@@ -1268,8 +1282,31 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
               </svg>
               <div class="bsAromaWheelSub">LEMON · PINE · PEPPER · diesel undertone</div>
             </div>
+            <div class="bsTerpBlock">
+              <div class="bsRowLab">TERPENE SIGNATURE · PERCEIVED</div>
+              <div class="bsTerpRows">
+                <div class="bsTerpRow">
+                  <span class="bsTerpDot" style="background:rgb(255,214,74)"></span>
+                  <span class="bsTerpName">Limonene</span>
+                  <span class="bsTerpLvl bsTerpLvl--dominant">DOMINANT</span>
+                </div>
+                <div class="bsTerpRow">
+                  <span class="bsTerpDot" style="background:rgb(78,214,120)"></span>
+                  <span class="bsTerpName">Pinene</span>
+                  <span class="bsTerpLvl bsTerpLvl--noticeable">NOTICEABLE</span>
+                </div>
+                <div class="bsTerpRow">
+                  <span class="bsTerpDot" style="background:rgb(255,124,58)"></span>
+                  <span class="bsTerpName">Caryophyllene</span>
+                  <span class="bsTerpLvl bsTerpLvl--background">BACKGROUND</span>
+                </div>
+              </div>
+            </div>
             <div class="bsRow"><div class="bsRowLab">MOOD</div><div class="bsRowVal">bright · chatty · focused · body-neutral</div></div>
             <div class="bsRow"><div class="bsRowLab">TIME</div><div class="bsRowVal">midday · social hours · creative work</div></div>
+            <div class="bsRow"><div class="bsRowLab">DURATION</div><div class="bsRowVal">typical session ~ 1h 45m · <em style="color:#7a6d4e;">averaged across 7 end-logged sessions</em></div></div>
+            <div class="bsRow"><div class="bsRowLab">ALSO WORKS</div><div class="bsRowVal"><span class="bsCompanion">JACK HERER</span> <span class="bsCompanion">SOUR DIESEL</span> <em style="color:#7a6d4e;"> — from their own log</em></div></div>
+            <div class="bsRow bsRowAvoid"><div class="bsRowLab">AVOID</div><div class="bsRowVal">EARTHY · MYRCENE-dominant · SLEEPY moods <em style="color:#7a6d4e;"> — consistent low-rated pattern</em></div></div>
           </div>
           <div class="bsCardQrCol">
             <div class="bsCardQr" aria-hidden="true">
@@ -1302,11 +1339,12 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
     <div class="budShowcaseCopy">
       <div class="budCopyKicker">BUDTENDER MODULE</div>
       <h3>Not a review. A translation.</h3>
-      <p>Years ago, the pattern would've been locked in your head and gone the moment you walked into a new shop. The card captures the shape of a strain that worked — aromatic signature, mood lean, time-of-day — in language a budtender actually uses behind the counter.</p>
-      <p>You scan or show it. They pull three strains off their shelf they think overlap. You carry the pattern now, not the strain name.</p>
+      <p>Years ago, the pattern would've been locked in your head and gone the moment you walked into a new shop. The card captures the shape of a strain that worked — aromatic signature, terpene lead, mood, format, duration — in language a budtender can actually search their inventory with.</p>
+      <p>You scan or show it. They filter their shelf by dominant terpene, same format, matching lean. You walk out with the closest thing to what you came in for. You carry the pattern now, not the strain name.</p>
       <div class="budCopyFeatures">
-        <div class="budFeat"><svg viewBox="0 0 24 24"><use href="#ic-signature"/></svg><div><strong>Based on your actual sessions</strong><em>only strains with 3+ sessions and a confirmed lean generate a card</em></div></div>
-        <div class="budFeat"><svg viewBox="0 0 24 24"><use href="#ic-budtender"/></svg><div><strong>QR → full profile at liftedstates.com/match</strong><em>budtender can read the terpene breakdown and state vector in-shop</em></div></div>
+        <div class="budFeat"><svg viewBox="0 0 24 24"><use href="#ic-signature"/></svg><div><strong>Based on your actual sessions</strong><em>aromatic fingerprint, perceived terpene presence, mood meters, time pattern, session duration</em></div></div>
+        <div class="budFeat"><svg viewBox="0 0 24 24"><use href="#ic-budtender"/></svg><div><strong>Pivot points when the target is out</strong><em>ALSO WORKS lists two strains from the shopper's own log that overlap — AVOID lists what doesn't land</em></div></div>
+        <div class="budFeat"><svg viewBox="0 0 24 24"><use href="#ic-budtender"/></svg><div><strong>QR → full profile at liftedstates.com/match</strong><em>everything on the card, scannable at the counter</em></div></div>
       </div>
     </div>
   </div>
