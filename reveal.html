@@ -471,7 +471,7 @@ body{
     for (var i = 0; i < stash.length; i++){
       var item = stash[i];
       if (!item || !item.id) continue;
-      var retail = (item.category || '').toUpperCase();
+      var retail = (item.classification || item.category || '').toUpperCase();
       if (!retail || ['INDICA','SATIVA','HYBRID'].indexOf(retail) < 0) continue;
       var obs = observedLeanForStash(item.id, sessions);
       if (obs.sessions === 0) continue; // no sessions logged for this stash
