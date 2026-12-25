@@ -11062,14 +11062,16 @@ function forceRenderFingerprint(elId, blend){
 
   function harvest(name, sig){
     var harvests = loadHarvests();
+    var now = Date.now();
     harvests.push({
       name: name,
       profile: { lean: sig.dominantLean, moods: sig.dominantMoods, terps: sig.dominantTerps, smells: sig.dominantSmells, time: sig.dominantTime },
       sessionCount: sig.count,
-      harvestedAt: Date.now()
+      startedAt: loadAnchor(),
+      harvestedAt: now
     });
     saveHarvests(harvests);
-    setAnchor(Date.now());
+    setAnchor(now);
     renderBush();
     renderSignatures();
     try {
@@ -12138,10 +12140,15 @@ function forceRenderFingerprint(elId, blend){
     var stash = loadStash();
     var allSessions = [];
     try { allSessions = await dbGetAllSessions(); } catch(e){}
-    // Sessions that fed this harvest: everything created before the harvest timestamp
+    // Sessions that fed this harvest: logged after the previous harvest, up to this one
     // Filter to sessions whose stash is of the dominant lean (or all if UNKNOWN dominant)
     var cutoff = Number(h.harvestedAt) || Date.now();
-    var sessions = allSessions.filter(function(s){ return Number(s.createdAt||0) <= cutoff; });
+    // Signatures saved before startedAt existed fall back to the previous harvest's date
+    var startedAt = h.startedAt != null ? Number(h.startedAt) || 0 : harvests.reduce(function(max, x){
+      var t = Number(x && x.harvestedAt) || 0;
+      return t < cutoff && t > max ? t : max;
+    }, 0);
+    var sessions = allSessions.filter(function(s){ var t = Number(s.createdAt||0); return t > startedAt && t <= cutoff; });
     // If a lean was set, restrict defining sessions to that lean
     var byId = new Map(stash.map(function(s){ return [s.id, s]; }));
     var inLean = sessions;
