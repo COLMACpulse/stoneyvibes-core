@@ -11465,6 +11465,18 @@ function forceRenderFingerprint(elId, blend){
 .lsBud__wheelWrap{display:flex;justify-content:center;align-items:center;padding:4px 0 6px}
 .lsBud__wheelWrap svg{width:100%;max-width:240px;height:auto}
 .lsBud__wheelSub{text-align:center;font-size:10px;color:#8a8f7e;font-style:italic;font-family:ui-serif,Georgia,serif;margin-top:2px}
+.lsBud__terpRows{display:flex;flex-direction:column;gap:4px}
+.lsBud__terpRow{display:flex;align-items:center;gap:8px;font-size:12px;color:#e8e3cf;font-family:Georgia,serif}
+.lsBud__terpDot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 1px rgba(14,18,12,0.5) inset}
+.lsBud__terpName{flex:1 1 auto;letter-spacing:0.04em}
+.lsBud__terpLvl{font-size:9px;letter-spacing:0.26em;padding:2px 7px;border-radius:999px;font-family:Georgia,serif}
+.lsBud__terpLvl--dominant{background:rgba(217,183,93,0.22);color:#f3d9a0;border:0.5px solid rgba(217,183,93,0.55)}
+.lsBud__terpLvl--noticeable{background:rgba(146,157,112,0.18);color:#c6d2a4;border:0.5px solid rgba(146,157,112,0.45)}
+.lsBud__terpLvl--background{background:rgba(133,161,156,0.14);color:#b0cac6;border:0.5px solid rgba(133,161,156,0.35)}
+.lsBud__terpLvl--not-perceived{background:rgba(60,70,55,0.25);color:#8a8f7e;border:0.5px solid rgba(80,90,70,0.3)}
+.lsBud__terpSub{margin-top:6px;font-size:9px;color:#8a8f7e;font-style:italic;font-family:ui-serif,Georgia,serif;letter-spacing:0.04em}
+.lsBud__formatTag{display:inline-block;margin-left:8px;padding:3px 10px;font-size:9px;letter-spacing:0.22em;border-radius:999px;background:rgba(217,183,93,0.14);color:#f3d9a0;border:0.5px solid rgba(217,183,93,0.5);font-family:Georgia,serif}
+.lsBud__format{font-size:12px;color:#e8e3cf;letter-spacing:0.08em;font-family:Georgia,serif}
 #aromaticWheelMount{display:flex;justify-content:center;align-items:center}
 #aromaticWheelMount svg{width:100%;max-width:290px;height:auto}
 .lsAromaWheel text{font-family:Georgia,serif;font-size:10px;letter-spacing:0.12em}
@@ -11518,6 +11530,13 @@ function forceRenderFingerprint(elId, blend){
   .lsBud__timeCell.dom{background:#efe6c7!important;border-color:#b58d2a!important}
   .lsBud__cols{border-color:#ccc!important}
   .lsBud__qrCol{background:#fff!important;border:1px solid #ccc!important;padding:6px!important}
+  .lsBud__terpRow,.lsBud__format{color:#222!important}
+  .lsBud__terpSub{color:#555!important}
+  .lsBud__terpLvl--dominant{background:#f1e2b4!important;color:#6a4a0a!important;border-color:#b58d2a!important}
+  .lsBud__terpLvl--noticeable{background:#e7ead7!important;color:#415030!important;border-color:#8a9a68!important}
+  .lsBud__terpLvl--background{background:#dde6e4!important;color:#2f4a46!important;border-color:#6a8884!important}
+  .lsBud__terpLvl--not-perceived{background:#eee!important;color:#666!important;border-color:#ccc!important}
+  .lsBud__formatTag{background:#f1e2b4!important;color:#6a4a0a!important;border-color:#b58d2a!important}
 }
 </style>
 
@@ -11644,6 +11663,30 @@ function forceRenderFingerprint(elId, blend){
     sessions.forEach(function(s){ (s.smell || []).forEach(function(m){ counts[m] = (counts[m]||0)+1; }); });
     return Object.keys(counts).map(function(k){ return { label: k.toLowerCase(), count: counts[k] }; })
       .sort(function(a,b){ return b.count - a.count; });
+  }
+
+  // Aggregate consumption mode across sessions.
+  // Returns { dominant: 'FLOWER'|'VAPE'|'EDIBLE'|'UNKNOWN', counts: {...}, total, mix: 'FLOWER mostly · VAPE sometimes' }
+  function formatProfile(sessions){
+    var counts = { FLOWER:0, VAPE:0, EDIBLE:0, UNKNOWN:0 };
+    (sessions || []).forEach(function(s){
+      var m = String((s && s.consumptionMode) || 'UNKNOWN').toUpperCase();
+      if (!(m in counts)) m = 'UNKNOWN';
+      counts[m] += 1;
+    });
+    var total = counts.FLOWER + counts.VAPE + counts.EDIBLE + counts.UNKNOWN;
+    var order = Object.keys(counts).sort(function(a,b){ return counts[b] - counts[a]; });
+    var dominant = order[0];
+    // Build a human-readable mix: lead mode + any others that have >= 20% share
+    var labels = { FLOWER:'FLOWER', VAPE:'VAPE', EDIBLE:'EDIBLE', UNKNOWN:'UNKNOWN' };
+    var parts = [];
+    order.forEach(function(k, i){
+      if (counts[k] <= 0) return;
+      var share = total ? counts[k] / total : 0;
+      if (i === 0) parts.push(labels[k] + ' · ' + counts[k]);
+      else if (share >= 0.2) parts.push(labels[k] + ' · ' + counts[k]);
+    });
+    return { dominant: dominant, counts: counts, total: total, mix: parts.join('  //  ') };
   }
 
   // Aggregate aromatic wheel intensities across sessions.
@@ -12114,6 +12157,10 @@ function forceRenderFingerprint(elId, blend){
     var mood = moodProfile(inLean);
     var smell = smellProfile(inLean);
     var aw = aromaticWheelProfile(inLean);
+    var fp = formatProfile(inLean);
+    // For a harvested signature spanning multiple stash items in one lean,
+    // aggregate terpene evidence across the lean without weighting any one COA.
+    var te = (typeof terpEvidence === 'function') ? terpEvidence(inLean, null, null) : null;
     var tp = timeProfile(inLean);
     var patterns = definingSessions(inLean, 3);
     var seed = buildSeedText(h);
@@ -12125,7 +12172,7 @@ function forceRenderFingerprint(elId, blend){
     };
 
     // Stash the harvest+computed data so the budtender view can read it
-    window.__LS_LAST_REPORT = { h:h, cls:cls, mood:mood, smell:smell, aromaticWheel:aw, tp:tp, dt:dt };
+    window.__LS_LAST_REPORT = { h:h, cls:cls, mood:mood, smell:smell, aromaticWheel:aw, terpEvidence:te, format:fp, tp:tp, dt:dt };
 
     var content = '<div class="lsRep">'+
       '<button class="lsRep__close" onclick="document.getElementById(\'lsReportOverlay\')?.remove()">×</button>'+
@@ -12168,7 +12215,7 @@ function forceRenderFingerprint(elId, blend){
 
   var TIME_MAP = { morning:'AM', afternoon:'MIDDAY', evening:'PM', night:'NIGHT' };
 
-  function buildMatchUrl(h, mood, smell, tp, dt){
+  function buildMatchUrl(h, mood, smell, tp, dt, te, fp, aw){
     // Normalize time bucket keys to display labels (AM/MIDDAY/PM/NIGHT)
     var tBuckets = {};
     var tDom = '';
@@ -12179,6 +12226,18 @@ function forceRenderFingerprint(elId, blend){
       });
       tDom = TIME_MAP[tp.dominant] || (tp.dominant||'').toUpperCase();
     }
+    // Compact top-3 terpenes with a short presence code
+    var terpsPayload = [];
+    if (te && te.rows){
+      var sorted = te.rows.slice()
+        .filter(function(r){ return r.mean !== null && r.mean > 0; })
+        .sort(function(a,b){ return (b.mean||0) - (a.mean||0); })
+        .slice(0, 3);
+      terpsPayload = sorted.map(function(r){
+        var code = r.mean >= 0.80 ? 'D' : r.mean >= 0.50 ? 'N' : 'BG';
+        return [r.name || r.key, code];
+      });
+    }
     // Compact keys to keep the URL short — matches match.html decoder
     var payload = {
       n: h.name,
@@ -12187,7 +12246,12 @@ function forceRenderFingerprint(elId, blend){
       d: dt,
       m: (mood || []).slice(0,5).map(function(m){ return [m.label, Math.round(m.share*1000)/1000]; }),
       a: (smell || []).slice(0,8).map(function(s){ return s.label; }),
-      t: tp && tp.buckets ? { dom: tDom, buckets: tBuckets } : {}
+      t: tp && tp.buckets ? { dom: tDom, buckets: tBuckets } : {},
+      tp_: terpsPayload,
+      f: (fp && fp.dominant && fp.dominant !== 'UNKNOWN') ? { dom: fp.dominant, mix: fp.mix || '' } : null,
+      aw: (aw && aw.value && window.LSAromaticWheel && !LSAromaticWheel.isBlank(aw.value))
+        ? { v: aw.value, n: aw.sessionsWithWheel || 0 }
+        : null
     };
     var json = JSON.stringify(payload);
     var hash = b64uEncode(json);
@@ -12228,6 +12292,49 @@ function forceRenderFingerprint(elId, blend){
       (sub ? '<div class="lsBud__wheelSub">'+esc(sub)+'</div>' : '')+
     '</div>';
   }
+
+  // Render top terpenes with their perceived presence level so a budtender
+  // can search inventory by dominant terpene.
+  function renderBudTerpenesRow(te){
+    if (!te || !te.rows) return '';
+    // Rank by mean (shared presence), show top 3 that have a non-null mean
+    var sorted = te.rows.slice().filter(function(r){ return r.mean !== null && r.mean > 0; })
+      .sort(function(a,b){ return (b.mean||0) - (a.mean||0); });
+    if (!sorted.length) return '';
+    var top = sorted.slice(0, 3);
+    // Convert mean (0..1) to a presence label
+    function levelFor(mean){
+      if (mean >= 0.80) return 'DOMINANT';
+      if (mean >= 0.50) return 'NOTICEABLE';
+      if (mean >  0.00) return 'BACKGROUND';
+      return 'NOT PERCEIVED';
+    }
+    var html = '<div class="lsBud__sec"><div class="lsBud__kicker">TERPENE SIGNATURE · PERCEIVED</div>'+
+      '<div class="lsBud__terpRows">'+
+        top.map(function(r){
+          var lvl = levelFor(r.mean || 0);
+          var cls = lvl.toLowerCase().replace(/ /g,'-');
+          return '<div class="lsBud__terpRow">'+
+            '<span class="lsBud__terpDot" style="background:rgb('+ (r.hue || '217,183,93') +')"></span>'+
+            '<span class="lsBud__terpName">'+esc(r.name)+'</span>'+
+            '<span class="lsBud__terpLvl lsBud__terpLvl--'+esc(cls)+'">'+esc(lvl)+'</span>'+
+          '</div>';
+        }).join('')+
+      '</div>'+
+      (te.coaSources ? '<div class="lsBud__terpSub">Weighted with lab-verified COA batch data.</div>' : '')+
+    '</div>';
+    return html;
+  }
+
+  // Render the dominant consumption mode so a budtender knows what format to
+  // find on the shelf (flower vs vape vs edible changes the recommendation).
+  function renderBudFormatRow(fp){
+    if (!fp || !fp.total) return '';
+    if (fp.dominant === 'UNKNOWN' && fp.counts.UNKNOWN === fp.total) return '';
+    return '<div class="lsBud__sec"><div class="lsBud__kicker">FORMAT</div>'+
+      '<div class="lsBud__format">'+esc(fp.mix || fp.dominant)+'</div>'+
+    '</div>';
+  }
   function renderBudTimeRow(tp){
     if (!tp.total) return '';
     // Map internal keys (morning/afternoon/evening/night) to display labels
@@ -12248,10 +12355,10 @@ function forceRenderFingerprint(elId, blend){
   function openBudtender(){
     var data = window.__LS_LAST_REPORT;
     if (!data) return;
-    var h = data.h, mood = data.mood, smell = data.smell, tp = data.tp, dt = data.dt, aw = data.aromaticWheel;
+    var h = data.h, mood = data.mood, smell = data.smell, tp = data.tp, dt = data.dt, aw = data.aromaticWheel, te = data.terpEvidence, fp = data.format;
     var lean = (h.profile && h.profile.lean) || 'UNKNOWN';
     var leanClass = ({INDICA:'indica',SATIVA:'sativa',HYBRID:'hybrid'})[lean] || 'ghost';
-    var url = buildMatchUrl(h, mood, smell, tp, dt);
+    var url = buildMatchUrl(h, mood, smell, tp, dt, te, fp, aw);
 
     var card =
       '<div class="lsBud">'+
@@ -12269,13 +12376,17 @@ function forceRenderFingerprint(elId, blend){
             '<div class="lsBud__kickerTop">— A STRAIN THAT WORKED FOR THEM —</div>'+
             '<h2 class="lsBud__name">'+esc(h.name)+'</h2>'+
             '<div class="lsBud__sub">'+esc(dt)+' · '+h.sessionCount+' sessions</div>'+
-            '<div class="lsBud__leanRow"><span class="lsBud__lean '+leanClass+'">'+esc(lean)+'</span></div>'+
+            '<div class="lsBud__leanRow"><span class="lsBud__lean '+leanClass+'">'+esc(lean)+'</span>'+
+              (fp && fp.dominant && fp.dominant !== 'UNKNOWN' ? ' <span class="lsBud__formatTag">'+esc(fp.dominant)+'</span>' : '')+
+            '</div>'+
           '</div>'+
           '<div class="lsBud__cols">'+
             '<div class="lsBud__col">'+
               renderBudAromaticWheelRow(aw)+
+              renderBudTerpenesRow(te)+
               renderBudMoodRow(mood)+
               renderBudSmellRow(smell)+
+              renderBudFormatRow(fp)+
               renderBudTimeRow(tp)+
             '</div>'+
             '<div class="lsBud__qrCol">'+
@@ -12287,8 +12398,8 @@ function forceRenderFingerprint(elId, blend){
             '<div class="lsBud__kicker">HOW TO READ THIS</div>'+
             '<div class="lsBud__legendBody">'+
               '<p>This is a <strong>personal signature</strong> — what this shopper noticed about a strain they liked, across '+h.sessionCount+' logged sessions.</p>'+
-              '<p><strong>Aromatic</strong> is what they smelled and tasted, in their words. <strong>Mood</strong> is how they felt. <strong>Time</strong> is when they reach for it.</p>'+
-              '<p>Use this to find the closest match from what you carry — same lean, overlapping aromatics, similar effect window.</p>'+
+              '<p><strong>Aromatic fingerprint</strong> is the shape of what they smelled. <strong>Terpene signature</strong> is their perceived terpene presence — searchable by dominant terpene. <strong>Mood</strong> is how they felt. <strong>Format</strong> is how they consume it. <strong>Time</strong> is when they reach for it.</p>'+
+              '<p>Use these to find the closest match from what you carry — same lean, overlapping aromatics, similar terpene lead, matching format.</p>'+
             '</div>'+
           '</div>'+
           '<div class="lsBud__foot">liftedstates.com · perceived characteristics based on personal observation · not laboratory data · not medical guidance</div>'+
@@ -12362,6 +12473,10 @@ function forceRenderFingerprint(elId, blend){
       var mood = moodProfile(linked);
       var smell = smellProfile(linked);
       var aw = aromaticWheelProfile(linked);
+      var fp = formatProfile(linked);
+      var directTerp = it.terpenes || null;
+      var coaTerps = (it.coa && it.coa.terps) || null;
+      var te = (typeof terpEvidence === 'function') ? terpEvidence(linked, directTerp, coaTerps) : null;
       var tp = timeProfile(linked);
       var today = new Date().toISOString().slice(0,10);
       var h = {
@@ -12370,7 +12485,7 @@ function forceRenderFingerprint(elId, blend){
         sessionCount: linked.length,
         profile: { lean: (it.classification || '').toUpperCase() }
       };
-      window.__LS_LAST_REPORT = { h:h, cls:{}, mood:mood, smell:smell, aromaticWheel:aw, tp:tp, dt:today };
+      window.__LS_LAST_REPORT = { h:h, cls:{}, mood:mood, smell:smell, aromaticWheel:aw, terpEvidence:te, format:fp, tp:tp, dt:today };
       openBudtender();
     }).catch(function(){ openBudtenderDemo(); });
   }
@@ -12401,6 +12516,19 @@ function forceRenderFingerprint(elId, blend){
         { label:'SPICY',  count:2 }
       ],
       aromaticWheel: { value: { EARTHY:3, PINEY:2, GASSY:2, SWEET:1, SPICY:1, SKUNKY:1, CITRUS:0, FUNKY:0, PEPPERY:0 }, sessionsWithWheel: 11 },
+      terpEvidence: {
+        count: 14,
+        coaSources: true,
+        rows: [
+          { key:'MYRCENE',      name:'Myrcene',      hue:'168,112,255', mean:0.86, share:38.0, recorded:14, positive:14 },
+          { key:'CARYOPHYLLENE',name:'Caryophyllene',hue:'255,124,58',  mean:0.62, share:27.5, recorded:14, positive:13 },
+          { key:'LIMONENE',     name:'Limonene',     hue:'255,214,74',  mean:0.42, share:18.6, recorded:14, positive:11 },
+          { key:'PINENE',       name:'Pinene',       hue:'78,214,120',  mean:0.20, share:8.9,  recorded:12, positive:6 },
+          { key:'LINALOOL',     name:'Linalool',     hue:'124,196,255', mean:0.12, share:5.3,  recorded:10, positive:3 },
+          { key:'TERPINOLENE',  name:'Terpinolene',  hue:'84,234,186',  mean:0.04, share:1.7,  recorded:8,  positive:1 }
+        ]
+      },
+      format: { dominant:'FLOWER', counts:{FLOWER:11, VAPE:3, EDIBLE:0, UNKNOWN:0}, total:14, mix:'FLOWER · 11  //  VAPE · 3' },
       tp: { buckets:{morning:1, afternoon:2, evening:8, night:3}, total:14, dominant:'evening', order:['morning','afternoon','evening','night'] },
       dt: today
     };

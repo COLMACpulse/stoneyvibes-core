@@ -114,6 +114,8 @@ body{max-width:520px;margin:0 auto;padding:18px 18px 40px}
   var moods = data.m || [];     // [[label, share], ...]
   var smells = data.a || [];    // [label, ...]
   var time = data.t || {};      // {dom:'PM', buckets:{AM:x,MIDDAY:y,PM:z,NIGHT:w}}
+  var terps = data.tp_ || [];   // [[name, 'D'|'N'|'BG'], ...]
+  var fmt = data.f || null;     // {dom:'FLOWER', mix:'FLOWER · 11  //  VAPE · 3'}
 
   var leanClass = 'ghost';
   var leanLabel = lean || 'UNKNOWN LEAN';
@@ -141,6 +143,24 @@ body{max-width:520px;margin:0 auto;padding:18px 18px 40px}
       '</div>';
   }
 
+  var terpsHtml = '';
+  if (terps.length){
+    var levelName = { D:'DOMINANT', N:'NOTICEABLE', BG:'BACKGROUND' };
+    terpsHtml = '<div class="sec"><div class="sec__kicker">TERPENE SIGNATURE · PERCEIVED</div>' +
+      '<div class="tags">' + terps.map(function(t){
+        var lvl = levelName[t[1]] || t[1];
+        return '<span class="tag">'+esc(t[0])+' · '+esc(lvl)+'</span>';
+      }).join('') + '</div>' +
+      '</div>';
+  }
+
+  var fmtHtml = '';
+  if (fmt && fmt.dom){
+    fmtHtml = '<div class="sec"><div class="sec__kicker">FORMAT</div>' +
+      '<div class="tags"><span class="tag">'+esc(fmt.mix || fmt.dom)+'</span></div>' +
+      '</div>';
+  }
+
   var timeHtml = '';
   if (time.buckets){
     var order = ['AM','MIDDAY','PM','NIGHT'];
@@ -160,15 +180,15 @@ body{max-width:520px;margin:0 auto;padding:18px 18px 40px}
       '<h1 class="name">'+esc(name)+'</h1>'+
       '<div class="sub">'+esc(date)+' · '+esc(String(sessions))+' sessions logged</div>'+
       '<div class="leanRow"><span class="lean '+leanClass+'">'+esc(leanLabel)+'</span></div>'+
-      moodsHtml + smellsHtml + timeHtml +
+      terpsHtml + moodsHtml + smellsHtml + fmtHtml + timeHtml +
     '</div>'+
     '<div class="legend">'+
       '<div class="legend__kicker">HOW TO READ THIS</div>'+
       '<div class="legend__body">'+
         '<p>This is a <strong>personal signature</strong> — what this shopper noticed about a strain they liked, across '+esc(String(sessions))+' sessions.</p>'+
-        '<p><strong>Aromatic profile</strong> is what they smelled and tasted, in their words — useful for matching to terpene families on your shelf.</p>'+
-        '<p><strong>Mood signature</strong> is how they felt during use. <strong>Time signature</strong> is when they reach for it.</p>'+
-        '<p>Use this to find the closest match from what you carry — same lean, overlapping aromatics, similar effect window.</p>'+
+        '<p><strong>Terpene signature</strong> is the shopper\'s perceived terpene presence — search your inventory by the dominant terpene for the closest shelf match. <strong>Aromatic profile</strong> is their descriptive language for how it smelled.</p>'+
+        '<p><strong>Mood signature</strong> is how they felt during use. <strong>Format</strong> is how they consumed it. <strong>Time signature</strong> is when they reach for it.</p>'+
+        '<p>Use these to find the closest match from what you carry — same lean, same dominant terpene, similar format, overlapping aromatics.</p>'+
       '</div>'+
     '</div>';
 })();
