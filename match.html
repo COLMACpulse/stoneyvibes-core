@@ -116,6 +116,10 @@ body{max-width:520px;margin:0 auto;padding:18px 18px 40px}
   var time = data.t || {};      // {dom:'PM', buckets:{AM:x,MIDDAY:y,PM:z,NIGHT:w}}
   var terps = data.tp_ || [];   // [[name, 'D'|'N'|'BG'], ...]
   var fmt = data.f || null;     // {dom:'FLOWER', mix:'FLOWER · 11  //  VAPE · 3'}
+  var avoid = data.av || null;  // {s:[...], t:[...], mo:[...], n:number}
+  var companions = data.c || [];// [name, name]
+  var thc = data.th || null;    // {t:thc%, c:cbd%, p:terps%}
+  var duration = data.du || null; // {m:avgMin, n:count}
 
   var leanClass = 'ghost';
   var leanLabel = lean || 'UNKNOWN LEAN';
@@ -161,6 +165,54 @@ body{max-width:520px;margin:0 auto;padding:18px 18px 40px}
       '</div>';
   }
 
+  var thcHtml = '';
+  if (thc){
+    var thcBits = [];
+    if (thc.t != null) thcBits.push(Number(thc.t).toFixed(1) + '% THC');
+    if (thc.c != null && Number(thc.c) > 0.05) thcBits.push(Number(thc.c).toFixed(2) + '% CBD');
+    if (thc.p != null) thcBits.push(Number(thc.p).toFixed(2) + '% TERPS');
+    if (thcBits.length){
+      thcHtml = '<div class="sec"><div class="sec__kicker">BATCH POTENCY</div>' +
+        '<div class="tags"><span class="tag">'+esc(thcBits.join(' · '))+'</span></div>' +
+        '</div>';
+    }
+  }
+
+  var durHtml = '';
+  if (duration && duration.m){
+    var m = Number(duration.m);
+    var dLabel;
+    if (m < 60) dLabel = Math.round(m) + ' min';
+    else {
+      var h2 = Math.floor(m / 60);
+      var mm = Math.round(m - h2*60);
+      dLabel = h2 + 'h' + (mm ? ' ' + mm + 'm' : '');
+    }
+    durHtml = '<div class="sec"><div class="sec__kicker">DURATION · LOGGED</div>' +
+      '<div class="tags"><span class="tag">~ '+esc(dLabel)+' · '+esc(String(duration.n))+' session'+(duration.n===1?'':'s')+'</span></div>' +
+      '</div>';
+  }
+
+  var companionsHtml = '';
+  if (companions && companions.length){
+    companionsHtml = '<div class="sec"><div class="sec__kicker">ALSO WORKS FOR THEM</div>' +
+      '<div class="tags">' + companions.map(function(c){ return '<span class="tag">'+esc(c)+'</span>'; }).join('') + '</div>' +
+      '</div>';
+  }
+
+  var avoidHtml = '';
+  if (avoid){
+    var parts = [];
+    (avoid.s||[]).forEach(function(x){ parts.push(esc(x)); });
+    (avoid.t||[]).forEach(function(x){ parts.push(esc(x) + '-dominant'); });
+    (avoid.mo||[]).forEach(function(x){ parts.push(esc(x) + ' moods'); });
+    if (parts.length){
+      avoidHtml = '<div class="sec"><div class="sec__kicker">AVOID · WHAT DIDN\'T WORK</div>' +
+        '<div class="tags">' + parts.map(function(p){ return '<span class="tag">'+p+'</span>'; }).join('') + '</div>' +
+        '</div>';
+    }
+  }
+
   var timeHtml = '';
   if (time.buckets){
     var order = ['AM','MIDDAY','PM','NIGHT'];
@@ -180,7 +232,7 @@ body{max-width:520px;margin:0 auto;padding:18px 18px 40px}
       '<h1 class="name">'+esc(name)+'</h1>'+
       '<div class="sub">'+esc(date)+' · '+esc(String(sessions))+' sessions logged</div>'+
       '<div class="leanRow"><span class="lean '+leanClass+'">'+esc(leanLabel)+'</span></div>'+
-      terpsHtml + moodsHtml + smellsHtml + fmtHtml + timeHtml +
+      thcHtml + terpsHtml + moodsHtml + smellsHtml + fmtHtml + timeHtml + durHtml + companionsHtml + avoidHtml +
     '</div>'+
     '<div class="legend">'+
       '<div class="legend__kicker">HOW TO READ THIS</div>'+

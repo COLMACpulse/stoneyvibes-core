@@ -3322,6 +3322,17 @@ html body #pageSessions .sd-entry{display:grid;grid-template-columns:64px minmax
               <span class="modePill">Vape = quicker hit</span>
               <span class="modePill">Edible = delayed build</span>
             </div>
+
+            <div class="row topgap" style="align-items:flex-end; gap:12px;">
+              <label class="field" style="min-width:220px;">
+                <span class="label">Session end (optional)</span>
+                <input id="sessionEndedAtDisplay" class="input" type="text" placeholder="Not marked yet" readonly />
+                <input type="hidden" id="sessionEndedAt" value="" />
+              </label>
+              <button id="sessionEndMarkBtn" class="btn btnTiny" type="button">Mark end now</button>
+              <button id="sessionEndClearBtn" class="btn btnTiny" type="button">Clear</button>
+            </div>
+            <p class="muted" style="margin:4px 0 0 0; font-size:11px;">Captures when the effect wore off, so your card can report typical session length. Optional.</p>
           </div>
 
           <div class="divider"></div>
@@ -6629,6 +6640,27 @@ ${cautionBits.join(" • ")}`
     buildTerpenes();
     initLaneControls();
     initAromaticWheel();
+
+    // --- Session end-time capture ----------------------------------------
+    const sessionEndedAt = document.getElementById("sessionEndedAt");
+    const sessionEndedAtDisplay = document.getElementById("sessionEndedAtDisplay");
+    const sessionEndMarkBtn = document.getElementById("sessionEndMarkBtn");
+    const sessionEndClearBtn = document.getElementById("sessionEndClearBtn");
+    function formatEndedAt(ts){
+      if (!ts) return "";
+      try {
+        const d = new Date(Number(ts));
+        if (isNaN(d.getTime())) return "";
+        return d.toLocaleString(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+      } catch(e) { return ""; }
+    }
+    function setSessionEndedAt(ts){
+      const n = Number(ts) || 0;
+      sessionEndedAt.value = n ? String(n) : "";
+      sessionEndedAtDisplay.value = n ? formatEndedAt(n) : "";
+    }
+    if (sessionEndMarkBtn) sessionEndMarkBtn.addEventListener("click", () => setSessionEndedAt(Date.now()));
+    if (sessionEndClearBtn) sessionEndClearBtn.addEventListener("click", () => setSessionEndedAt(0));
     function readTerpenePresence(){
       const out = {};
       TERPENES.forEach(t => {
@@ -7297,6 +7329,7 @@ ${cautionBits.join(" • ")}`
         smell: Array.isArray(raw.smell) ? raw.smell.map(v => String(v)) : [],
         smellOther: String(raw.smellOther || ""),
         aromaticWheel: (window.LSAromaticWheel ? LSAromaticWheel.sanitize(raw.aromaticWheel || {}) : ((raw.aromaticWheel && typeof raw.aromaticWheel === "object") ? raw.aromaticWheel : {})),
+        endedAt: Number(raw.endedAt) || 0,
         terpenes: (raw.terpenes && typeof raw.terpenes === "object") ? raw.terpenes : {},
         photoDataUrl: String(raw.photoDataUrl || ""),
         transcriptMode: String(raw.transcriptMode || "AUDIO_PLUS_TRANSCRIPT"),
@@ -7459,6 +7492,7 @@ ${cautionBits.join(" • ")}`
         smell: Array.from(smellSet),
         smellOther: (smellOther.value || "").trim(),
         aromaticWheel: (window.LSAromaticWheel ? LSAromaticWheel.sanitize(aromaticWheelValue) : aromaticWheelValue) || {},
+        endedAt: Number(sessionEndedAt.value) || 0,
         terpenes: readTerpenePresence(),
         photoDataUrl: photoDataUrl.value || "",
         transcriptMode: readTranscriptMode(),
@@ -7497,6 +7531,7 @@ ${cautionBits.join(" • ")}`
       visualSet = new Set(); visualOther.value = ""; renderVisual();
       smellSet = new Set(); smellOther.value = ""; renderSmell();
       setAromaticWheel({});
+      setSessionEndedAt(0);
       resetCheckedValue("visualGaugeFrost");
       resetCheckedValue("visualGaugeDensity");
       resetCheckedValue("visualGaugeHairs");
@@ -11479,6 +11514,12 @@ function forceRenderFingerprint(elId, blend){
 .lsBud__terpSub{margin-top:6px;font-size:9px;color:#8a8f7e;font-style:italic;font-family:ui-serif,Georgia,serif;letter-spacing:0.04em}
 .lsBud__formatTag{display:inline-block;margin-left:8px;padding:3px 10px;font-size:9px;letter-spacing:0.22em;border-radius:999px;background:rgba(217,183,93,0.14);color:#f3d9a0;border:0.5px solid rgba(217,183,93,0.5);font-family:Georgia,serif}
 .lsBud__format{font-size:12px;color:#e8e3cf;letter-spacing:0.08em;font-family:Georgia,serif}
+.lsBud__thcBand{display:inline-block;padding:1px 7px;margin-left:4px;font-size:9px;letter-spacing:0.14em;border-radius:3px;background:rgba(146,157,112,0.14);color:#c6d2a4;border:0.5px solid rgba(146,157,112,0.4);font-family:Georgia,serif;vertical-align:1px}
+.lsBud__companions{display:flex;gap:6px;flex-wrap:wrap}
+.lsBud__companion{display:inline-block;padding:4px 10px;font-size:11px;letter-spacing:0.12em;border-radius:4px;background:rgba(146,157,112,0.12);color:#d9e4ba;border:0.5px solid rgba(146,157,112,0.45);font-family:Georgia,serif}
+.lsBud__companionSub,.lsBud__avoidSub,.lsBud__durationSub{margin-top:6px;font-size:9px;color:#8a8f7e;font-style:italic;font-family:ui-serif,Georgia,serif;letter-spacing:0.04em}
+.lsBud__avoid{font-size:12px;color:#d9b8a0;line-height:1.5;font-family:Georgia,serif;letter-spacing:0.02em}
+.lsBud__duration{font-size:14px;color:#e8e3cf;letter-spacing:0.06em;font-family:Georgia,serif}
 #aromaticWheelMount{display:flex;justify-content:center;align-items:center}
 #aromaticWheelMount svg{width:100%;max-width:290px;height:auto}
 .lsAromaWheel text{font-family:Georgia,serif;font-size:10px;letter-spacing:0.12em}
@@ -11539,6 +11580,10 @@ function forceRenderFingerprint(elId, blend){
   .lsBud__terpLvl--background{background:#dde6e4!important;color:#2f4a46!important;border-color:#6a8884!important}
   .lsBud__terpLvl--not-perceived{background:#eee!important;color:#666!important;border-color:#ccc!important}
   .lsBud__formatTag{background:#f1e2b4!important;color:#6a4a0a!important;border-color:#b58d2a!important}
+  .lsBud__thcBand{background:#e8ead6!important;color:#3f5230!important;border-color:#8a9a68!important}
+  .lsBud__companion{background:#f2efe5!important;color:#2a4a1a!important;border-color:#9fb37a!important}
+  .lsBud__companionSub,.lsBud__avoidSub,.lsBud__durationSub{color:#555!important}
+  .lsBud__avoid,.lsBud__duration{color:#222!important}
 }
 </style>
 
@@ -11665,6 +11710,166 @@ function forceRenderFingerprint(elId, blend){
     sessions.forEach(function(s){ (s.smell || []).forEach(function(m){ counts[m] = (counts[m]||0)+1; }); });
     return Object.keys(counts).map(function(k){ return { label: k.toLowerCase(), count: counts[k] }; })
       .sort(function(a,b){ return b.count - a.count; });
+  }
+
+  // Mine low-rated sessions (rate 1-2) for patterns the shopper wants to AVOID.
+  // Returns top 2-3 anti-patterns across aromatic axes, terpenes, and moods.
+  // Returns null when there isn't enough signal (fewer than 2 misses).
+  function avoidLaneProfile(sessions){
+    var low = (sessions || []).filter(function(s){
+      var r = parseInt(String(s.rate || ''), 10);
+      return r >= 1 && r <= 2;
+    });
+    if (low.length < 2) return null;
+    // Aromatic axes that keep showing up
+    var smellCount = {};
+    low.forEach(function(s){ (s.smell || []).forEach(function(k){ smellCount[k] = (smellCount[k]||0) + 1; }); });
+    // Terpenes they perceived as DOMINANT or NOTICEABLE in the misses
+    var terpCount = {};
+    low.forEach(function(s){
+      var t = s.terpenes || {};
+      Object.keys(t).forEach(function(k){
+        var v = String(t[k] || '').toUpperCase();
+        if (v === 'DOMINANT' || v === 'NOTICEABLE') terpCount[k] = (terpCount[k]||0) + 1;
+      });
+    });
+    // Moods tagged on low-rated sessions
+    var moodCount = {};
+    low.forEach(function(s){ (s.mood || []).forEach(function(k){ moodCount[k] = (moodCount[k]||0) + 1; }); });
+
+    function topK(obj, k, minCount){
+      return Object.keys(obj)
+        .filter(function(key){ return obj[key] >= (minCount || 2); })
+        .sort(function(a,b){ return obj[b] - obj[a]; })
+        .slice(0, k);
+    }
+    var smells = topK(smellCount, 3, 2);
+    var terps  = topK(terpCount,  2, 2);
+    var moods  = topK(moodCount,  2, 2);
+    if (!smells.length && !terps.length && !moods.length) return null;
+    return { low: low.length, smells: smells, terps: terps, moods: moods };
+  }
+
+  // Find other stash entries that work for this shopper AND overlap aromatically
+  // with the target. Returns up to 2 ranked companions.
+  // target = target stash item ; stash = all stash items ; allSessions = all sessions.
+  function companionStrains(targetStashItem, stash, allSessions){
+    if (!targetStashItem || !window.LSAromaticWheel) return [];
+    var targetId = String(targetStashItem.id);
+    var targetSessions = (allSessions || []).filter(function(s){ return String(s.stashId||'') === targetId; });
+    if (targetSessions.length < 3) return [];
+    var targetWheel = aromaticWheelProfile(targetSessions).value;
+    var targetMood  = moodProfile(targetSessions).slice(0, 6).map(function(m){ return m.label; });
+    var targetLean  = (targetStashItem.classification || '').toUpperCase();
+
+    // Candidates: other stash entries with 3+ sessions AND avg rate >= 3.5 (actually worked)
+    var byId = {};
+    (stash || []).forEach(function(s){ byId[String(s.id)] = s; });
+    var candidateRows = [];
+    (stash || []).forEach(function(cand){
+      if (String(cand.id) === targetId) return;
+      var cs = (allSessions || []).filter(function(s){ return String(s.stashId||'') === String(cand.id); });
+      if (cs.length < 3) return;
+      var rates = cs.map(function(s){ var r = parseInt(String(s.rate||''),10); return (r>=1&&r<=5)?r:null; }).filter(function(x){return x!==null;});
+      var avgRate = rates.length ? (rates.reduce(function(a,b){return a+b;},0) / rates.length) : 0;
+      if (avgRate < 3.5) return;
+      candidateRows.push({ item: cand, sessions: cs, avgRate: avgRate });
+    });
+    if (!candidateRows.length) return [];
+
+    // Score candidates by overlap
+    function wheelCosine(aWheel, bWheel){
+      var dot = 0, na = 0, nb = 0;
+      var AXES = LSAromaticWheel.AXES;
+      AXES.forEach(function(a){
+        var va = Number(aWheel[a.key] || 0);
+        var vb = Number(bWheel[a.key] || 0);
+        dot += va * vb; na += va * va; nb += vb * vb;
+      });
+      if (!na || !nb) return 0;
+      return dot / Math.sqrt(na * nb);
+    }
+    function jaccard(setA, setB){
+      var s = {}; (setA || []).forEach(function(k){ s[k]=1; });
+      var inter = 0, aOnly = 0, bOnly = 0;
+      var seen = {};
+      (setB || []).forEach(function(k){ seen[k]=1; if (s[k]) inter++; else bOnly++; });
+      Object.keys(s).forEach(function(k){ if (!seen[k]) aOnly++; });
+      var union = inter + aOnly + bOnly;
+      return union ? inter / union : 0;
+    }
+    var scored = candidateRows.map(function(row){
+      var cWheel = aromaticWheelProfile(row.sessions).value;
+      var cMood  = moodProfile(row.sessions).slice(0, 6).map(function(m){ return m.label; });
+      var wheelScore = wheelCosine(targetWheel, cWheel);
+      var moodScore  = jaccard(targetMood, cMood);
+      var leanScore  = ((row.item.classification || '').toUpperCase() === targetLean && targetLean) ? 1 : 0;
+      // Weighted: wheel 0.6, mood 0.3, lean 0.1
+      var combined = wheelScore * 0.6 + moodScore * 0.3 + leanScore * 0.1;
+      return { name: row.item.name, score: combined, sessions: row.sessions.length, avgRate: row.avgRate };
+    }).filter(function(r){ return r.score > 0.15; })
+      .sort(function(a,b){ return b.score - a.score; })
+      .slice(0, 2);
+    return scored;
+  }
+
+  // Pull a THC/terpene band from the stash entry's COA batch, or fall back to a
+  // catalog batch match by name. Returns null when no COA data exists anywhere.
+  function thcBandProfile(stashItem){
+    if (!stashItem) return null;
+    var b = (stashItem.coa && stashItem.coa.batch) || null;
+    var source = b ? 'user COA batch' : null;
+    if (!b) {
+      try {
+        var catalog = window.LS_STRAIN_CATALOG || [];
+        var name = String(stashItem.name || '').trim().toUpperCase();
+        if (name) {
+          var match = null;
+          for (var i = 0; i < catalog.length; i++){
+            if (String(catalog[i].name || '').trim().toUpperCase() === name){
+              match = catalog[i];
+              break;
+            }
+          }
+          if (match && match.batch){
+            b = match.batch;
+            source = 'catalog batch';
+          }
+        }
+      } catch(e){}
+    }
+    if (!b) return null;
+    var thc = Number(b.totalTHC);
+    var cbd = Number(b.totalCBD);
+    var terps = Number(b.totalTerps);
+    if (!isFinite(thc) && !isFinite(cbd) && !isFinite(terps)) return null;
+    return {
+      totalTHC: isFinite(thc) ? thc : null,
+      totalCBD: isFinite(cbd) ? cbd : null,
+      totalTerps: isFinite(terps) ? terps : null,
+      source: source
+    };
+  }
+
+  // Compute average session duration for sessions that captured an end timestamp.
+  // Returns null when fewer than 3 sessions have the data.
+  function durationProfile(sessions){
+    var durations = (sessions || []).map(function(s){
+      var start = Number(s.createdAt || 0);
+      var end = Number(s.endedAt || 0);
+      if (!start || !end || end <= start) return null;
+      return (end - start) / 1000 / 60; // minutes
+    }).filter(function(x){ return x !== null && x > 0 && x < 720; }); // sanity: < 12h
+    if (durations.length < 3) return null;
+    var avg = durations.reduce(function(a,b){ return a+b; }, 0) / durations.length;
+    // Format as hours:minutes
+    function fmt(min){
+      if (min < 60) return Math.round(min) + ' min';
+      var h = Math.floor(min / 60);
+      var m = Math.round(min - h*60);
+      return h + 'h' + (m ? ' ' + m + 'm' : '');
+    }
+    return { count: durations.length, avgMin: avg, label: 'typical session ~ ' + fmt(avg) };
   }
 
   // Aggregate consumption mode across sessions.
@@ -12165,6 +12370,8 @@ function forceRenderFingerprint(elId, blend){
     var smell = smellProfile(inLean);
     var aw = aromaticWheelProfile(inLean);
     var fp = formatProfile(inLean);
+    var av = avoidLaneProfile(sessions);
+    var dur = durationProfile(inLean);
     // For a harvested signature spanning multiple stash items in one lean,
     // aggregate terpene evidence across the lean without weighting any one COA.
     var te = (typeof terpEvidence === 'function') ? terpEvidence(inLean, null, null) : null;
@@ -12179,7 +12386,7 @@ function forceRenderFingerprint(elId, blend){
     };
 
     // Stash the harvest+computed data so the budtender view can read it
-    window.__LS_LAST_REPORT = { h:h, cls:cls, mood:mood, smell:smell, aromaticWheel:aw, terpEvidence:te, format:fp, tp:tp, dt:dt };
+    window.__LS_LAST_REPORT = { h:h, cls:cls, mood:mood, smell:smell, aromaticWheel:aw, terpEvidence:te, format:fp, avoid:av, companions:[], thcBand:null, duration:dur, tp:tp, dt:dt };
 
     var content = '<div class="lsRep">'+
       '<button class="lsRep__close" onclick="document.getElementById(\'lsReportOverlay\')?.remove()">×</button>'+
@@ -12222,7 +12429,7 @@ function forceRenderFingerprint(elId, blend){
 
   var TIME_MAP = { morning:'AM', afternoon:'MIDDAY', evening:'PM', night:'NIGHT' };
 
-  function buildMatchUrl(h, mood, smell, tp, dt, te, fp, aw){
+  function buildMatchUrl(h, mood, smell, tp, dt, te, fp, aw, av, companions, thc, dur){
     // Normalize time bucket keys to display labels (AM/MIDDAY/PM/NIGHT)
     var tBuckets = {};
     var tDom = '';
@@ -12258,7 +12465,11 @@ function forceRenderFingerprint(elId, blend){
       f: (fp && fp.dominant && fp.dominant !== 'UNKNOWN') ? { dom: fp.dominant, mix: fp.mix || '' } : null,
       aw: (aw && aw.value && window.LSAromaticWheel && !LSAromaticWheel.isBlank(aw.value))
         ? { v: aw.value, n: aw.sessionsWithWheel || 0 }
-        : null
+        : null,
+      av: av ? { s: av.smells || [], t: av.terps || [], mo: av.moods || [], n: av.low || 0 } : null,
+      c: (companions || []).map(function(c){ return c.name; }),
+      th: thc ? { t: thc.totalTHC, c: thc.totalCBD, p: thc.totalTerps } : null,
+      du: dur ? { m: Math.round(dur.avgMin || 0), n: dur.count || 0 } : null
     };
     var json = JSON.stringify(payload);
     var hash = b64uEncode(json);
@@ -12333,6 +12544,53 @@ function forceRenderFingerprint(elId, blend){
     return html;
   }
 
+  // Render the "AVOID LANE" block — what the shopper doesn't want.
+  function renderBudAvoidRow(av){
+    if (!av) return '';
+    var parts = [];
+    if (av.smells.length) parts.push(av.smells.map(function(s){ return esc(s); }).join(' · '));
+    if (av.terps.length)  parts.push(av.terps.map(function(s){ return esc(s) + '-dominant'; }).join(' · '));
+    if (av.moods.length)  parts.push(av.moods.map(function(s){ return esc(s) + ' moods'; }).join(' · '));
+    if (!parts.length) return '';
+    return '<div class="lsBud__sec"><div class="lsBud__kicker">AVOID · WHAT DIDN\'T WORK</div>'+
+      '<div class="lsBud__avoid">'+ parts.join(' &nbsp; / &nbsp; ') +'</div>'+
+      '<div class="lsBud__avoidSub">Across '+av.low+' low-rated session'+(av.low===1?'':'s')+'.</div>'+
+    '</div>';
+  }
+
+  // Render "ALSO WORKS FOR THEM" companion strains.
+  function renderBudCompanionsRow(companions){
+    if (!companions || !companions.length) return '';
+    return '<div class="lsBud__sec"><div class="lsBud__kicker">ALSO WORKS FOR THEM</div>'+
+      '<div class="lsBud__companions">'+
+        companions.map(function(c){
+          return '<span class="lsBud__companion">'+esc(c.name)+'</span>';
+        }).join('')+
+      '</div>'+
+      '<div class="lsBud__companionSub">From their own log. Overlapping aromatic + mood profile.</div>'+
+    '</div>';
+  }
+
+  // Render THC/CBD/terpene band from COA batch data.
+  function renderBudThcBand(band){
+    if (!band) return '';
+    var bits = [];
+    if (band.totalTHC != null)   bits.push(band.totalTHC.toFixed(1) + '% THC');
+    if (band.totalCBD != null && band.totalCBD > 0.05) bits.push(band.totalCBD.toFixed(2) + '% CBD');
+    if (band.totalTerps != null) bits.push(band.totalTerps.toFixed(2) + '% TERPS');
+    if (!bits.length) return '';
+    return '<span class="lsBud__thcBand" title="From '+esc(band.source||'batch COA')+'">'+bits.join(' · ')+'</span>';
+  }
+
+  // Render average session duration.
+  function renderBudDurationRow(dur){
+    if (!dur) return '';
+    return '<div class="lsBud__sec"><div class="lsBud__kicker">DURATION · LOGGED</div>'+
+      '<div class="lsBud__duration">'+esc(dur.label)+'</div>'+
+      '<div class="lsBud__durationSub">Averaged across '+dur.count+' session'+(dur.count===1?'':'s')+' with a logged end-time.</div>'+
+    '</div>';
+  }
+
   // Render the dominant consumption mode so a budtender knows what format to
   // find on the shelf (flower vs vape vs edible changes the recommendation).
   function renderBudFormatRow(fp){
@@ -12363,9 +12621,10 @@ function forceRenderFingerprint(elId, blend){
     var data = window.__LS_LAST_REPORT;
     if (!data) return;
     var h = data.h, mood = data.mood, smell = data.smell, tp = data.tp, dt = data.dt, aw = data.aromaticWheel, te = data.terpEvidence, fp = data.format;
+    var av = data.avoid, companions = data.companions, thc = data.thcBand, dur = data.duration;
     var lean = (h.profile && h.profile.lean) || 'UNKNOWN';
     var leanClass = ({INDICA:'indica',SATIVA:'sativa',HYBRID:'hybrid'})[lean] || 'ghost';
-    var url = buildMatchUrl(h, mood, smell, tp, dt, te, fp, aw);
+    var url = buildMatchUrl(h, mood, smell, tp, dt, te, fp, aw, av, companions, thc, dur);
 
     var card =
       '<div class="lsBud">'+
@@ -12382,7 +12641,7 @@ function forceRenderFingerprint(elId, blend){
           '<div class="lsBud__hero">'+
             '<div class="lsBud__kickerTop">— A STRAIN THAT WORKED FOR THEM —</div>'+
             '<h2 class="lsBud__name">'+esc(h.name)+'</h2>'+
-            '<div class="lsBud__sub">'+esc(dt)+' · '+h.sessionCount+' sessions</div>'+
+            '<div class="lsBud__sub">'+esc(dt)+' · '+h.sessionCount+' sessions'+(thc ? ' · ' + renderBudThcBand(thc) : '')+'</div>'+
             '<div class="lsBud__leanRow"><span class="lsBud__lean '+leanClass+'">'+esc(lean)+'</span>'+
               (fp && fp.dominant && fp.dominant !== 'UNKNOWN' ? ' <span class="lsBud__formatTag">'+esc(fp.dominant)+'</span>' : '')+
             '</div>'+
@@ -12395,6 +12654,9 @@ function forceRenderFingerprint(elId, blend){
               renderBudSmellRow(smell)+
               renderBudFormatRow(fp)+
               renderBudTimeRow(tp)+
+              renderBudDurationRow(dur)+
+              renderBudCompanionsRow(companions)+
+              renderBudAvoidRow(av)+
             '</div>'+
             '<div class="lsBud__qrCol">'+
               '<div class="lsBud__qrBox" id="lsBudQR"></div>'+
@@ -12405,8 +12667,9 @@ function forceRenderFingerprint(elId, blend){
             '<div class="lsBud__kicker">HOW TO READ THIS</div>'+
             '<div class="lsBud__legendBody">'+
               '<p>This is a <strong>personal signature</strong> — what this shopper noticed about a strain they liked, across '+h.sessionCount+' logged sessions.</p>'+
-              '<p><strong>Aromatic fingerprint</strong> is the shape of what they smelled. <strong>Terpene signature</strong> is their perceived terpene presence — searchable by dominant terpene. <strong>Mood</strong> is how they felt. <strong>Format</strong> is how they consume it. <strong>Time</strong> is when they reach for it.</p>'+
-              '<p>Use these to find the closest match from what you carry — same lean, overlapping aromatics, similar terpene lead, matching format.</p>'+
+              '<p><strong>Aromatic fingerprint</strong> is the shape of what they smelled. <strong>Terpene signature</strong> is their perceived terpene presence — searchable by dominant terpene. <strong>Mood</strong> is how they felt. <strong>Format</strong> is how they consume it. <strong>Time</strong> is when they reach for it. <strong>Duration</strong> is a typical session arc from their own logs.</p>'+
+              '<p><strong>Also works for them</strong> lists other strains from their log that overlap with this one — pivot points if this one isn\'t on your shelf. <strong>Avoid</strong> is what consistently hasn\'t landed for them, from low-rated sessions.</p>'+
+              '<p>Use these to find the closest match from what you carry — same lean, overlapping aromatics, similar terpene lead, matching format, same effect window.</p>'+
             '</div>'+
           '</div>'+
           '<div class="lsBud__foot">liftedstates.com · perceived characteristics based on personal observation · not laboratory data · not medical guidance</div>'+
@@ -12481,6 +12744,10 @@ function forceRenderFingerprint(elId, blend){
       var smell = smellProfile(linked);
       var aw = aromaticWheelProfile(linked);
       var fp = formatProfile(linked);
+      var av = avoidLaneProfile(allSessions || []);
+      var companions = companionStrains(it, stash, allSessions || []);
+      var thc = thcBandProfile(it);
+      var dur = durationProfile(linked);
       var directTerp = it.terpenes || null;
       var coaTerps = (it.coa && it.coa.terps) || null;
       var te = (typeof terpEvidence === 'function') ? terpEvidence(linked, directTerp, coaTerps) : null;
@@ -12492,7 +12759,7 @@ function forceRenderFingerprint(elId, blend){
         sessionCount: linked.length,
         profile: { lean: (it.classification || '').toUpperCase() }
       };
-      window.__LS_LAST_REPORT = { h:h, cls:{}, mood:mood, smell:smell, aromaticWheel:aw, terpEvidence:te, format:fp, tp:tp, dt:today };
+      window.__LS_LAST_REPORT = { h:h, cls:{}, mood:mood, smell:smell, aromaticWheel:aw, terpEvidence:te, format:fp, avoid:av, companions:companions, thcBand:thc, duration:dur, tp:tp, dt:today };
       openBudtender();
     }).catch(function(){ openBudtenderDemo(); });
   }
@@ -12536,6 +12803,13 @@ function forceRenderFingerprint(elId, blend){
         ]
       },
       format: { dominant:'FLOWER', counts:{FLOWER:11, VAPE:3, EDIBLE:0, UNKNOWN:0}, total:14, mix:'FLOWER · 11  //  VAPE · 3' },
+      avoid: { low:3, smells:['CITRUS','FLORAL'], terps:['TERPINOLENE'], moods:['RACING','WIRED'] },
+      companions: [
+        { name:'WEDDING CAKE', score:0.74, sessions:9, avgRate:4.3 },
+        { name:'MENDO BREATH', score:0.68, sessions:6, avgRate:4.5 }
+      ],
+      thcBand: { totalTHC:24.3, totalCBD:0.08, totalTerps:2.1, source:'catalog batch' },
+      duration: { count:9, avgMin:140, label:'typical session ~ 2h 20m' },
       tp: { buckets:{morning:1, afternoon:2, evening:8, night:3}, total:14, dominant:'evening', order:['morning','afternoon','evening','night'] },
       dt: today
     };
