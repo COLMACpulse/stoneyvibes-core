@@ -228,6 +228,10 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
 .bsRow{display:flex;gap:10px;margin-bottom:8px;align-items:baseline}
 .bsRowLab{font-size:8px;letter-spacing:0.28em;color:#7a6d4e;min-width:60px;padding-top:2px}
 .bsRowVal{font-size:11px;color:#2a2a1f;line-height:1.4}
+.bsAromaWheelWrap{text-align:center;margin-bottom:12px;padding-bottom:10px;border-bottom:0.5px dashed rgba(42,42,31,0.18)}
+.bsAromaWheelWrap .bsRowLab{display:block;min-width:0;padding-top:0;margin-bottom:4px;text-align:center}
+.bsAromaWheel{width:100%;max-width:180px;height:auto;display:block;margin:0 auto}
+.bsAromaWheelSub{font-size:10px;letter-spacing:0.08em;color:#5a4d2e;font-style:italic;margin-top:4px}
 .bsCardQrCol{display:flex;flex-direction:column;align-items:center;gap:6px}
 .bsCardQr{width:80px;height:80px;background:#fff;padding:3px;border:0.5px solid rgba(42,42,31,0.3);border-radius:4px}
 .bsCardQr svg{width:100%;height:100%;display:block}
@@ -1217,7 +1221,53 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
         </div>
         <div class="bsCardCols">
           <div class="bsCardCol">
-            <div class="bsRow"><div class="bsRowLab">AROMATIC</div><div class="bsRowVal">LEMON · PINE · PEPPER · diesel undertone</div></div>
+            <div class="bsAromaWheelWrap" aria-hidden="true">
+              <div class="bsRowLab">AROMATIC FINGERPRINT</div>
+              <svg viewBox="-16 0 252 220" class="bsAromaWheel">
+                <!-- rings -->
+                <circle cx="110" cy="110" r="26.67" fill="none" stroke="rgba(42,42,31,0.18)" stroke-width="0.5"/>
+                <circle cx="110" cy="110" r="53.33" fill="none" stroke="rgba(42,42,31,0.18)" stroke-width="0.5"/>
+                <circle cx="110" cy="110" r="80"    fill="none" stroke="rgba(42,42,31,0.18)" stroke-width="0.5"/>
+                <!-- spokes -->
+                <g stroke="rgba(42,42,31,0.12)" stroke-width="0.5">
+                  <line x1="110" y1="110" x2="110" y2="30"/>
+                  <line x1="110" y1="110" x2="161.4" y2="48.7"/>
+                  <line x1="110" y1="110" x2="188.8" y2="96.1"/>
+                  <line x1="110" y1="110" x2="179.3" y2="150"/>
+                  <line x1="110" y1="110" x2="137.4" y2="185.2"/>
+                  <line x1="110" y1="110" x2="82.6" y2="185.2"/>
+                  <line x1="110" y1="110" x2="40.7" y2="150"/>
+                  <line x1="110" y1="110" x2="31.2" y2="96.1"/>
+                  <line x1="110" y1="110" x2="58.6" y2="48.7"/>
+                </g>
+                <!-- LEMON TREE sample fingerprint: CITRUS=3 SWEET=1 FUNKY=0 GASSY=1 SKUNKY=0 PINEY=3 EARTHY=1 PEPPERY=2 SPICY=0 -->
+                <polygon points="110,30 127.14,89.57 110,110 133.09,123.33 110,110 82.64,185.18 86.91,123.33 57.48,100.74 110,110"
+                  fill="rgba(166,124,42,0.22)" stroke="#8a6e1a" stroke-width="1.2" stroke-linejoin="round"/>
+                <!-- intensity dots on each axis at the selected level -->
+                <circle cx="110"    cy="30"     r="3.2" fill="rgb(255,214,74)" stroke="#4a3d1e" stroke-width="0.6"/>
+                <circle cx="127.14" cy="89.57"  r="3.2" fill="rgb(224,132,214)" stroke="#4a3d1e" stroke-width="0.6"/>
+                <circle cx="110"    cy="110"    r="2"   fill="rgba(42,42,31,0.3)"/>
+                <circle cx="133.09" cy="123.33" r="3.2" fill="rgb(90,205,255)" stroke="#4a3d1e" stroke-width="0.6"/>
+                <circle cx="110"    cy="110"    r="2"   fill="rgba(42,42,31,0.3)"/>
+                <circle cx="82.64"  cy="185.18" r="3.2" fill="rgb(78,214,120)" stroke="#4a3d1e" stroke-width="0.6"/>
+                <circle cx="86.91"  cy="123.33" r="3.2" fill="rgb(198,170,116)" stroke="#4a3d1e" stroke-width="0.6"/>
+                <circle cx="57.48"  cy="100.74" r="3.2" fill="rgb(255,148,64)" stroke="#4a3d1e" stroke-width="0.6"/>
+                <circle cx="110"    cy="110"    r="2"   fill="rgba(42,42,31,0.3)"/>
+                <!-- labels -->
+                <g font-family="Georgia, serif" font-size="8" letter-spacing="1.2" fill="#4a3d1e" text-anchor="middle" dominant-baseline="middle">
+                  <text x="110" y="17">CITRUS</text>
+                  <text x="175" y="39">SWEET</text>
+                  <text x="202" y="96">FUNKY</text>
+                  <text x="194" y="155">GASSY</text>
+                  <text x="145" y="198">SKUNKY</text>
+                  <text x="75"  y="198">PINEY</text>
+                  <text x="22"  y="155">EARTHY</text>
+                  <text x="14"  y="96">PEPPERY</text>
+                  <text x="45"  y="39">SPICY</text>
+                </g>
+              </svg>
+              <div class="bsAromaWheelSub">LEMON · PINE · PEPPER · diesel undertone</div>
+            </div>
             <div class="bsRow"><div class="bsRowLab">MOOD</div><div class="bsRowVal">bright · chatty · focused · body-neutral</div></div>
             <div class="bsRow"><div class="bsRowLab">TIME</div><div class="bsRowVal">midday · social hours · creative work</div></div>
           </div>
@@ -1345,6 +1395,11 @@ footer .legal{margin-top:16px;font-size:12px;line-height:1.6}
       <div class="capNum">7</div>
       <div class="capLab">TERPENE KEYBOARD</div>
       <div class="capBody">Myrcene · Caryophyllene · Limonene · Pinene · Linalool · Terpinolene · Humulene — mapped to 6 color archetypes (PURPLE · YELLOW · RED · BLUE · GREEN · ORANGE) and 6 state profiles.</div>
+    </div>
+    <div class="capCard">
+      <div class="capNum">9</div>
+      <div class="capLab">AROMATIC FINGERPRINT</div>
+      <div class="capBody">CITRUS · SWEET · FUNKY · GASSY · SKUNKY · PINEY · EARTHY · PEPPERY · SPICY — each with four intensity levels (none · subtle · present · dominant). Captured per session, aggregated across stash. The shape of a strain, in a shape you can recognize.</div>
     </div>
     <div class="capCard">
       <div class="capNum">40</div>
