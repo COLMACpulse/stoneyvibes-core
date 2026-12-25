@@ -203,45 +203,7 @@
     return svg;
   }
 
-  function mount(container, opts){
-    opts = opts || {};
-    if (!container) return null;
-    container.innerHTML = '';
-    var current = sanitize(opts.value || {});
-    var svg = render({ value: current, mode: opts.mode || 'input', size: opts.size });
-    container.appendChild(svg);
-
-    if (opts.mode === 'input' || !opts.mode){
-      svg.addEventListener('click', function(ev){
-        var target = ev.target;
-        var axis = target.getAttribute && target.getAttribute('data-axis');
-        var level = target.getAttribute && target.getAttribute('data-level');
-        if (!axis || level === null || level === undefined) return;
-        var lvl = Number(level);
-        // Toggle: tap selected level to clear (set to 0)
-        if (Number(current[axis] || 0) === lvl && lvl !== 0) lvl = 0;
-        current[axis] = lvl;
-        // Re-render
-        container.innerHTML = '';
-        var newSvg = render({ value: current, mode: opts.mode || 'input', size: opts.size });
-        container.appendChild(newSvg);
-        // Re-attach listener
-        newSvg.addEventListener('click', arguments.callee.caller || function(){});
-        if (typeof opts.onChange === 'function') opts.onChange(Object.assign({}, current));
-      });
-    }
-
-    return {
-      value: function(){ return Object.assign({}, current); },
-      set: function(v){
-        current = sanitize(v);
-        container.innerHTML = '';
-        container.appendChild(render({ value: current, mode: opts.mode || 'input', size: opts.size }));
-      }
-    };
-  }
-
-  // Alternative mount for input mode using event delegation (cleaner than above)
+  // Mount an interactive wheel using event delegation on the container.
   function mountInput(container, opts){
     opts = opts || {};
     var current = sanitize(opts.value || {});
